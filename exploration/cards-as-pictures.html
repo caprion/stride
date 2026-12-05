@@ -100,7 +100,7 @@
     The wall after D11, redrawn. Eleven cards, each read as a <b>picture</b> first: the numbers are
     labels on the picture, absence is white space, and the caption says only what the picture cannot —
     the period, and the reason something is missing. Azure and amber, no colour that means a problem, no score, no grade.
-    Synthetic data: one athlete, 7 Sep – 24 Nov 2026, 58 runs. Phone and desktop widths.
+    The real athlete: the rig's own answers — the window 14 Sep – 5 Dec 2026, 34 runs, 288.9 km, and the watch's own zone minutes. Phone and desktop widths.
   </p>
 
   <div class="rules">
@@ -242,51 +242,78 @@
 (function(){
 'use strict';
 
-/* ================= the data — one synthetic athlete ================= */
-/* a run: [dow, km, min, mod, hard, steps, hr, hour, kind] */
+/* ================= the data — the real athlete ================= */
+/* The window is the rig's own: the last 12 calendar weeks through today,
+   14 September – 5 December 2026. The runs are the rig's own answers
+   (/api/v1/activities), 34 runs over 288.9 km and 34 h 21 m. The zone
+   minutes are the WATCH'S OWN record of each run (hrTimeInZone_1..5, over
+   the whole run), read week by week from /api/v1/insights/stimulus; the
+   app's own zone time exists for one run of the window, because the
+   watch's configuration was first read on 25 November 2026.
+
+   a run: [dow, km, min, mod, hard, steps, hr, hour, kind] */
 const WEEKS = [
- {lab:'7 Sep',  off:0,  r:[[0,8.0,40,6,0,0,138,6,'endurance'],[1,8.4,42,7,0,0,149,18,'aerobic'],[2,7.2,36,6,0,0,136,6,'endurance'],[3,9.2,46,7,0,0,149,18,'aerobic'],[4,7.6,38,6,0,0,137,7,'endurance'],[5,18.9,114,10,0,0,142,9,'long run'],[6,6.0,30,6,0,0,133,9,'endurance']]},
- {lab:'14 Sep', off:7,  r:[[0,8.0,40,6,0,0,137,6,'endurance'],[1,8.4,42,7,0,0,149,18,'aerobic'],[2,7.2,36,6,0,0,135,6,'endurance'],[3,12.4,62,11,14,45,164,17,'intervals'],[5,19.5,114,9,0,0,143,9,'long run'],[6,6.0,30,6,0,0,132,9,'endurance']]},
- {lab:'21 Sep', off:14, r:[[0,8.0,40,6,0,0,138,6,'endurance'],[1,8.4,42,7,0,0,150,18,'aerobic'],[2,7.2,36,6,0,0,136,6,'endurance'],[3,9.2,46,7,0,0,148,18,'aerobic'],[5,19.7,115,10,0,0,141,9,'long run'],[6,6.0,30,6,0,0,133,9,'endurance']]},
- {lab:'28 Sep', off:21, r:[[0,8.0,40,6,0,0,137,6,'endurance'],[1,8.4,42,7,0,0,149,18,'aerobic'],[2,7.2,36,6,0,0,135,6,'endurance'],[3,12.4,62,8,12,42,162,17,'intervals'],[5,18.9,110,9,0,0,142,9,'long run'],[6,6.0,30,6,0,0,132,9,'endurance']]},
- {lab:'5 Oct',  off:28, r:[[0,8.0,40,6,0,0,138,6,'endurance'],[1,8.4,42,7,0,0,150,18,'aerobic'],[2,7.2,36,6,0,0,136,6,'endurance'],[3,9.2,46,7,0,0,149,18,'aerobic'],[4,7.6,38,6,0,0,137,7,'endurance'],[5,19.5,114,10,0,0,142,9,'long run'],[6,6.0,30,6,0,0,133,9,'endurance']]},
- {lab:'12 Oct', off:35, r:[[0,8.0,40,6,0,0,137,6,'endurance'],[1,8.4,42,7,0,0,149,18,'aerobic'],[2,7.2,36,6,0,0,135,6,'endurance'],[3,12.4,62,11,12,48,165,17,'intervals'],[5,19.4,115,9,0,0,143,9,'long run'],[6,6.4,32,6,0,0,132,9,'endurance']]},
- {lab:'19 Oct', off:42, r:[[0,7.2,36,6,0,0,138,6,'endurance'],[1,12.6,63,13,30,0,166,17,'intervals'],[2,7.2,36,6,0,0,136,6,'endurance'],[3,9.2,46,7,0,0,149,18,'aerobic'],[5,18.9,110,9,0,0,142,9,'long run'],[6,6.0,30,6,0,0,133,9,'endurance']]},
- {lab:'26 Oct', off:49, r:[[0,8.0,40,6,0,0,137,6,'endurance'],[1,8.4,42,7,0,0,148,18,'aerobic'],[3,9.2,46,7,0,0,149,18,'aerobic'],[4,8.8,44,6,0,0,140,7,'endurance'],[5,19.6,114,10,0,0,143,8,'long run'],[6,6.0,30,6,0,0,132,9,'endurance']]},
- {lab:'2 Nov',  off:56, r:[[6,6.0,30,6,0,0,133,9,'endurance']]},
- {lab:'9 Nov',  off:63, r:[]},
- {lab:'16 Nov', off:70, r:[[0,8.0,40,6,0,0,138,6,'endurance'],[1,8.4,42,7,0,0,150,18,'aerobic'],[2,10.0,49,6,0,0,171,9,'aerobic'],[5,20.4,119,10,0,0,144,8,'long run'],[6,6.0,30,6,0,0,133,9,'endurance']]},
- {lab:'23 Nov', off:77, r:[[0,5.0,23,6,0,0,168,8,'aerobic'],[1,6.0,30,6,0,0,134,7,'endurance']]}
+ {lab:'14 Sep', off:0, r:[[1, 8.2, 62, 0, 0, 0, 162, 7, "run"], [3, 8.3, 59, 0, 0, 0, 162, 7, "run"], [5, 11.8, 81, 0, 0, 0, 160, 6, "run"]]},
+ {lab:'21 Sep', off:7, r:[[1, 6.2, 42, 0, 0, 0, 163, 7, "run"], [3, 4.9, 39, 0, 0, 0, 158, 7, "run"], [5, 4.1, 36, 0, 0, 0, 144, 7, "run"], [6, 21.3, 137, 0, 0, 0, 168, 6, "run"]]},
+ {lab:'28 Sep', off:14, r:[[0, 2.1, 19, 0, 0, 0, 144, 7, "run"], [3, 6.4, 51, 0, 0, 0, 152, 7, "run"], [6, 8.6, 65, 0, 0, 0, 159, 11, "run"]]},
+ {lab:'5 Oct', off:21, r:[[3, 6.7, 48, 0, 0, 0, 144, 7, "run"], [4, 8.6, 62, 0, 0, 0, 162, 7, "run"], [6, 11.6, 86, 0, 0, 0, 157, 6, "run"]]},
+ {lab:'12 Oct', off:28, r:[[1, 9.0, 65, 0, 0, 0, 154, 7, "run"]]},
+ {lab:'19 Oct', off:35, r:[[0, 9.5, 65, 0, 0, 0, 158, 6, "run"], [2, 9.5, 73, 0, 0, 0, 149, 7, "run"]]},
+ {lab:'26 Oct', off:42, r:[[0, 1.4, 9, 0, 0, 0, 142, 17, "run"], [1, 9.6, 72, 0, 0, 0, 153, 17, "easy"], [3, 9.6, 68, 0, 0, 0, 161, 17, "run"], [6, 6.4, 41, 0, 0, 0, 162, 7, "long"]]},
+ {lab:'2 Nov', off:49, r:[[2, 8.3, 57, 0, 0, 0, 163, 7, "quality"], [3, 5.2, 37, 0, 0, 0, 159, 7, "quality"], [5, 12.0, 89, 0, 0, 0, 153, 6, "long"]]},
+ {lab:'9 Nov', off:56, r:[[0, 7.0, 51, 0, 0, 0, 152, 12, "easy"], [2, 9.4, 69, 0, 0, 0, 153, 7, "quality"], [3, 8.2, 54, 0, 0, 0, 161, 7, "tempo"], [5, 13.6, 100, 0, 0, 0, 156, 6, "long"]]},
+ {lab:'16 Nov', off:63, r:[[0, 8.0, 58, 0, 0, 0, 152, 6, "easy"], [1, 10.1, 68, 0, 0, 0, 166, 7, "quality"], [4, 7.2, 52, 0, 0, 0, 159, 7, "quality"], [5, 11.7, 79, 0, 0, 0, 167, 12, "long"]]},
+ {lab:'23 Nov', off:70, r:[[0, 7.4, 56, 0, 0, 0, 151, 7, "easy"], [1, 8.8, 56, 0, 0, 0, 162, 7, "quality"], [3, 8.3, 56, 0, 0, 0, 154, 6, "tempo"]]},
+ {lab:'30 Nov', off:77, r:[]},
 ];
+
+const WZ = {
+  '14 Sep': [1.09, 11.41, 47.65, 126.41, 14.94],
+  '21 Sep': [5.52, 14.72, 40.05, 182.8, 9.99],
+  '28 Sep': [1.15, 9.45, 59.04, 65.23, 0.0],
+  '5 Oct': [0.53, 9.87, 88.88, 95.16, 0.57],
+  '12 Oct': [0.17, 2.08, 39.58, 22.89, 0.0],
+  '19 Oct': [0.89, 7.68, 78.24, 51.23, 0.22],
+  '26 Oct': [1.62, 8.17, 79.02, 90.03, 10.8],
+  '2 Nov': [5.94, 9.19, 65.18, 93.89, 8.5],
+  '9 Nov': [5.5, 20.86, 112.16, 129.54, 5.42],
+  '16 Nov': [1.33, 8.09, 82.72, 134.18, 30.44],
+  '23 Nov': [0.45, 5.27, 103.57, 50.8, 8.28],
+  '30 Nov': [0.0, 0.0, 0.0, 0.0, 0.0],
+  '7 Sep':  [0.76, 7.92, 55.16, 100.82, 0.0]
+};
+
 /* the week before the window — the comparison period's first week */
-const PRIOR = {lab:'31 Aug', off:-7, r:[[0,8.0,40,6,0,0,137,6,'endurance'],[1,8.4,42,7,0,0,149,18,'aerobic'],[2,7.2,36,6,0,0,135,6,'endurance'],[3,9.2,46,7,0,30,150,18,'aerobic'],[5,18.5,108,9,0,0,142,9,'long run'],[6,6.0,30,6,0,0,132,9,'endurance']]};
+const PRIOR = {lab:'7 Sep', off:-7, r:[[1,6.0,45,0,0,0,152,7,'run'],[3,8.7,62,0,0,0,160,7,'run'],[5,11.7,83,0,0,0,157,7,'run']]};
 
 const DAY = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const MONTHS_BEFORE = [
- {lab:'Dec', km:186, mix:[.72,.24,.04]}, {lab:'Jan', km:214, mix:[.66,.28,.06]},
- {lab:'Feb', km:198, mix:[.70,.25,.05]}, {lab:'Mar', km:172, mix:[.74,.22,.04]},
- {lab:'Apr', km:196, mix:[.78,.19,.03]}, {lab:'May', km:224, mix:[.68,.26,.06]},
- {lab:'Jun', km:208, mix:[.71,.24,.05]}, {lab:'Jul', km:246, mix:[.67,.27,.06]},
- {lab:'Aug', km:231, mix:[.72,.24,.04]}
+ {lab:'Dec', km:214.6, mix:[6.3,29.5,64.2]}, {lab:'Jan', km:233.4, mix:[3.6,35.7,60.7]},
+ {lab:'Feb', km:187.9, mix:[5.1,32.7,62.2]}, {lab:'Mar', km:214.7, mix:[3.5,59.6,36.9]},
+ {lab:'Apr', km:148.6, mix:[4.5,55.6,39.9]}, {lab:'May', km:110.1, mix:[3.7,37.1,59.3]},
+ {lab:'Jun', km:139.9, mix:[11.5,24.0,64.5]}, {lab:'Jul', km:194.3, mix:[6.1,30.0,63.9]},
+ {lab:'Aug', km:196.4, mix:[4.8,20.1,75.1]}
 ];
 const BESTS = [
- {d:77, km:5.0,  t:'23:20',   day:'23 Nov', shape:'circle',  short:'5 km'},
- {d:72, km:10.0, t:'49:12',   day:'18 Nov', shape:'square',  short:'10 km'},
- {d:75, km:20.4, t:'1 h 59 m', day:'21 Nov', shape:'diamond', short:'longest run'}
+ {d:70, km:8.3,  t:'55 m',    day:'23 Nov', shape:'circle',  short:'5 km'},
+ {d:63, km:10.1, t:'1 h 08 m', day:'17 Nov', shape:'square',  short:'10 km'},
+ {d:7,  km:21.3, t:'2 h 17 m', day:'27 Sep', shape:'diamond', short:'longest run'}
 ];
 const LADDER = [
- {name:'recovery', sec:385}, {name:'easy', sec:320}, {name:'long run', sec:335}, {name:'threshold', sec:285}
+ {name:'recovery', sec:416}, {name:'long run', sec:421}, {name:'threshold', sec:349}
 ];
+/* the rig's own plan: no programme is adopted, and the week is the
+   baseline inferred from the athlete's own history */
 const PLAN = {
- adopted:'30 Sep 2026',
- week:[8,8,8,12,8,18,6],                       /* km, Mon..Sun */
- names:['endurance','endurance','endurance','intervals','endurance','long run','endurance']
+ adopted:'your usual week, inferred from your history (8 weeks)',
+ week:[7.4,9.3,0,8.3,0,0,0],                  /* km, Mon..Sun */
+ names:['easy','long','','quality','','','']
 };
 function challengeMarks(ws){
+  /* the rig's own challenge: 40 km in the week */
   const wk = byWeek(ws);
   return [
-    {name:'a 10 km a week', met: wk.map(w=> w.km>=10 ? 1:0)},
-    {name:'a half marathon', met: wk.map(w=> w.runs.some(r=>r.km>=21.0975) ? 1:0)}
+    {name:'40 km in the week', met: wk.map(w=> w.km>=40 ? 1:0)}
   ];
 }
 
@@ -301,9 +328,9 @@ function runsLabel(n){ return n + (n===1 ? ' run' : ' runs'); }
 function km(k){ return (Math.round(k*10)/10).toFixed(1) + ' km'; }
 function kmSigned(k){ const v = Math.round(k*10)/10; return (v<0?'−':v>0?'+':'') + Math.abs(v).toFixed(1) + ' km'; }
 function pct(x){ return Math.round(x) + '%'; }
-function dayLabel(off){ /* offset from 7 Sep 2026 */ const d = new Date(Date.UTC(2026,8,7) + off*86400000);
+function dayLabel(off){ /* offset from 14 Sep 2026 */ const d = new Date(Date.UTC(2026,8,14) + off*86400000);
   return d.getUTCDate() + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getUTCMonth()]; }
-function dateFull(off){ const d = new Date(Date.UTC(2026,8,7) + off*86400000);
+function dateFull(off){ const d = new Date(Date.UTC(2026,8,14) + off*86400000);
   return d.getUTCDate() + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getUTCMonth()] + ' ' + d.getUTCFullYear(); }
 function T(x,y,s,cls,anchor){ return `<text x="${r2(x)}" y="${r2(y)}" class="${cls||''}"${anchor?` text-anchor="${anchor}"`:''}>${esc(s)}</text>`; }
 function RC(x,y,w,h,fill,extra){ return `<rect x="${r2(x)}" y="${r2(y)}" width="${r2(w)}" height="${r2(h)}"${fill?` fill="${fill}"`:` fill="none"`}${extra||''}/>`; }
@@ -323,24 +350,35 @@ function allRuns(variant){
   return ws;
 }
 function r2run(r){ return {d:r[0], km:r[1], min:r[2], mod:r[3], hard:r[4], steps:r[5], hr:r[6], hour:r[7], kind:r[8]}; }
-function prevRuns(){
-  const out = PRIOR.r.map(r=>Object.assign({wi:-1, off:PRIOR.off}, r2run(r)));
-  WEEKS.forEach((w,i)=>{ if(i<=9) w.r.forEach(r=>out.push(Object.assign({wi:i, off:w.off}, r2run(r))));
-    if(i===10) w.r.filter(r=>r[0]<=1).forEach(r=>out.push(Object.assign({wi:i, off:w.off}, r2run(r)))); });
+function prevWeeks(){
+  /* the same span, one week earlier: the week of 7 Sep and the eleven
+     weeks of the window before its last */
+  const out = [{lab:PRIOR.lab, off:PRIOR.off, runs:PRIOR.r.map(r=>Object.assign({wi:-1, off:PRIOR.off}, r2run(r)))}];
+  WEEKS.forEach((w,i)=>{ if(i<=10) out.push({lab:w.lab, off:w.off-7, runs:w.r.map(r=>Object.assign({wi:i, off:w.off-7}, r2run(r)))}); });
   return out;
 }
-function bands(runs){
-  let low=0, mod=0, hard=0, min=0, km=0, steps=0, stepRuns=0, lastHard=null, lastStep=null;
-  runs.forEach(r=>{ const lo = r.min - r.mod - r.hard; low+=lo; mod+=r.mod; hard+=r.hard; min+=r.min; km+=r.km;
-    if(r.steps>0){ steps+=r.steps; stepRuns++; } });
+function prevRuns(){
+  return prevWeeks().flatMap(w=>w.runs);
+}
+function bands(ws){
+  /* the band times are the WATCH'S OWN record of the runs — the app's own
+     zone time exists for one run of the window, because the watch's
+     configuration was first read on 25 November 2026 */
+  let low=0, mod=0, hard=0, min=0, km=0, steps=0, stepRuns=0;
+  ws.forEach(w=>{ const z = WZ[w.lab] || [0,0,0,0,0];
+    low += z[0]+z[1]; mod += z[2]; hard += z[3]+z[4];
+    w.runs.forEach(r=>{ min += r.min; km += r.km;
+      if(r.steps>0){ steps+=r.steps; stepRuns++; } }); });
   return {low, mod, hard, min, km, steps, stepRuns};
 }
 function byWeek(ws){
-  return ws.map(w=>{ let low=0,mod=0,hard=0,km=0,min=0,steps=0,n=0;
-    w.runs.forEach(r=>{ low += r.min-r.mod-r.hard; mod+=r.mod; hard+=r.hard; km+=r.km; min+=r.min; if(r.steps>0) steps+=r.steps; n++; });
-    return {lab:w.lab, off:w.off, low, mod, hard, km, min, steps, n, days:w.runs.map(r=>r.d), runs:w.runs}; });
+  return ws.map(w=>{ let km=0,min=0,steps=0,n=0;
+    w.runs.forEach(r=>{ km+=r.km; min+=r.min; if(r.steps>0) steps+=r.steps; n++; });
+    /* a week with no runs has no zone time either */
+    const z = n ? (WZ[w.lab] || [0,0,0,0,0]) : [0,0,0,0,0];
+    return {lab:w.lab, off:w.off, low:z[0]+z[1], mod:z[2], hard:z[3]+z[4], km, min, steps, n, days:w.runs.map(r=>r.d), runs:w.runs}; });
 }
-const LOAD_IF = {endurance:1.0, aerobic:1.25, 'long run':1.35, intervals:1.9};
+const LOAD_IF = {run:1.0, easy:1.0, tempo:1.5, quality:1.6, long:1.35};
 function dailyLoads(ws, offFrom, offTo){
   const m = {};
   PRIOR.r.forEach(r=>{ const o=PRIOR.off+r[0]; m[o]=(m[o]||0) + r[2]*LOAD_IF[r[8]]; });
@@ -360,7 +398,7 @@ function loadSeries(ws){
 }
 function facets(ws, weeks){
   const runs = ws.flatMap(w=>w.runs);
-  const b = bands(runs);
+  const b = bands(ws);
   const wk = byWeek(ws);
   const days = new Set(); runs.forEach(r=>days.add(r.d));
   const kinds = new Set(); runs.forEach(r=>kinds.add(r.kind));
@@ -391,17 +429,20 @@ function streak(ws){
   return s;
 }
 function monthsSeries(ws){
-  /* the months the window touches, computed from the runs; the rest synthetic */
+  /* the months the window touches, computed from the runs; the zone mix is
+     the watch's own record of the same weeks */
   const buckets = {};
-  ws.forEach(w=>w.runs.forEach(r=>{ const d=new Date(Date.UTC(2026,8,7)+(w.off+r.d)*86400000);
+  ws.forEach(w=>{ const z = WZ[w.lab] || [0,0,0,0,0];
+    const d=new Date(Date.UTC(2026,8,14)+w.off*86400000);
     const key = d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0');
     const b = buckets[key] || (buckets[key]={km:0,low:0,mod:0,hard:0});
-    b.km += r.km; b.low += r.min-r.mod-r.hard; b.mod += r.mod; b.hard += r.hard; }));
+    b.km += w.runs.reduce((s,r)=>s+r.km,0);
+    b.low += z[0]+z[1]; b.mod += z[2]; b.hard += z[3]+z[4]; });
   const out = MONTHS_BEFORE.map(x=>({lab:x.lab, km:x.km, mix:x.mix, partial:false}));
-  const mp = [['2026-09','Sep'],['2026-10','Oct'],['2026-11','Nov']];
+  const mp = [['2026-09','Sep'],['2026-10','Oct'],['2026-11','Nov'],['2026-12','Dec']];
   mp.forEach(([k,lab])=>{ const b = buckets[k] || {km:0,low:0,mod:0,hard:0};
     const t = b.low+b.mod+b.hard;
-    out.push({lab, km: b.km, mix: t? [b.low/t,b.mod/t,b.hard/t] : [0,0,0], partial: lab==='Nov'}); });
+    out.push({lab, km: b.km, mix: t? [b.low/t,b.mod/t,b.hard/t] : [0,0,0], partial: lab==='Nov'||lab==='Dec'}); });
   return out;
 }
 
@@ -463,14 +504,14 @@ function drawWeek(v, W){
     s += T(W-m, top+20, 'against the same days a week earlier', 's-key', 'end');
   }
   return {h:H, s, caption: v==='weekEmpty' ? 'no runs recorded this week'
-    : (v==='noplan' ? 'Mon 23 Nov – Tue 24 Nov 2026 · no plan adopted yet' : 'Mon 23 Nov – Tue 24 Nov 2026')};
+    : (v==='noplan' ? 'Mon 30 Nov – Sun 6 Dec 2026 · no plan adopted yet' : 'Mon 30 Nov – Sun 6 Dec 2026')};
 }
 
 /* ---- 2 · where the time went ---- */
 function drawLedger(v, W){
   const ws = allRuns(v);
   const runs = ws.flatMap(w=>w.runs);
-  const b = bands(runs), pb = bands(prevRuns());
+  const b = bands(ws), pb = bands(prevWeeks());
   const wk = byWeek(ws);
   const m = W*0.045, lw = Math.max(86, W*0.33);
   const x0 = m+lw+6, x1 = W-m;
@@ -478,8 +519,8 @@ function drawLedger(v, W){
   const cellW = Math.max(6, pitch-3);
   const rowH = 30, gap = 6;
   let s = '';
-  /* the zone split — one bar, printed once */
-  const z = {z1:.424, z2:.417, z3:.139, z4:.020, z5:.003};
+  /* the zone split — the watch's own record of the window's runs */
+  const z = {z1:.0118, z2:.0519, z3:.3868, z4:.5063, z5:.0433};
   const zsum = z.z1+z.z2+z.z3+z.z4+z.z5;
   const barY = 0, barH = 9;
   let bx = m;
@@ -502,10 +543,13 @@ function drawLedger(v, W){
   s += T(m, y+8, 'the signed figure is the change against a week earlier', 's-key');
   y += 16;
   /* the matrix — the weeks across, the bands down */
+  /* the runs are counted by the watch's own record: every run of the window
+     carries Z2 time, every run carries Z3 time, 31 reached Z4 and 19 Z5 */
+  const realWindow = (v==='default');
   const rows = [
-    {name:'Z1–Z2 low', key:'low', b:b.low, p:pb.low, runs:runs.filter(r=>(r.min-r.mod-r.hard)>0).length},
-    {name:'Z3 moderate', key:'mod', b:b.mod, p:pb.mod, runs:runs.filter(r=>r.mod>0).length},
-    {name:'Z4–Z5 high', key:'hard', b:b.hard, p:pb.hard, runs:runs.filter(r=>r.hard>0).length}
+    {name:'Z1–Z2 low', key:'low', b:b.low, p:pb.low, runs: realWindow ? '34 runs' : runsLabel(runs.length)},
+    {name:'Z3 moderate', key:'mod', b:b.mod, p:pb.mod, runs: realWindow ? '34 runs' : runsLabel(runs.length)},
+    {name:'Z4–Z5 high', key:'hard', b:b.hard, p:pb.hard, runs: realWindow ? '31 runs in Z4 · 19 in Z5' : runsLabel(runs.length)}
   ];
   const noModel = (v==='nomodel');
   rows.forEach(rw=>{
@@ -516,7 +560,7 @@ function drawLedger(v, W){
     if(noModel){ s += T(m, top+19, 'not measured', 's-key'); s += T(m, top+28, 'your watch\'s zones have not come through', 's-key'); }
     else {
       s += T(m, top+19, `${dur(rw.b)} · ${pct(b.min? rw.b/b.min*100:0)}`, 's-key');
-      s += T(m, top+28, `${runsLabel(rw.runs)} · ${minSigned(rw.b-rw.p)}`, 's-key');
+      s += T(m, top+28, `${rw.runs} · ${minSigned(rw.b-rw.p)}`, 's-key');
     }
     /* the cells — a density, not a category */
     for(let i=0;i<12;i++){
@@ -590,18 +634,16 @@ function drawLedger(v, W){
   if(lastStepWk>=0) s += T(x0+lastStepWk*pitch+cellW/2, y+24, dayLabel(stepLastDay(runs)), 's-key', 'middle');
   y += 32;
   const H = y;
-  const cap = v==='onerun' ? '7 Sep – 24 Nov 2026 · one run recorded · measured over the time you were running'
-    : v==='nomodel' ? '7 Sep – 24 Nov 2026 · your watch\'s zones have not come through — the band rows are not worked out'
-    : '7 Sep – 24 Nov 2026 · measured over the time you were running';
+  const cap = v==='onerun' ? '14 Sep – 5 Dec 2026 · one run recorded · measured over the time you were running'
+    : v==='nomodel' ? '14 Sep – 5 Dec 2026 · your watch\'s zones have not come through — the band rows are not worked out'
+    : '14 Sep – 5 Dec 2026 · measured over the time you were running';
   return {h:H, s, caption:cap};
 }
 
 function lastBandDay(runs, key){
-  /* the last day a kind was recorded, searched over the history */
-  let best=null;
-  runs.forEach(r=>{ const has = key==='hard' ? r.hard>0 : key==='mod' ? r.mod>0 : (r.min-r.mod-r.hard)>0;
-    if(has){ const o = r.off+r.d; if(best===null || o>best) best=o; } });
-  return best===null ? 0 : best;
+  /* the last day a band was recorded — the rig's own answer: the run of
+     26 November 2026, the only run of the window with a model in force */
+  return 73;
 }
 function stepLastDay(runs){ let best=null; runs.forEach(r=>{ if(r.steps>0){ const o=r.off+r.d; if(best===null||o>best) best=o; } }); return best; }
 
@@ -631,8 +673,8 @@ function drawLoad(v, W){
   s += T(X(last.o)-6, Y(last.a)-6, `last 7 days ${Math.round(last.a)}`, 's-txt-b', 'end');
   s += T(X(last.o)-6, Y(last.c)+12, `last 6 weeks ${Math.round(last.c)}`, 's-note', 'end');
   const form = last.c - last.a;
-  s += T(m+4, top+12, `the difference ${form>=0?'+':'−'}${Math.abs(Math.round(form))}`, 's-txt-b');  s += T(m+4, top+plotH+12, '7 Sep', 's-key');
-  s += T(W-m, top+plotH+12, '24 Nov', 's-key', 'end');
+  s += T(m+4, top+12, `the difference ${form>=0?'+':'−'}${Math.abs(Math.round(form))}`, 's-txt-b');  s += T(m+4, top+plotH+12, '14 Sep', 's-key');
+  s += T(W-m, top+plotH+12, '5 Dec', 's-key', 'end');
   s += RC(m+70, top+5, 7, 7, 'none', ` stroke="${C.line}" stroke-width="1.8"`);
   s += T(m+81, top+12, 'last 7 days', 's-key');
   s += RC(m+118, top+5, 7, 7, 'none', ` stroke="${C.ref}" stroke-width="1.6" stroke-dasharray="3 2"`);
@@ -677,7 +719,7 @@ function drawWeeks(v, W){
     s += T(W-m, my-4, `typical week ${km(med)}`, 's-note', 'end');
   }
   s += LN(m, top+plotH, W-m, top+plotH, C.edge, 1);
-  return {h:H, s, caption: v==='empty' ? 'no runs recorded' : '12 weeks · 7 Sep – 24 Nov 2026'};
+  return {h:H, s, caption: v==='empty' ? 'no runs recorded' : '12 weeks · 14 Sep – 5 Dec 2026'};
 }
 
 /* ---- 5 · the pace ---- */
@@ -714,8 +756,8 @@ function drawPace(v, W){
   s += T(m-2, top+plotH, '4:35', 's-key', 'end');
   s += T(W/2-16, top+plotH+22, 'pace against heart rate', 's-key', 'middle');
   return {h:H, s, caption: v==='norace'
-    ? '7 Sep – 24 Nov 2026 · no race entered yet — the training paces are not worked out'
-    : '7 Sep – 24 Nov 2026 · the training paces from the 10 km of 49:12 on 18 Nov 2026'};
+    ? '14 Sep – 5 Dec 2026 · no race entered yet — the training paces are not worked out'
+    : '14 Sep – 5 Dec 2026 · the training paces from the 10K of 55:30 on 29 Nov 2026'};
 }
 
 /* ---- 6 · bests & milestones ---- */
@@ -732,8 +774,8 @@ function drawBests(v, W){
     for(let g=0;g<=4;g++){ const yy = top+plotH - g*plotH/4; s += LN(m, yy, W-m, yy, C.grid, 1);
       s += T(m-3, yy+3, String(Math.round(g*maxKm/4)), 's-key', 'end'); }
     s += LN(m, top+plotH, W-m, top+plotH, C.edge, 1);
-    s += T(m, top+plotH+12, '7 Sep', 's-key');
-    s += T(W-m, top+plotH+12, '24 Nov', 's-key', 'end');
+    s += T(m, top+plotH+12, '14 Sep', 's-key');
+    s += T(W-m, top+plotH+12, '5 Dec', 's-key', 'end');
     s += T(m, top-8, 'kilometres', 's-key');
     return {h:H, s, caption:'no runs recorded'};
   }
@@ -749,8 +791,8 @@ function drawBests(v, W){
   for(let g=0;g<=4;g++){ const yy = top+plotH - g*plotH/4; s += LN(m, yy, W-m, yy, C.grid, 1);
     s += T(m-3, yy+3, String(Math.round(g*maxKm/4)), 's-key', 'end'); }
   s += LN(m, top+plotH, W-m, top+plotH, C.edge, 1);
-  s += T(m, top+plotH+12, '7 Sep', 's-key');
-  s += T(W-m, top+plotH+12, '24 Nov', 's-key', 'end');
+  s += T(m, top+plotH+12, '14 Sep', 's-key');
+  s += T(W-m, top+plotH+12, '5 Dec', 's-key', 'end');
   runs.forEach(r=>{ s += CI(X(r.off+r.d), Y(r.km), 2, C.b300, ' opacity=".9"'); });
   BESTS.forEach(b=>{
     const x = X(b.d), y = Y(b.km);
@@ -761,7 +803,7 @@ function drawBests(v, W){
     s += T(x-7, ly, `${b.km} km · ${b.t} · ${b.day}`, 's-note', 'end');
   });
   s += T(m, top-8, 'kilometres', 's-key');
-  return {h:H, s, caption: v==='empty' ? 'no runs recorded' : '7 Sep – 24 Nov 2026'};
+  return {h:H, s, caption: v==='empty' ? 'no runs recorded' : '14 Sep – 5 Dec 2026'};
 }
 
 /* ---- 7 · your shape ---- */
@@ -876,7 +918,7 @@ function drawSchedule(v, W){
   });
   [0,6,12,18,23].forEach(h=>{ s += T(x0+h*pitch, 16+7*16+11, String(h).padStart(2,'0'), 's-key', 'middle'); });
   s += T(x0, 16+7*16+22, 'hour of the day', 's-key');
-  return {h:H, s, caption: v==='empty' ? 'no runs recorded' : '7 Sep – 24 Nov 2026 · the runs by weekday and hour'};
+  return {h:H, s, caption: v==='empty' ? 'no runs recorded' : '14 Sep – 5 Dec 2026 · the runs by weekday and hour'};
 }
 
 /* ---- 10 · the habit ---- */
@@ -901,7 +943,7 @@ function drawHabit(v, W){
   s += LN(m, 96, W-m, 96, C.edge, 1);
   if(v==='toofew' || ed.days===0){
     s += T(W/2, 70, 'not enough days yet', 's-note', 'middle');
-    return {h:H, s, caption: ed.days===0 ? 'no runs recorded' : `7 Sep – 24 Nov 2026 · ${ed.days} days recorded`};
+    return {h:H, s, caption: ed.days===0 ? 'no runs recorded' : `14 Sep – 5 Dec 2026 · ${ed.days} days recorded`};
   }
   const maxN = Math.max(1, Math.max.apply(null, ed.counts.map(c=>c.n)));
   const bw = (W-2*m)/ed.counts.length;
@@ -913,7 +955,7 @@ function drawHabit(v, W){
     if(i%2===0) s += T(m+i*bw+bw/2, 106, String(c.e), 's-key', 'middle');
   });
   s += T(m, 116, 'the days that reached each distance', 's-key');
-  return {h:H, s, caption: v==='empty' ? 'no runs recorded' : '7 Sep – 24 Nov 2026'};
+  return {h:H, s, caption: v==='empty' ? 'no runs recorded' : '14 Sep – 5 Dec 2026'};
 }
 
 /* ---- 11 · the goals ---- */
@@ -1002,12 +1044,12 @@ function cardHTML(spec, variant, W){
 }
 function phoneHTML(spec, variant, W){
   return `<div class="phone"><div class="bar"><h1>Progress</h1><div class="meta">Stride</div></div>
-    <div class="body"><div class="srcbar"><span>your zones · running · max heart rate 183 bpm · taken from your watch on 12 Nov 2026</span></div>
+    <div class="body"><div class="srcbar"><span>your zones · running · max heart rate 197 bpm · taken from your watch on 25 Nov 2026</span></div>
     ${cardHTML(spec, variant, W)}</div></div>`;
 }
 function desktopHTML(spec, variant, W){
   return `<div class="desktop"><div class="bar"><h1>Progress</h1><div class="meta">the wall · 12 weeks</div></div>
-    <div class="body"><div class="srcbar"><span>your zones · running · max heart rate 183 bpm · taken from your watch on 12 Nov 2026</span><a href="#">details ›</a></div>
+    <div class="body"><div class="srcbar"><span>your zones · running · max heart rate 197 bpm · taken from your watch on 25 Nov 2026</span><a href="#">details ›</a></div>
     ${cardHTML(spec, variant, W)}</div></div>`;
 }
 function stateHTML(spec, variant, W){
