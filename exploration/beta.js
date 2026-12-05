@@ -281,7 +281,7 @@
     if (state === "nozones") {
       /* no zones yet — the band rows have no value and say why */
       var y0 = 30;
-      s += T(m, y0, "the time you were running, by zone", "t-head");
+      s += T(m, y0, "the watch's own zones, by zone", "t-head");
       s += RC(m, y0 + 8, W - 2 * m, 10, "none",
         ' stroke="' + C.edge + '" stroke-width="1" stroke-dasharray="3 2"');
       /* the runs are still there */
@@ -309,7 +309,8 @@
     var weeks = A.weekAgg;
 
     /* the split — one bar, printed once */
-    s += T(m, 8, "the time you were running, by zone", "t-head");
+    s += T(m, 8, "the watch's own zones, by zone", "t-head");
+    s += T(m, 19, "the watch's own record of each run", "t-key");
     var barY = 16, barH = 11, bx = m, barW = W - 2 * m;
     var total = 0;
     led.zoneSplit.forEach(function (z) { total += z.pct; });
@@ -672,6 +673,10 @@
     y += 26;
 
     /* the band line — this run's own time in each band */
+    if (!f.zones) {
+      s += T(m, y + 4, "no zone time for this run — your watch\'s zones were read on 25 Nov 2026", "t-key");
+      y += 26;
+    } else {
     var zones = [f.zones.z1, f.zones.z2, f.zones.z3, f.zones.z4, f.zones.z5];
     var tot = zones.reduce(function (a, b) { return a + b; }, 0) + f.zones.notMoving;
     var bw = W - 2 * m, x = m;
@@ -688,6 +693,7 @@
     s += RC(x, y, nm, 16, "none", ' stroke="' + C.edge + '" stroke-width="1" stroke-dasharray="2 2"');
     s += T(m, y + 39, "not moving " + f.zones.notMoving + " m", "t-key");
     y += 52;
+    }
 
     /* the ledger's own line for this run */
     wrap(f.ledgerRow, 56).forEach(function (line, i) {

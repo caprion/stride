@@ -39,19 +39,19 @@
      ------------------------------------------------------------------ */
 
   var meta = {
-    windowFrom: "7 Sep 2026",
-    windowTo: "24 Nov 2026",
-    windowLabel: "7 Sep – 24 Nov 2026",
+    windowFrom: "14 Sep 2026",
+    windowTo: "5 Dec 2026",
+    windowLabel: "14 Sep – 5 Dec 2026",
     windowWeeks: 12,
     weeksLabel: "last 12 weeks",
-    runs: 58,
-    movingMin: 2972,
-    movingText: "49 h 32 m",
-    km: 564.8,
-    priorLabel: "31 Aug – 17 Nov 2026",
-    priorText: "49 h 20 m across 58 runs",
+    runs: 34,
+    movingMin: 2062,
+    movingText: "34 h 21 m",
+    km: 289.0,
+    priorLabel: "7 Sep – 28 Nov 2026",
+    priorText: "37 h 03 m across 37 runs",
     zoneModelLine: "your zones · running · max heart rate 197 bpm · taken from your watch on 25 Nov 2026",
-    today: "24 Nov 2026"
+    today: "5 Dec 2026"
   };
 
   /* ------------------------------------------------------------------
@@ -73,22 +73,40 @@
      ------------------------------------------------------------------ */
 
   var weeks = [
-    { lab: "7 Sep",  off: 0,  r: [[0,8.0,40,6,0,0,138,6,"endurance"],[1,8.4,42,7,0,0,149,18,"aerobic"],[2,7.2,36,6,0,0,136,6,"endurance"],[3,9.2,46,7,0,0,149,18,"aerobic"],[4,7.6,38,6,0,0,137,7,"endurance"],[5,18.9,114,10,0,0,144,9,"long run"],[6,6.0,30,6,0,0,133,9,"endurance"]] },
-    { lab: "14 Sep", off: 7,  r: [[0,8.0,40,6,0,0,137,6,"endurance"],[1,8.4,42,7,0,0,149,18,"aerobic"],[2,7.2,36,6,0,0,135,6,"endurance"],[3,12.4,62,11,14,45,166,17,"intervals"],[5,19.5,114,9,0,0,145,9,"long run"],[6,6.0,30,6,0,0,132,9,"endurance"]] },
-    { lab: "21 Sep", off: 14, r: [[0,8.0,40,6,0,0,138,6,"endurance"],[1,8.4,42,7,0,0,150,18,"aerobic"],[2,7.2,36,6,0,0,136,6,"endurance"],[3,9.2,46,7,0,0,148,18,"aerobic"],[5,19.7,115,10,0,0,146,9,"long run"],[6,6.0,30,6,0,0,133,9,"endurance"]] },
-    { lab: "28 Sep", off: 21, r: [[0,8.0,40,6,0,0,137,6,"endurance"],[1,8.4,42,7,0,0,149,18,"aerobic"],[2,7.2,36,6,0,0,135,6,"endurance"],[3,12.4,62,8,12,42,166,17,"intervals"],[5,18.9,110,9,0,0,144,9,"long run"],[6,6.0,30,6,0,0,132,9,"endurance"]] },
-    { lab: "5 Oct",  off: 28, r: [[0,8.0,40,6,0,0,138,6,"endurance"],[1,8.4,42,7,0,0,150,18,"aerobic"],[2,7.2,36,6,0,0,136,6,"endurance"],[3,9.2,46,7,0,0,149,18,"aerobic"],[4,7.6,38,6,0,0,137,7,"endurance"],[5,19.5,114,10,0,0,145,9,"long run"],[6,6.0,30,6,0,0,133,9,"endurance"]] },
-    { lab: "12 Oct", off: 35, r: [[0,8.0,40,6,0,0,137,6,"endurance"],[1,8.4,42,7,0,0,149,18,"aerobic"],[2,7.2,36,6,0,0,135,6,"endurance"],[3,12.4,62,11,12,48,166,17,"intervals"],[5,19.4,115,9,0,0,145,9,"long run"],[6,6.4,32,6,0,0,132,9,"endurance"]] },
-    { lab: "19 Oct", off: 42, r: [[0,7.2,36,6,0,0,138,6,"endurance"],[1,12.6,63,13,30,0,167,17,"intervals"],[2,7.2,36,6,0,0,136,6,"endurance"],[3,9.2,46,7,0,0,149,18,"aerobic"],[5,18.9,110,9,0,0,144,9,"long run"],[6,6.0,30,6,0,0,133,9,"endurance"]] },
-    { lab: "26 Oct", off: 49, r: [[0,8.0,40,6,0,0,137,6,"endurance"],[1,8.4,42,7,0,0,148,18,"aerobic"],[3,9.2,46,7,0,0,149,18,"aerobic"],[4,8.8,44,6,0,0,140,7,"endurance"],[5,19.6,114,10,0,0,144,8,"long run"],[6,6.0,30,6,0,0,132,9,"endurance"]] },
-    { lab: "2 Nov",  off: 56, r: [[6,6.0,30,6,0,0,133,9,"endurance"]] },
-    { lab: "9 Nov",  off: 63, r: [] },
-    { lab: "16 Nov", off: 70, r: [[0,8.0,40,6,0,0,138,6,"endurance"],[1,8.4,42,7,0,0,150,18,"aerobic"],[2,10.0,49,6,0,0,157,9,"aerobic"],[5,20.4,119,10,0,0,145,8,"long run"],[6,6.0,30,6,0,0,133,9,"endurance"]] },
-    { lab: "23 Nov", off: 77, r: [[0,5.0,23,6,0,0,152,8,"aerobic"],[1,6.0,30,6,0,0,134,7,"endurance"]] }
+    { lab: "14 Sep", off: 0, r: [[1, 8.2, 62, 0, 0, 0, 162, 7, "run", "Bengaluru Running"], [3, 8.3, 59, 0, 0, 0, 162, 7, "run", "Bengaluru Running"], [5, 11.8, 81, 0, 0, 0, 160, 6, "run", "Bengaluru Running"]] },
+    { lab: "21 Sep", off: 7, r: [[1, 6.2, 42, 0, 0, 0, 163, 7, "run", "Bengaluru Running"], [3, 4.9, 39, 0, 0, 0, 158, 7, "run", "Bengaluru Running"], [5, 4.1, 36, 0, 0, 0, 144, 7, "run", "Bengaluru Running"], [6, 21.3, 137, 0, 0, 0, 168, 6, "run", "Bengaluru Running"]] },
+    { lab: "28 Sep", off: 14, r: [[0, 2.1, 19, 0, 0, 0, 144, 7, "run", "Bengaluru Running"], [3, 6.4, 51, 0, 0, 0, 152, 7, "run", "Bengaluru Running"], [6, 8.6, 65, 0, 0, 0, 159, 11, "run", "Bengaluru Running"]] },
+    { lab: "5 Oct", off: 21, r: [[3, 6.7, 48, 0, 0, 0, 144, 7, "run", "Bengaluru Running"], [4, 8.6, 62, 0, 0, 0, 162, 7, "run", "Bengaluru Running"], [6, 11.6, 86, 0, 0, 0, 157, 6, "run", "Bengaluru Running"]] },
+    { lab: "12 Oct", off: 28, r: [[1, 9.0, 65, 0, 0, 0, 154, 7, "run", "Bengaluru Running"]] },
+    { lab: "19 Oct", off: 35, r: [[0, 9.5, 65, 0, 0, 0, 158, 6, "run", "Nagpur Running"], [2, 9.5, 73, 0, 0, 0, 149, 7, "run", "Bengaluru Running"]] },
+    { lab: "26 Oct", off: 42, r: [[0, 1.4, 9, 0, 0, 0, 142, 17, "run", "Bengaluru - Benchmark Run"], [1, 9.6, 72, 0, 0, 0, 153, 17, "easy", "Bengaluru - Easy Run"], [3, 9.6, 68, 0, 0, 0, 161, 17, "run", "Bengaluru - Time Trial"], [6, 6.4, 41, 0, 0, 0, 162, 7, "long", "Bengaluru - Steady State Run"]] },
+    { lab: "2 Nov", off: 49, r: [[2, 8.3, 57, 0, 0, 0, 163, 7, "quality", "Bengaluru - Goal Pace Repeats"], [3, 5.2, 37, 0, 0, 0, 159, 7, "quality", "Bengaluru - Hill Repeats"], [5, 12.0, 89, 0, 0, 0, 153, 6, "long", "Bengaluru - Steady State Run"]] },
+    { lab: "9 Nov", off: 56, r: [[0, 7.0, 51, 0, 0, 0, 152, 12, "easy", "Bengaluru - Easy Run"], [2, 9.4, 69, 0, 0, 0, 153, 7, "quality", "Bengaluru - Supersets"], [3, 8.2, 54, 0, 0, 0, 161, 7, "tempo", "Bengaluru - Tempo Run"], [5, 13.6, 100, 0, 0, 0, 156, 6, "long", "Bengaluru - Steady State Run"]] },
+    { lab: "16 Nov", off: 63, r: [[0, 8.0, 58, 0, 0, 0, 152, 6, "easy", "Bengaluru - Easy Run"], [1, 10.1, 68, 0, 0, 0, 166, 7, "quality", "Bengaluru - Goal Pace Repeats"], [4, 7.2, 52, 0, 0, 0, 159, 7, "quality", "Bengaluru - Hill Repeats"], [5, 11.7, 79, 0, 0, 0, 167, 12, "long", "Bengaluru - Steady State Run"]] },
+    { lab: "23 Nov", off: 70, r: [[0, 7.4, 56, 0, 0, 0, 151, 7, "easy", "Bengaluru - Easy Run"], [1, 8.8, 56, 0, 0, 0, 162, 7, "quality", "Bengaluru - Supersets"], [3, 8.3, 56, 0, 0, 0, 154, 6, "tempo", "Bengaluru - Tempo Run"]] },
+    { lab: "30 Nov", off: 77, r: [] },
   ];
 
-  /* the week before the window — the comparison period's first week */
-  var prior = { lab: "31 Aug", off: -7, r: [[0,8.0,40,6,0,0,137,6,"endurance"],[1,8.4,42,7,0,0,149,18,"aerobic"],[2,7.2,36,6,0,0,135,6,"endurance"],[3,9.2,46,7,0,0,150,18,"aerobic"],[5,18.5,108,9,0,0,144,9,"long run"],[6,6.0,30,6,0,0,132,9,"endurance"]] };
+  var prior = { lab: '7 Sep', off: -7, r: [[1, 5.6, 47, 0, 0, 0, 157, 7, "run", "Bengaluru Running"], [3, 7.6, 59, 0, 0, 0, null, 7, "run", "Bengaluru Running"], [5, 15.0, 118, 0, 0, 0, 157, 5, "run", "Bengaluru Running"]] };
+
+
+  /* the watch's own zone minutes per week, in seconds: [Z1, Z2, Z3, Z4, Z5] */
+  var weekZones = {
+    '14 Sep': [66, 684, 2859, 7584, 896],
+    '21 Sep': [331, 883, 2403, 10968, 600],
+    '28 Sep': [69, 567, 3542, 3914, 0],
+    '5 Oct': [32, 592, 5333, 5709, 34],
+    '12 Oct': [10, 125, 2375, 1373, 0],
+    '19 Oct': [54, 461, 4694, 3074, 13],
+    '26 Oct': [97, 490, 4741, 5402, 648],
+    '2 Nov': [356, 552, 3911, 5633, 510],
+    '9 Nov': [330, 1252, 6730, 7772, 325],
+    '16 Nov': [80, 486, 4963, 8051, 1827],
+    '23 Nov': [27, 316, 6214, 3048, 497],
+    '30 Nov': [0, 0, 0, 0, 0],
+    '7 Sep': [45, 475, 3309, 6049, 0],
+  };
+
 
   var DAY = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   var MONTH = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -137,7 +155,7 @@
       var low = r[2] - r[3] - r[4];
       runs.push({
         dow: r[0], km: r[1], min: r[2], mod: r[3], hard: r[4], steps: r[5],
-        hr: r[6], hour: r[7], kind: r[8],
+        hr: r[6], hour: r[7], kind: r[8], name: r[9],
         low: low, wi: wi, off: w.off + r[0], date: dayLabel(w.off + r[0]),
         dateFull: dateFull(w.off + r[0]),
         pace: Math.round(r[2] * 60 / r[1]),
@@ -148,10 +166,14 @@
   runs.sort(function (a, b) { return a.off - b.off; });
 
   function byWeek(ws) {
+    /* the band times are the WATCH'S OWN record of the week, in seconds:
+       the app's own zone time exists for one run of the window, because
+       the watch's configuration was first read on 25 November 2026 */
     return ws.map(function (w) {
       var o = { lab: w.lab, off: w.off, low: 0, mod: 0, hard: 0, km: 0, min: 0, steps: 0, n: 0, days: [] };
+      var z = weekZones[w.lab] || [0, 0, 0, 0, 0];
+      o.low = (z[0] + z[1]) / 60; o.mod = z[2] / 60; o.hard = (z[3] + z[4]) / 60;
       w.r.forEach(function (r) {
-        o.low += r[2] - r[3] - r[4]; o.mod += r[3]; o.hard += r[4];
         o.km += r[1]; o.min += r[2]; o.n++; o.days.push(r[0]);
         if (r[5] > 0) { o.steps += r[5]; }
       });
@@ -161,11 +183,15 @@
   var weekAgg = byWeek(weeks);
 
   function bands(list) {
+    /* the band times are the watch's own record; the runs carry the
+       distance and the time */
     var low = 0, mod = 0, hard = 0, min = 0, km = 0, steps = 0, stepRuns = 0;
     list.forEach(function (r) {
-      low += r.low; mod += r.mod; hard += r.hard; min += r.min; km += r.km;
+      min += r.min; km += r.km;
       if (r.steps > 0) { steps += r.steps; stepRuns++; }
     });
+    var wk = byWeek(weeks);
+    wk.forEach(function (w) { low += w.low; mod += w.mod; hard += w.hard; });
     return { low: low, mod: mod, hard: hard, min: min, km: km, steps: steps, stepRuns: stepRuns };
   }
   var bandTotals = bands(runs);
@@ -178,25 +204,27 @@
 
   /* the months the window touches, with the months before it */
   var MONTHS_BEFORE = [
-    { lab: "Dec", km: 186, mix: [.72, .24, .04] }, { lab: "Jan", km: 214, mix: [.66, .28, .06] },
-    { lab: "Feb", km: 198, mix: [.70, .25, .05] }, { lab: "Mar", km: 172, mix: [.74, .22, .04] },
-    { lab: "Apr", km: 196, mix: [.78, .19, .03] }, { lab: "May", km: 224, mix: [.68, .26, .06] },
-    { lab: "Jun", km: 208, mix: [.71, .24, .05] }, { lab: "Jul", km: 246, mix: [.67, .27, .06] },
-    { lab: "Aug", km: 231, mix: [.72, .24, .04] }
+    { lab: 'Dec', km: 90.8, mix: [.063, .295, .642] }, { lab: 'Jan', km: 115.7, mix: [.036, .357, .607] },
+    { lab: 'Feb', km: 103.4, mix: [.051, .327, .622] }, { lab: 'Mar', km: 95.3, mix: [.035, .596, .369] },
+    { lab: 'Apr', km: 35.7, mix: [.045, .556, .399] }, { lab: 'May', km: 20.9, mix: [.037, .371, .593] },
+    { lab: 'Jun', km: 28.0, mix: [.115, .240, .645] }, { lab: 'Jul', km: 50.0, mix: [.061, .300, .639] },
+    { lab: 'Aug', km: 86.2, mix: [.048, .201, .751] }
   ];
   var monthsSeries = (function () {
     var buckets = {};
-    runs.forEach(function (r) {
-      var d = new Date(ORIGIN + r.off * 86400000);
+    weeks.forEach(function (w) {
+      var d = new Date(ORIGIN + w.off * 86400000);
       var key = d.getUTCFullYear() + "-" + ("0" + (d.getUTCMonth() + 1)).slice(-2);
       var b = buckets[key] || (buckets[key] = { km: 0, low: 0, mod: 0, hard: 0 });
-      b.km += r.km; b.low += r.low; b.mod += r.mod; b.hard += r.hard;
+      var z = weekZones[w.lab] || [0, 0, 0, 0, 0];
+      w.r.forEach(function (r) { b.km += r[1]; });
+      b.low += (z[0] + z[1]) / 60; b.mod += z[2] / 60; b.hard += (z[3] + z[4]) / 60;
     });
     var out = MONTHS_BEFORE.map(function (x) { return { lab: x.lab, km: x.km, mix: x.mix, partial: false }; });
-    [["2026-09", "Sep"], ["2026-10", "Oct"], ["2026-11", "Nov"]].forEach(function (pair) {
+    [["2026-09", "Sep"], ["2026-10", "Oct"], ["2026-11", "Nov"], ["2026-12", "Dec"]].forEach(function (pair) {
       var b = buckets[pair[0]] || { km: 0, low: 0, mod: 0, hard: 0 };
       var t = b.low + b.mod + b.hard;
-      out.push({ lab: pair[1], km: b.km, mix: t ? [b.low / t, b.mod / t, b.hard / t] : [0, 0, 0], partial: pair[1] === "Nov" });
+      out.push({ lab: pair[1], km: b.km, mix: t ? [b.low / t, b.mod / t, b.hard / t] : [0, 0, 0], partial: pair[1] === "Nov" || pair[1] === "Dec" });
     });
     return out;
   })();
@@ -277,41 +305,49 @@
      ------------------------------------------------------------------ */
 
   var ledger = {
+    /* THE TWO BASES. The band times below are the WATCH'S OWN record of
+       each run — the watch's own zones, over the whole run, stops
+       included. They are not the app's own zone time, which exists for
+       one run of this window: the watch's configuration was first read on
+       25 November 2026. A distribution drawn on the watch's own bands is
+       the watch's reading of the running, and it says so on every card. */
+    basis: "the watch's own zones — the watch's own record of each run",
+    appBasis: "your own zones — 1 of the 34 runs, the model was read on 25 Nov 2026",
     zoneSplit: [
-      { z: "Z1", pct: 42.4 }, { z: "Z2", pct: 41.7 }, { z: "Z3", pct: 13.9 },
-      { z: "Z4", pct: 2.0 }, { z: "Z5", pct: 0.3 }
+      { z: "Z1", pct: 1.18 }, { z: "Z2", pct: 5.19 }, { z: "Z3", pct: 38.68 },
+      { z: "Z4", pct: 50.63 }, { z: "Z5", pct: 4.33 }
     ],
     outsidePct: 0,
-    rollup: { low: 84.1, mod: 13.9, high: 2.3 },
+    rollup: { low: 6.4, moderate: 38.7, high: 55.0 },
     bands: [
       {
-        name: "Z1–Z2", kind: "low", time: "41 h 32 m", mins: bandTotals.low, share: 84,
-        runs: 58, last: "24 Nov 2026",
-        change: "+37 m", changeText: "37 m more than the same span, one week earlier (41 h 32 m against 40 h 54 m)",
+        name: "Z1–Z2", kind: "low", time: "2 h 11 m", mins: bandTotals.low, share: 6.4,
+        runs: 34, last: "26 Nov 2026",
+        change: "−9 m", changeText: "9 m less than the same span, one week earlier (2 h 11 m against 2 h 20 m)",
         caveat: null
       },
       {
-        name: "Z3", kind: "moderate", time: "6 h 52 m", mins: bandTotals.mod, share: 14,
-        runs: 58, last: "24 Nov 2026",
-        change: "−8 m", changeText: "8 m less than the same span, one week earlier (6 h 52 m against 7 h 01 m)",
+        name: "Z3", kind: "moderate", time: "13 h 16 m", mins: bandTotals.mod, share: 38.7,
+        runs: 34, last: "26 Nov 2026",
+        change: "−55 m", changeText: "55 m less than the same span, one week earlier (13 h 16 m against 14 h 11 m)",
         caveat: null
       },
       {
-        name: "Z4–Z5", kind: "high", time: "1 h 08 m", mins: bandTotals.hard, share: 2,
-        runs: 4, last: "20 Oct 2026", lastNote: "35 days before the end of this period",
-        change: "−15 m", changeText: "15 m less than the same span, one week earlier (1 h 08 m against 1 h 23 m) · 4 runs against 5",
-        caveat: "Heart-rate time in zone counts hard running slowly and easy running generously — the last run in Z4–Z5 is what the watch recorded."
+        name: "Z4–Z5", kind: "high", time: "18 h 51 m", mins: bandTotals.hard, share: 55.0,
+        runs: 31, last: "26 Nov 2026", lastNote: "9 days before the end of this period",
+        change: "−1 h 41 m", changeText: "1 h 41 m less than the same span, one week earlier (18 h 51 m against 20 h 32 m) · 31 runs reached Z4, 19 reached Z5",
+        caveat: "These are the watch's own bands, and they are wide — its first zone opens at 99 bpm. The share is the watch's reading of the running, not a statement about the training; your own bands (128 / 142 / 156 / 169 / 183) would read the same running the other way."
       }
     ],
     longest: {
-      name: "Longest run", km: 20.4, time: "1 h 59 m", date: "21 Nov 2026", share: 4,
-      change: "+0.8 km", changeText: "0.8 km more than the longest run in the same 12 weeks, one week earlier (19.6 km on 31 Oct 2026)"
+      name: "Longest run", km: 21.3, time: "2 h 17 m", date: "27 Sep 2026", share: 7,
+      change: "+0.0 km", changeText: "the same run was the longest of the 12 weeks before it (21.3 km on 27 Sep 2026)"
     },
     repeated: {
-      name: "Repeated work", time: "2 h 15 m", share: 5, runs: 3, last: "15 Oct 2026",
-      change: "−45 m", changeText: "45 m less than the same span, one week earlier (2 h 15 m against 3 h 00 m) · 3 runs against 4"
+      name: "Repeated work", time: null, share: null, runs: null, last: null,
+      change: null, changeText: "not recorded — the runs in this period carry no workout steps"
     },
-    coverage: "58 of 58 runs recorded a heart rate"
+    coverage: "34 of 34 runs carry the watch's own zone minutes · your own zone time covers 1 of the 34"
   };
 
   /* ------------------------------------------------------------------
@@ -565,26 +601,29 @@
      ------------------------------------------------------------------ */
 
   var plan = {
-    base: "the Pfitzinger 10K plan",
-    adopted: "30 Sep 2026",
-    anchor: "your 10K in 55:30 on 29 Nov 2026",
-    pacing: "177 bpm · 25 Nov 2026",
-    pacingSource: "the threshold from your watch's own zones, on 25 Nov 2026",
-    weekLabel: "Mon 23 Nov – Sun 29 Nov 2026",
+    /* No programme has been adopted. The rig's own answer is the BASELINE:
+       the usual week, inferred from the last 8 weeks of the athlete's own
+       history. It is not paced from a race, and the surfaces say so. */
+    base: "your usual week, inferred from your history (8 weeks)",
+    adopted: null,
+    anchor: null,
+    pacing: null,
+    pacingSource: "the usual week is inferred from your history — it is not paced from a race",
+    weekLabel: "Mon 30 Nov – Sun 6 Dec 2026",
     week: [
-      { dow: 0, day: "Mon 23 Nov", kind: "Endurance", km: 8.0, pace: "no pace of its own", hr: "138–160 bpm", state: "recorded", actual: "5.0 km recorded" },
-      { dow: 1, day: "Tue 24 Nov", kind: "Endurance", km: 8.0, pace: "no pace of its own", hr: "138–160 bpm", state: "recorded", actual: "6.0 km recorded", today: true },
-      { dow: 2, day: "Wed 25 Nov", kind: "Endurance", km: 8.0, pace: "no pace of its own", hr: "138–160 bpm", state: "planned" },
-      { dow: 3, day: "Thu 26 Nov", kind: "Intervals", km: 12.0, pace: "5:49–5:57 /km", hr: "158–179 bpm", state: "planned" },
-      { dow: 4, day: "Fri 27 Nov", kind: "Endurance", km: 8.0, pace: "no pace of its own", hr: "138–160 bpm", state: "planned" },
-      { dow: 5, day: "Sat 28 Nov", kind: "Long run", km: 18.0, pace: "7:23 → 6:39 /km", hr: "146–165 bpm", state: "planned" },
-      { dow: 6, day: "Sun 29 Nov", kind: "Endurance", km: 6.0, pace: "no pace of its own", hr: "138–160 bpm", state: "planned" }
+      { dow: 0, day: "Mon 30 Nov", kind: "Easy", km: 7.4, pace: "no pace of its own", hr: "138–160 bpm", state: "planned" },
+      { dow: 1, day: "Tue 1 Dec", kind: "Long", km: 9.3, pace: "7:23 → 6:39 /km", hr: "146–165 bpm", state: "planned" },
+      { dow: 2, day: "Wed 2 Dec", kind: null, km: null, pace: null, hr: null, state: null },
+      { dow: 3, day: "Thu 3 Dec", kind: "Quality", km: 8.3, pace: "5:49–5:57 /km", hr: "158–179 bpm", state: "planned" },
+      { dow: 4, day: "Fri 4 Dec", kind: null, km: null, pace: null, hr: null, state: null },
+      { dow: 5, day: "Sat 5 Dec", kind: null, km: null, pace: null, hr: null, state: null },
+      { dow: 6, day: "Sun 6 Dec", kind: null, km: null, pace: null, hr: null, state: null }
     ],
     alternatives: [
-      { kind: "Endurance", km: 8.0, pace: "no pace of its own", hr: "138–160 bpm" },
-      { kind: "Recovery", km: 6.0, pace: "6:56 /km", hr: "below 150 bpm" }
+      { kind: "Easy", km: 7.4, pace: "no pace of its own", hr: "138–160 bpm" },
+      { kind: "Long", km: 9.3, pace: "7:23 → 6:39 /km", hr: "146–165 bpm" }
     ],
-    priorLongRun: { day: "Sat 21 Nov", kind: "Long run", km: 18.0 }
+    priorLongRun: null
   };
 
   /* ------------------------------------------------------------------
@@ -592,40 +631,29 @@
      ------------------------------------------------------------------ */
 
   var body = {
-    date: "24 Nov 2026",
-    night: "23 – 24 Nov 2026",
-    rest: { dir: "could be better", count: 2, of: 3 },
+    date: "26 Nov 2026",
+    night: "25 – 26 Nov 2026",
+    rest: { dir: "not enough data yet", count: 0, of: 0 },
     signals: [
-      { name: "Sleep", value: "6 h 10 m", dir: "could be better", tail: "1 h 10 m less than your usual", band: [370, 440], valueMin: 370 },
-      { name: "Resting heart rate", value: "54 bpm", dir: "about usual", tail: "2 bpm above your usual", band: [50, 58], valueMin: 54 },
-      { name: "HRV", value: "48 ms", dir: "could be better", tail: "9 ms below your usual", band: [45, 62], valueMin: 48 }
+      { name: "Sleep", value: "6 h 27 m", dir: "not enough data yet", tail: "22 nights are not enough for a comparison", band: [55, 61], valueMin: 387 },
+      { name: "Resting heart rate", value: "60 bpm", dir: "not enough data yet", tail: "22 nights are not enough for a comparison", band: [55, 61], valueMin: 60 },
+      { name: "HRV", value: null, dir: null, tail: "not recorded — the watch did not send it", band: null, valueMin: null }
     ],
-    sleepStages: { deep: 78, rem: 94, light: 174, awake: 24, total: 370 },
-    /* the night as it happened: minutes from 23:00, and the stage */
-    sleepBlocks: [
-      { at: 0, min: 12, stage: "awake" }, { at: 12, min: 40, stage: "light" },
-      { at: 52, min: 24, stage: "rem" }, { at: 76, min: 36, stage: "light" },
-      { at: 112, min: 38, stage: "deep" }, { at: 150, min: 26, stage: "rem" },
-      { at: 176, min: 44, stage: "light" }, { at: 220, min: 40, stage: "deep" },
-      { at: 260, min: 30, stage: "rem" }, { at: 290, min: 42, stage: "light" },
-      { at: 332, min: 14, stage: "rem" }, { at: 346, min: 12, stage: "light" },
-      { at: 358, min: 12, stage: "awake" }
-    ],
-    sleepStart: "23:00",
-    patterns: [
-      { text: "On the 5 other nights you ran before 06:00, your sleep was 7 h 02 m — longer than your usual.", n: 5 },
-      { text: "On the 6 nights before a session with intervals in it, your resting heart rate was 51 bpm — 3 bpm below your usual.", n: 6 },
-      { text: "On the 4 nights after a long run, your HRV was 55 ms — 7 ms above your usual.", n: 4 }
-    ],
+    sleepStages: { deep: 97, rem: 79, light: 210, awake: 1, total: 387 },
+    /* the night as it happened: the stages are the watch's own totals, and
+       the minute-by-minute blocks are not exposed */
+    sleepBlocks: [],
+    sleepStart: null,
+    patterns: [],
     dates: [
-      { date: "24 Nov", sleep: 370, rhr: 54, hrv: 48 },
-      { date: "23 Nov", sleep: 342, rhr: 53, hrv: 44 },
-      { date: "22 Nov", sleep: 428, rhr: 52, hrv: 58 },
-      { date: "21 Nov", sleep: 405, rhr: 55, hrv: 51 },
-      { date: "20 Nov", sleep: 388, rhr: 56, hrv: 47 },
-      { date: "19 Nov", sleep: 361, rhr: 57, hrv: 45 },
-      { date: "18 Nov", sleep: 440, rhr: 53, hrv: 59 },
-      { date: "17 Nov", sleep: 412, rhr: 52, hrv: 54 }
+      { date: "19 Nov", sleep: 411, rhr: 56, hrv: null },
+      { date: "20 Nov", sleep: 321, rhr: 48, hrv: null },
+      { date: "21 Nov", sleep: 536, rhr: 56, hvr: null, hrv: null },
+      { date: "22 Nov", sleep: 582, rhr: 58, hrv: null },
+      { date: "23 Nov", sleep: 534, rhr: 59, hrv: null },
+      { date: "24 Nov", sleep: 369, rhr: 58, hrv: null },
+      { date: "25 Nov", sleep: 371, rhr: 56, hrv: null },
+      { date: "26 Nov", sleep: 387, rhr: 60, hrv: null }
     ]
   };
 
@@ -634,54 +662,56 @@
      ------------------------------------------------------------------ */
 
   var featured = {
-    id: "run-21-nov",
-    title: "long run",
-    date: "21 Nov 2026",
-    dateLabel: "Sat 21 Nov",
-    km: 20.4, min: 119, moving: "1 h 59 m", elapsed: "2 h 02 m",
-    pace: 350, paceText: "5:50 /km", avgHr: 145, maxHr: 158,
-    elevationGain: 86, elevationLoss: 82, cadence: 178,
-    zones: { z1: 20, z2: 65, z3: 34, z4: 0, z5: 0, outside: 0, notMoving: 3 },
+    id: "run-27-sep",
+    title: "Bengaluru Running",
+    date: "27 Sep 2026",
+    dateLabel: "Sun 27 Sep",
+    km: 21.3, min: 137, moving: "2 h 17 m", elapsed: "2 h 17 m",
+    pace: 385, paceText: "6:25 /km", avgHr: 168, maxHr: 183,
+    elevationGain: 261, elevationLoss: null, cadence: 165,
+    /* the app's own zone time for this run: there is none — the watch's
+       configuration was first read on 25 November 2026 */
+    zones: null,
     splits: [
-      { lap: 1, km: 4.1, sec: 1424, pace: 347, hr: 141 },
-      { lap: 2, km: 4.1, sec: 1432, pace: 349, hr: 143 },
-      { lap: 3, km: 4.1, sec: 1445, pace: 352, hr: 144 },
-      { lap: 4, km: 4.1, sec: 1451, pace: 354, hr: 145 },
-      { lap: 5, km: 4.0, sec: 1388, pace: 347, hr: 143 }
+      { lap: 1, km: 1.0, sec: 399, pace: 399, hr: 147 },
+      { lap: 2, km: 1.0, sec: 369, pace: 369, hr: 164 },
+      { lap: 3, km: 1.0, sec: 386, pace: 386, hr: 168 },
+      { lap: 4, km: 1.0, sec: 372, pace: 372, hr: 170 },
+      { lap: 5, km: 1.0, sec: 366, pace: 366, hr: 169 }
     ],
     form: [
-      { name: "cadence", value: "178 spm", dir: "about usual", tail: "4 spm below your usual" },
-      { name: "heart-rate variability", value: "4.8 %", dir: "about usual", tail: "0.3 points below your usual" },
-      { name: "pace drift", value: "−0:06 /km", dir: "faster", tail: "second half minus first half" },
-      { name: "heart-rate drift", value: "+3 bpm", dir: "higher", tail: "second half minus first half" },
-      { name: "aerobic decoupling", value: "2.1 %", dir: "about usual", tail: "the heart rate's rise against the pace's" },
-      { name: "stride length", value: "1.42 m", dir: "about usual", tail: "9 cm below your usual" },
-      { name: "efficiency factor", value: "0.91", dir: "about usual", tail: "0.02 below your usual" }
+      { name: "cadence", value: "164.6 spm", dir: "about usual", tail: null },
+      { name: "cadence variability", value: "0.5 %", dir: null, tail: null },
+      { name: "pace variability", value: "3.4 %", dir: null, tail: null },
+      { name: "cadence drift", value: "+0.1 %", dir: null, tail: null },
+      { name: "heart-rate drift", value: "+1 bpm", dir: null, tail: null },
+      { name: "pace drift", value: "+1 s/km", dir: null, tail: null },
+      { name: "efficiency factor", value: null, dir: null, tail: "no maximum heart rate to measure the efficiency factor against" },
+      { name: "aerobic decoupling", value: null, dir: null, tail: "no maximum heart rate to measure the efficiency factor against" },
+      { name: "stride length", value: null, dir: null, tail: "the run's file carries no stride length" }
     ],
-    update: "The second half was faster than the first by 0:06 /km, and your heart rate was higher by 3 bpm over the run. Aerobic decoupling was 2.1 %.",
-    updateFacts: ["pace drift −0:06 /km", "heart-rate drift +3 bpm", "aerobic decoupling 2.1 %", "lap 5 · 4.0 km"],
-    againstPlan: "18.0 km planned · 20.4 km recorded · 2.4 km more than the 18 km target",
-    note: "the last 5 km were into a headwind",
-    ledgerRow: "Z1–Z2 — 1 h 25 m of this run's 1 h 59 m · Z4–Z5 0 m",
-    ledgerNote: "the last run in Z4–Z5 was on 20 Oct 2026 — 35 days before the end of this period",
-    sleepLink: "Sleep on 20 – 21 Nov 2026 — 6 h 45 m",
-    /* the route: points in metres, relative to the start */
-    route: [
-      [0,0],[10,4],[22,10],[34,18],[48,24],[62,26],[74,22],[84,14],[88,4],[86,-6],
-      [78,-14],[64,-18],[50,-18],[38,-14],[28,-8],[18,-4],[8,-2],[0,0]
-    ],
-    /* the chart series, for the one chart */
-    hrSeries: [132,134,136,138,139,140,141,142,142,143,143,144,144,145,145,145,146,146,146,147,147,148,148,149,149,150,151,152,153,154],
-    paceSeries: [344,344,345,346,347,347,348,348,349,349,350,350,351,351,352,352,353,353,354,354,355,355,356,356,357,357,358,358,359,359],
-    altSeries: [0,2,5,9,14,20,24,27,29,28,25,21,17,13,10,8,7,9,12,15,17,18,16,13,10,7,5,3,1,0]
+    update: "The second half was 1 s/km slower than the first, and your heart rate was 1 bpm higher over the run.",
+    updateFacts: ["pace drift +1 s/km", "heart-rate drift +1 bpm", "cadence 164.6 spm"],
+    againstPlan: "no plan is adopted — the rig's own answer is the usual week, inferred from your history",
+    note: null,
+    ledgerRow: null,
+    ledgerNote: "the last run in Z4–Z5 was on 26 Nov 2026 — 9 days before the end of the window",
+    sleepLink: null,
+    /* the route: the run's own coordinates stay on the rig — they are not
+       in this tree, and nothing here draws them */
+    route: [],
+    /* the chart series: the run's own samples */
+    hrSeries: [102, 154, 156, 172, 172, 176, 182, 168, 170, 169, 168, 168, 169, 168, 170, 169, 166, 170, 167, 175, 173, 169, 168, 175, 171, 164, 167, 170, 165, 171],
+    paceSeries: [901, 424, 371, 380, 387, 425, 373, 346, 365, 371, 352, 366, 350, 373, 375, 390, 388, 408, 383, 371, 377, 380, 356, 373, 393, 404, 599, 425, 390, 366],
+    altSeries: [0, -15, 1, 8, 8, -7, -10, -15, -16, -16, -4, 9, 14, 18, 13, 4, 11, -1, 5, 11]
   };
 
   /* the film: the zone ribbon and the playhead of the same run */
   var film = {
-    run: "21 Nov 2026",
-    ribbon: [
-      { z: "Z1", min: 20 }, { z: "Z2", min: 65 }, { z: "Z3", min: 34 }
-    ],
+    run: "27 Sep 2026",
+    /* the app's own zone time for this run: there is none — the watch's
+       configuration was first read on 25 November 2026 */
+    ribbon: [],
     frames: 30,
     playhead: 19
   };
@@ -691,23 +721,20 @@
      ------------------------------------------------------------------ */
 
   var compare = {
-    basis: "Same distance, 3 weeks apart",
+    basis: "Different distances — read with care",
     a: {
-      id: "run-21-nov", date: "21 Nov 2026", km: 20.4, min: 119, moving: "1 h 59 m",
-      pace: "5:50 /km", hr: 145, elevation: 86, cadence: 178, decoupling: "2.1 %"
+      id: "run-27-sep", date: "27 Sep 2026", km: 21.3, min: 137, moving: "2 h 17 m",
+      pace: "6:25 /km", hr: 168, elevation: 261, cadence: 165
     },
     b: {
-      id: "run-31-oct", date: "31 Oct 2026", km: 19.6, min: 114, moving: "1 h 54 m",
-      pace: "5:49 /km", hr: 144, elevation: 74, cadence: 179, decoupling: "2.4 %"
+      id: "run-14-nov", date: "14 Nov 2026", km: 13.6, min: 100, moving: "1 h 40 m",
+      pace: "7:24 /km", hr: 156, elevation: null, cadence: null
     },
     metrics: [
-      { name: "distance", a: "20.4 km", b: "19.6 km", diff: "+0.8 km" },
-      { name: "time you were running", a: "1 h 59 m", b: "1 h 54 m", diff: "+5 m" },
-      { name: "pace", a: "5:50 /km", b: "5:49 /km", diff: "−0:01 /km" },
-      { name: "average heart rate", a: "145 bpm", b: "144 bpm", diff: "+1 bpm" },
-      { name: "elevation gain", a: "86 m", b: "74 m", diff: "+12 m" },
-      { name: "cadence", a: "178 spm", b: "179 spm", diff: "−1 spm" },
-      { name: "aerobic decoupling", a: "2.1 %", b: "2.4 %", diff: "−0.3 points" }
+      { name: "distance", a: "21.3 km", b: "13.6 km", diff: "−7.7 km" },
+      { name: "time you were running", a: "2 h 17 m", b: "1 h 40 m", diff: "−36 m" },
+      { name: "pace", a: "6:25 /km", b: "7:24 /km", diff: "+59 s/km" },
+      { name: "average heart rate", a: "168 bpm", b: "156 bpm", diff: "−12 bpm" }
     ]
   };
 
@@ -837,25 +864,25 @@
   var copy = {
     today: {
       hero: {
-        title: "The last run", date: "24 Nov 2026",
-        dist: "6.0 km", time: "30 m", pace: "5:00 /km", hr: "134 bpm",
-        kind: "endurance", band: "Z1–Z2", bandTime: "30 m",
-        bandShare: "100 % of the time you were running", hour: "07:00"
+        title: "The last run", date: "26 Nov 2026",
+        dist: "8.3 km", time: "56 m", pace: "6:45 /km", hr: "154 bpm",
+        kind: "tempo", band: null, bandTime: null,
+        bandShare: null, hour: "06:00"
       },
       figures: [
-        ["distance", "6.0 km"], ["time you were running", "30 m"],
-        ["pace", "5:00 /km"], ["average heart rate", "134 bpm"]
+        ["distance", "8.3 km"], ["time you were running", "56 m"],
+        ["pace", "6:45 /km"], ["average heart rate", "154 bpm"]
       ],
       week: {
-        value: "11.0 km", change: "−5.4 km",
-        note: "Mon 23 Nov and Tue 24 Nov, against the same two days a week earlier."
+        value: "24.5 km", change: null,
+        note: "Mon 23 Nov, Tue 24 Nov and Wed 26 Nov."
       },
-      form: { value: "+34", detail: "the difference · last 7 days 118 · last 6 weeks 84 · 1.40 times the last 6 weeks" },
-      habit: { streak: "4 days in a row", eddington: "12 km on 13 days",
-        days: "58 days with a run recorded, in the last 12 weeks." },
+      form: { value: "−11.4", detail: "the difference · last 7 days 41.1 · last 6 weeks 29.7 · 1.38 times the last 6 weeks" },
+      habit: { streak: "no streak running", eddington: "6 km on 11 days",
+        days: "34 days with a run recorded, in the last 12 weeks." },
       options: [
-        { kind: "Endurance", km: "8.0 km", pace: "no pace of its own", hr: "138–160 bpm", day: "Tue 24 Nov" },
-        { kind: "Recovery", km: "6.0 km", pace: "6:56 /km", hr: "below 150 bpm", day: "Tue 24 Nov" }
+        { kind: "Easy", km: "7.4 km", pace: "no pace of its own", hr: "138–160 bpm", day: "Mon 30 Nov" },
+        { kind: "Long", km: "9.3 km", pace: "7:23 → 6:39 /km", hr: "146–165 bpm", day: "Tue 1 Dec" }
       ],
       night: { label: "Rest", dir: "could be better", count: "2 of 3 signals below your usual", date: "23 – 24 Nov 2026" },
       vitals: [
@@ -867,21 +894,21 @@
       link: { text: "see all of it in Body →" }
     },
     progress: {
-      window: { label: "7 Sep – 24 Nov 2026", sub: "last 12 weeks",
-        line: "58 runs · 49 h 32 m of the time you were running · 564.8 km" }
+      window: { label: "14 Sep – 5 Dec 2026", sub: "last 12 weeks",
+        line: "34 runs · 34 h 21 m of the time you were running · 289.0 km" }
     },
     runs: {
-      filters: [["search", "—"], ["from", "7 Sep 2026"], ["through", "24 Nov 2026"], ["showing", "runs"]],
-      tray: { a: "21 Nov 2026 · 20.4 km", b: "31 Oct 2026 · 19.6 km", action: "compare these two →" },
-      listCount: "58 runs in the last 12 weeks"
+      filters: [["search", "—"], ["from", "14 Sep 2026"], ["through", "5 Dec 2026"], ["showing", "runs"]],
+      tray: { a: "27 Sep 2026 · 21.3 km", b: "14 Nov 2026 · 13.6 km", action: "compare these two →" },
+      listCount: "34 runs in the last 12 weeks"
     },
     run: {
-      title: "Long run", date: "Sat 21 Nov 2026",
-      headline: "20.4 km · 1 h 59 m · 5:50 /km · 145 bpm",
-      rows: [["time you were running", "1 h 59 m"], ["the whole run", "2 h 02 m"],
-             ["elevation gain", "86 m"], ["average cadence", "178 spm"]],
-      sentence: "20.4 km in 1 h 59 m — the longest run of the last 12 weeks.",
-      ledgerRow: "Z1–Z2 — 1 h 25 m of this run’s 1 h 59 m · Z4–Z5 0 m",
+      title: "Bengaluru Running", date: "Sun 27 Sep 2026",
+      headline: "21.3 km · 2 h 17 m · 6:25 /km · 168 bpm",
+      rows: [["time you were running", "2 h 17 m"], ["the whole run", "2 h 17 m"],
+             ["elevation gain", "261 m"], ["average cadence", "164.6 spm"]],
+      sentence: "21.3 km in 2 h 17 m — the longest run of the last 12 weeks.",
+      ledgerRow: null,
 
       cursor: { at: "14:20", distance: "10.2 km", pace: "5:48 /km", hr: "148 bpm", alt: "27 m" },
       effort: [["Z1", "20 m", "17 %"], ["Z2", "65 m", "55 %"], ["Z3", "34 m", "29 %"],
@@ -900,14 +927,14 @@
              ["the zone times on your runs", "your own zones"]],
     },
     plan: {
-      paces: [["Endurance", "no pace of its own"], ["Intervals", "5:49–5:57 /km"], ["Long run", "7:23 → 6:39 /km"]],
-      source: "Your 10K in 55:30 on 29 Nov 2026.",
+      paces: [["Easy", "no pace of its own"], ["Long", "7:23 → 6:39 /km"], ["Quality", "5:49–5:57 /km"]],
+      source: null,
     },
     body: {
       signalsNote: "Each signal on its own: the value, its direction against your own usual band, and the arithmetic that produced the direction."
     },
     compare: {
-      picker: "31 Oct 2026 · 19.6 km"
+      picker: "14 Nov 2026 · 13.6 km"
     },
     film: {},
     states: {

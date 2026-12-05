@@ -240,31 +240,52 @@ resting rate of 59 — and the rig holds the newest runs.
 
 ## 9 · What is real now, and what is still fiction
 
-**Three prototypes now carry the real athlete's own numbers**, read from
-the rig's own answers (`/api/v1/insights/stimulus`,
-`/api/v1/activities`, `/api/v1/fitness/zones`, `/api/v1/plan/current`):
+**Every prototype now carries the real athlete's own numbers**, read from
+the rig's own answers (`/api/v1/insights/stimulus`, `/api/v1/activities`,
+`/api/v1/fitness/zones`, `/api/v1/compare`, `/api/v1/plan/current`,
+`/api/v1/physiology/*`), all read-only:
 
 | prototype | what it now holds |
 |---|---|
-| **the ledger** (`stimulus-ledger.html`) | the rig's own window — **14 Sep – 5 Dec 2026, 34 runs, 288.9 km, 34 h 21 m** — both bases (the app's own zone time for the **1 of 34 runs** with a model in force, the watch's own zone minutes for **34 of 34**), the absence (**the last run in Z4–Z5 was on 26 Nov 2026, 9 days before the end**), the longest run (**21.3 km on 27 Sep 2026**), and the repeated work as a **no value** — the runs carry no workout steps |
-| **the cards as pictures** (`cards-as-pictures.html`) | the same 34 runs, the watch's own zone minutes week by week, the real zone split, the real months, the rig's own challenge (**40 km in the week**) and its **baseline** week (no programme is adopted) |
-| **the two bases** (`two-bases.html`) | the same window, re-derived: the app's own zone time measured for one run, the watch's own record for all 34, and the overlap — the run of 26 Nov 2026, where the app counted 56 m of moving time and the watch 56 m of elapsed time, a difference of 22 s |
+| **the ledger** (`stimulus-ledger.html`) | the rig's own window — **14 Sep – 5 Dec 2026, 34 runs, 288.9 km, 34 h 21 m** — both bases, the absence (**the last run in Z4–Z5 was on 26 Nov 2026, 9 days before the end**), the longest run (**21.3 km on 27 Sep 2026**), and the repeated work as a **no value** |
+| **the cards as pictures** (`cards-as-pictures.html`) | the same 34 runs, the watch's own zone minutes week by week, the real zone split, the real months, the rig's own challenge (**40 km in the week**) and its **baseline** week |
+| **the two bases** (`two-bases.html`) | the same window: the app's own zone time for the **1 of 34 runs** with a model in force, the watch's own record for **34 of 34**, and the overlap — the run of 26 Nov 2026, 22 s apart |
+| **the canonical athlete** (`athlete.js`) | the **real run table** — the rig's own 34 runs, with their dates, distances, times, average heart rates and **the athlete's own names** — and the window, the ledger, the plan, the featured run, the compare and the body that go with them |
+| **the end-to-end** and **the Beta** | they read `athlete.js`, so they show the real athlete's shape: the real window and its 34 runs, the real week, the real longest run, the real compare, the real baseline plan, and the watch's own distribution with its basis named |
 
-**Still fiction:** the run table in `exploration/athlete.js`, and every
-surface that reads it — the end-to-end, the Beta, and the athlete file's own
-ledger, featured run, compare, year and body blocks. The prototype's
-window there is 7 Sep – 24 Nov 2026 with 58 runs and 564.8 km; the athlete
-really ran **36 runs and 308.9 km** in that window (the MVP's database), and
-the rig's own window is the 34 runs above. Re-anchoring that table is the
-next piece of work, and it is the one that makes the end-to-end and the
-Beta real as well.
+### The distribution looks hard, and it is the watch's reading
 
-One thing is worth stating here rather than hiding: **the per-run zone
-minutes are not exposed.** The watch's own zone minutes exist for every run
-(the store keeps `hrTimeInZone_1..5` per run), but the API aggregates them
-by week, so the prototypes hold the watch's record **week by week** and the
-app's own zone time **for the one run** that has a model in force. Nothing
-was apportioned and nothing was estimated to fill the gap.
+The **watch's own** bands put **54.96 %** of the window's running time in
+Z4–Z5 and **6.36 %** in Z1–Z2. That looks like a hard-training athlete.
+It is not a statement about the training: the watch's zones are **wide** —
+its first zone opens at 99 bpm, half the maximum — so the watch counts the
+athlete's steady running as Z4. The athlete's median average heart rate is
+157 bpm, just under the watch's fourth zone.
+
+**Every surface that draws that distribution says which basis it is on** —
+"the watch's own zones — the watch's own record of each run" — and the
+Z4–Z5 row carries the difference in full: the app's own bands (128 / 142 /
+156 / 169 / 183, on the heart-rate reserve) would read the same running
+the other way, more of it as easy and less of it as hard. Nothing in the
+prototypes calls the training hard, and the app never prefers one set of
+bands silently.
+
+### What is still not in the tree
+
+* **The per-run zone minutes.** The watch's own zone minutes exist for
+  every run (the store keeps `hrTimeInZone_1..5` per run), but the API
+  aggregates them by week, so the surfaces hold the watch's record **week
+  by week** and the app's own zone time **for the one run** that has a
+  model in force. Nothing was apportioned and nothing was estimated.
+* **The run's own coordinates.** The featured run's route is not in the
+  tree — the run's coordinates stay on the rig — so the route card says so
+  instead of drawing a shape that is not the run's.
+* **The night's own minute by minute.** The watch sends the sleep totals,
+  not the blocks; the body's night is drawn from the totals and the blocks
+  are absent.
+* **The year card's "what changed" figures** and the body's pattern
+  sentences: the rig does not expose them in the shape the prototypes
+  read.
 
 ## 10 · The open question: which surface is the product
 
