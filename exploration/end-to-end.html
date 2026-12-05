@@ -1071,7 +1071,7 @@
     }
     s += RC(m, 110, 7, 7, C.b500); s += T(m + 11, 117, "a run recorded", "s-key");
     s += RC(m + 82, 110, 7, 7, "none", ' stroke="' + C.a400 + '" stroke-width="1.2" stroke-dasharray="3 2"'); s += T(m + 93, 117, "planned", "s-key");
-    return { h:H, s:s, caption:"12 weeks · the plan adopted " + A.plan.adopted };
+    return { h:H, s:s, caption:"12 weeks · " + A.plan.base };
   }
 
   /* the cards, in the wall's order */
@@ -1356,12 +1356,12 @@
       { note: 27, title: "against plan", html:
         '<div class="card"><div class="h"><span>Against the plan</span></div>' +
         '<p class="reading">' + F.againstPlan + "</p>" +
-        '<p class="tiny" style="margin:6px 0 0">the Pfitzinger 10K plan · adopted ' + A.plan.adopted + "</p></div>" },
+        '<p class="tiny" style="margin:6px 0 0">' + A.plan.base + " · no programme is adopted</p></div>" },
       { note: 28, title: "note", html:
         '<div class="card"><div class="h"><span>Note</span><span class="sub">your own words</span></div>' +
-        '<p class="reading">“' + F.note + '”</p></div>' },
+        (F.note ? '<p class="reading">“' + F.note + '”</p>' : '<p class="novalue">No note on this run.</p>') + '</div>' },
       { note: 29, title: "sleep link", html:
-        '<div class="card"><p class="small" style="margin:0"><a class="link" href="#s-body">' + F.sleepLink + ' →</a></p></div>' }
+        '<div class="card"><p class="small" style="margin:0">' + (F.sleepLink ? '<a class="link" href="#s-body">' + F.sleepLink + ' →</a>' : 'No sleep recorded for this night.') + '</p></div>' }
     ]
   });
 
@@ -1727,7 +1727,7 @@
       { note: 52, title: "base", html:
         '<div class="card"><div class="h"><span>The plan you follow</span></div>' +
         '<div class="dist" style="font-size:15px">' + A.plan.base + '</div>' +
-        '<p class="small" style="margin:4px 0 0">adopted ' + A.plan.adopted + ' · built from ' + A.plan.anchor + '</p></div>' },
+        '<p class="small" style="margin:4px 0 0">' + A.plan.base + ' · no programme is adopted</p></div>' },
       { note: 53, title: "sessions", html:
         '<div class="card"><div class="h"><span>This week</span><span class="sub">' + A.plan.weekLabel + '</span></div>' +
         '<ul class="rows">' +
@@ -1755,7 +1755,7 @@
         '<p class="tiny" style="margin:5px 0 0">' + A.threshold.chosenSource + '</p></div>' },
       { note: 57, title: "plan source", html:
         '<div class="card"><div class="h"><span>The plan’s source</span></div>' +
-        '<p class="reading">' + K.plan.source + '</p></div>' }
+        '<p class="reading">' + (K.plan.source ? K.plan.source : 'no source — no programme is adopted; the week is your usual one, inferred from your history') + '</p></div>' }
     ]
   });
 

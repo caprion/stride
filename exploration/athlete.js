@@ -509,7 +509,7 @@
         id: "typed", where: "entered by you",
         value: "no number entered", hr: null, pace: null,
         paceLow: null, paceHigh: null,
-        source: null,
+        source: "nothing was entered",
         rule: null,
         limit: "the app cannot check what the number was taken from"
       }
@@ -611,13 +611,13 @@
     pacingSource: "the usual week is inferred from your history — it is not paced from a race",
     weekLabel: "Mon 30 Nov – Sun 6 Dec 2026",
     week: [
-      { dow: 0, day: "Mon 30 Nov", kind: "Easy", km: 7.4, pace: "no pace of its own", hr: "138–160 bpm", state: "planned" },
-      { dow: 1, day: "Tue 1 Dec", kind: "Long", km: 9.3, pace: "7:23 → 6:39 /km", hr: "146–165 bpm", state: "planned" },
-      { dow: 2, day: "Wed 2 Dec", kind: null, km: null, pace: null, hr: null, state: null },
-      { dow: 3, day: "Thu 3 Dec", kind: "Quality", km: 8.3, pace: "5:49–5:57 /km", hr: "158–179 bpm", state: "planned" },
-      { dow: 4, day: "Fri 4 Dec", kind: null, km: null, pace: null, hr: null, state: null },
-      { dow: 5, day: "Sat 5 Dec", kind: null, km: null, pace: null, hr: null, state: null },
-      { dow: 6, day: "Sun 6 Dec", kind: null, km: null, pace: null, hr: null, state: null }
+      { dow: 0, day: "Mon 30 Nov", kind: "Easy", km: 7.4, pace: "no pace of its own", hr: "138–160 bpm", state: "planned", actual: "" },
+      { dow: 1, day: "Tue 1 Dec", kind: "Long", km: 9.3, pace: "7:23 → 6:39 /km", hr: "146–165 bpm", state: "planned", actual: "" },
+      { dow: 2, day: "Wed 2 Dec", kind: "no session", km: 0, pace: "", hr: "", state: "", actual: "" },
+      { dow: 3, day: "Thu 3 Dec", kind: "Quality", km: 8.3, pace: "5:49–5:57 /km", hr: "158–179 bpm", state: "planned", actual: "" },
+      { dow: 4, day: "Fri 4 Dec", kind: "no session", km: 0, pace: "", hr: "", state: "", actual: "" },
+      { dow: 5, day: "Sat 5 Dec", kind: "no session", km: 0, pace: "", hr: "", state: "", actual: "" },
+      { dow: 6, day: "Sun 6 Dec", kind: "no session", km: 0, pace: "", hr: "", state: "", actual: "" }
     ],
     alternatives: [
       { kind: "Easy", km: 7.4, pace: "no pace of its own", hr: "138–160 bpm" },
@@ -637,7 +637,7 @@
     signals: [
       { name: "Sleep", value: "6 h 27 m", dir: "not enough data yet", tail: "22 nights are not enough for a comparison", band: [55, 61], valueMin: 387 },
       { name: "Resting heart rate", value: "60 bpm", dir: "not enough data yet", tail: "22 nights are not enough for a comparison", band: [55, 61], valueMin: 60 },
-      { name: "HRV", value: null, dir: null, tail: "not recorded — the watch did not send it", band: null, valueMin: null }
+      { name: "HRV", value: "", dir: "", tail: "not recorded — the watch did not send it", band: null, valueMin: null }
     ],
     sleepStages: { deep: 97, rem: 79, light: 210, awake: 1, total: 387 },
     /* the night as it happened: the stages are the watch's own totals, and
@@ -681,14 +681,14 @@
     ],
     form: [
       { name: "cadence", value: "164.6 spm", dir: "about usual", tail: null },
-      { name: "cadence variability", value: "0.5 %", dir: null, tail: null },
-      { name: "pace variability", value: "3.4 %", dir: null, tail: null },
-      { name: "cadence drift", value: "+0.1 %", dir: null, tail: null },
-      { name: "heart-rate drift", value: "+1 bpm", dir: null, tail: null },
-      { name: "pace drift", value: "+1 s/km", dir: null, tail: null },
-      { name: "efficiency factor", value: null, dir: null, tail: "no maximum heart rate to measure the efficiency factor against" },
-      { name: "aerobic decoupling", value: null, dir: null, tail: "no maximum heart rate to measure the efficiency factor against" },
-      { name: "stride length", value: null, dir: null, tail: "the run's file carries no stride length" }
+      { name: "cadence variability", value: "0.5 %", dir: "", tail: "" },
+      { name: "pace variability", value: "3.4 %", dir: "", tail: "" },
+      { name: "cadence drift", value: "+0.1 %", dir: "", tail: "" },
+      { name: "heart-rate drift", value: "+1 bpm", dir: "", tail: "" },
+      { name: "pace drift", value: "+1 s/km", dir: "", tail: "" },
+      { name: "efficiency factor", value: "", dir: "", tail: "no maximum heart rate to measure the efficiency factor against" },
+      { name: "aerobic decoupling", value: "", dir: "", tail: "no maximum heart rate to measure the efficiency factor against" },
+      { name: "stride length", value: "", dir: "", tail: "the run's file carries no stride length" }
     ],
     update: "The second half was 1 s/km slower than the first, and your heart rate was 1 bpm higher over the run.",
     updateFacts: ["pace drift +1 s/km", "heart-rate drift +1 bpm", "cadence 164.6 spm"],
@@ -866,15 +866,15 @@
       hero: {
         title: "The last run", date: "26 Nov 2026",
         dist: "8.3 km", time: "56 m", pace: "6:45 /km", hr: "154 bpm",
-        kind: "tempo", band: null, bandTime: null,
-        bandShare: null, hour: "06:00"
+        kind: "tempo", band: "", bandTime: "",
+        bandShare: "", hour: "06:00"
       },
       figures: [
         ["distance", "8.3 km"], ["time you were running", "56 m"],
         ["pace", "6:45 /km"], ["average heart rate", "154 bpm"]
       ],
       week: {
-        value: "24.5 km", change: null,
+        value: "24.5 km", change: "",
         note: "Mon 23 Nov, Tue 24 Nov and Wed 26 Nov."
       },
       form: { value: "−11.4", detail: "the difference · last 7 days 41.1 · last 6 weeks 29.7 · 1.38 times the last 6 weeks" },
@@ -908,7 +908,7 @@
       rows: [["time you were running", "2 h 17 m"], ["the whole run", "2 h 17 m"],
              ["elevation gain", "261 m"], ["average cadence", "164.6 spm"]],
       sentence: "21.3 km in 2 h 17 m — the longest run of the last 12 weeks.",
-      ledgerRow: null,
+      ledgerRow: "",
 
       cursor: { at: "14:20", distance: "10.2 km", pace: "5:48 /km", hr: "148 bpm", alt: "27 m" },
       effort: [["Z1", "20 m", "17 %"], ["Z2", "65 m", "55 %"], ["Z3", "34 m", "29 %"],

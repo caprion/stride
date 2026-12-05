@@ -248,8 +248,8 @@
       w: W, h: h,
       s: s,
       caption: "the plan you follow · " + A.plan.base + " · " + A.plan.weekLabel +
-        " · adopted " + A.plan.adopted + " · paced from " + A.plan.pacing,
-      source: "the plan's paces come from " + A.plan.anchor + " · " + A.plan.pacingSource,
+        " · " + A.plan.base,
+      source: A.plan.pacingSource,
       alt: alt
     };
   }
@@ -712,7 +712,7 @@
       source: A.meta.zoneModelLine,
       alt: "The history of the last twelve weeks: " + A.meta.runs + " runs, " +
         A.meta.movingText + " of the time you were running, " + A.meta.km + " km. One run: the long run of " +
-        f.date + ", " + A.copy.run.headline + ". " + f.ledgerRow + ". " + f.ledgerNote + "."
+        f.date + ", " + A.copy.run.headline + ". " + f.ledgerNote + "."
     };
   }
 
