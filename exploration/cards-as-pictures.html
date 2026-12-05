@@ -268,21 +268,20 @@ const WEEKS = [
 ];
 
 const WZ = {
-  '14 Sep': [1.09, 11.41, 47.65, 126.41, 14.94],
-  '21 Sep': [5.52, 14.72, 40.05, 182.8, 9.99],
-  '28 Sep': [1.15, 9.45, 59.04, 65.23, 0.0],
-  '5 Oct': [0.53, 9.87, 88.88, 95.16, 0.57],
-  '12 Oct': [0.17, 2.08, 39.58, 22.89, 0.0],
-  '19 Oct': [0.89, 7.68, 78.24, 51.23, 0.22],
-  '26 Oct': [1.62, 8.17, 79.02, 90.03, 10.8],
-  '2 Nov': [5.94, 9.19, 65.18, 93.89, 8.5],
-  '9 Nov': [5.5, 20.86, 112.16, 129.54, 5.42],
-  '16 Nov': [1.33, 8.09, 82.72, 134.18, 30.44],
-  '23 Nov': [0.45, 5.27, 103.57, 50.8, 8.28],
-  '30 Nov': [0.0, 0.0, 0.0, 0.0, 0.0],
-  '7 Sep':  [0.76, 7.92, 55.16, 100.82, 0.0]
+  '14 Sep': [66, 684, 2859, 7584, 896],
+  '21 Sep': [331, 883, 2403, 10968, 600],
+  '28 Sep': [69, 567, 3542, 3914, 0],
+  '5 Oct':  [32, 592, 5333, 5709, 34],
+  '12 Oct': [10, 125, 2375, 1373, 0],
+  '19 Oct': [54, 461, 4694, 3074, 13],
+  '26 Oct': [97, 490, 4741, 5402, 648],
+  '2 Nov':  [356, 552, 3911, 5633, 510],
+  '9 Nov':  [330, 1252, 6730, 7772, 325],
+  '16 Nov': [80, 486, 4963, 8051, 1827],
+  '23 Nov': [27, 316, 6214, 3048, 497],
+  '30 Nov': [0, 0, 0, 0, 0],
+  '7 Sep':  [46, 475, 3310, 6049, 0]
 };
-
 /* the week before the window — the comparison period's first week */
 const PRIOR = {lab:'7 Sep', off:-7, r:[[1,6.0,45,0,0,0,152,7,'run'],[3,8.7,62,0,0,0,160,7,'run'],[5,11.7,83,0,0,0,157,7,'run']]};
 
@@ -366,7 +365,7 @@ function bands(ws){
      configuration was first read on 25 November 2026 */
   let low=0, mod=0, hard=0, min=0, km=0, steps=0, stepRuns=0;
   ws.forEach(w=>{ const z = WZ[w.lab] || [0,0,0,0,0];
-    low += z[0]+z[1]; mod += z[2]; hard += z[3]+z[4];
+    low += (z[0]+z[1])/60; mod += z[2]/60; hard += (z[3]+z[4])/60;
     w.runs.forEach(r=>{ min += r.min; km += r.km;
       if(r.steps>0){ steps+=r.steps; stepRuns++; } }); });
   return {low, mod, hard, min, km, steps, stepRuns};
@@ -376,7 +375,7 @@ function byWeek(ws){
     w.runs.forEach(r=>{ km+=r.km; min+=r.min; if(r.steps>0) steps+=r.steps; n++; });
     /* a week with no runs has no zone time either */
     const z = n ? (WZ[w.lab] || [0,0,0,0,0]) : [0,0,0,0,0];
-    return {lab:w.lab, off:w.off, low:z[0]+z[1], mod:z[2], hard:z[3]+z[4], km, min, steps, n, days:w.runs.map(r=>r.d), runs:w.runs}; });
+    return {lab:w.lab, off:w.off, low:(z[0]+z[1])/60, mod:z[2]/60, hard:(z[3]+z[4])/60, km, min, steps, n, days:w.runs.map(r=>r.d), runs:w.runs}; });
 }
 const LOAD_IF = {run:1.0, easy:1.0, tempo:1.5, quality:1.6, long:1.35};
 function dailyLoads(ws, offFrom, offTo){
@@ -437,7 +436,7 @@ function monthsSeries(ws){
     const key = d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0');
     const b = buckets[key] || (buckets[key]={km:0,low:0,mod:0,hard:0});
     b.km += w.runs.reduce((s,r)=>s+r.km,0);
-    b.low += z[0]+z[1]; b.mod += z[2]; b.hard += z[3]+z[4]; });
+    b.low += (z[0]+z[1])/60; b.mod += z[2]/60; b.hard += (z[3]+z[4])/60; });
   const out = MONTHS_BEFORE.map(x=>({lab:x.lab, km:x.km, mix:x.mix, partial:false}));
   const mp = [['2026-09','Sep'],['2026-10','Oct'],['2026-11','Nov'],['2026-12','Dec']];
   mp.forEach(([k,lab])=>{ const b = buckets[k] || {km:0,low:0,mod:0,hard:0};

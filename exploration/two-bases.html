@@ -277,21 +277,20 @@
   ];
   /* the watch's own zone minutes per week: [Z1, Z2, Z3, Z4, Z5], in minutes */
   var WATCHZ = {
-    '14 Sep': [1.09, 11.41, 47.65, 126.41, 14.94],
-    '21 Sep': [5.52, 14.72, 40.05, 182.80, 9.99],
-    '28 Sep': [1.15, 9.45, 59.04, 65.23, 0.00],
-    '5 Oct':  [0.53, 9.87, 88.88, 95.16, 0.57],
-    '12 Oct': [0.17, 2.08, 39.58, 22.89, 0.00],
-    '19 Oct': [0.89, 7.68, 78.24, 51.23, 0.22],
-    '26 Oct': [1.62, 8.17, 79.02, 90.03, 10.80],
-    '2 Nov':  [5.94, 9.19, 65.18, 93.89, 8.50],
-    '9 Nov':  [5.50, 20.86, 112.16, 129.54, 5.42],
-    '16 Nov': [1.33, 8.09, 82.72, 134.18, 30.44],
-    '23 Nov': [0.45, 5.27, 103.57, 50.80, 8.28],
-    '30 Nov': [0.00, 0.00, 0.00, 0.00, 0.00]
-  };
-  /* the app's own zone time: the one run with a model in force */
-  var APPZ = { '26 Nov 2026': [0.17, 0.98, 38.72, 16.05, 0.0] };
+    '14 Sep': [66, 684, 2859, 7584, 896],
+    '21 Sep': [331, 883, 2403, 10968, 600],
+    '28 Sep': [69, 567, 3542, 3914, 0],
+    '5 Oct':  [32, 592, 5333, 5709, 34],
+    '12 Oct': [10, 125, 2375, 1373, 0],
+    '19 Oct': [54, 461, 4694, 3074, 13],
+    '26 Oct': [97, 490, 4741, 5402, 648],
+    '2 Nov':  [356, 552, 3911, 5633, 510],
+    '9 Nov':  [330, 1252, 6730, 7772, 325],
+    '16 Nov': [80, 486, 4963, 8051, 1827],
+    '23 Nov': [27, 316, 6214, 3048, 497],
+    '30 Nov': [0, 0, 0, 0, 0]
+  };  /* the app's own zone time: the one run with a model in force */
+  var APPZ = { '26 Nov 2026': [10, 59, 2323, 963, 0] };   /* seconds */
 
   var RUNS = [];
   WEEKS_REAL.forEach(function (w, wi) {
@@ -337,9 +336,9 @@
     var appRuns = modelInForce ? runs.filter(function (r) { return utc(r.date) >= modelReadOn; }) : [];
     var appBefore = modelInForce ? runs.filter(function (r) { return utc(r.date) < modelReadOn; }) : [];
     st.appRows = [
-      { name: "Z1–Z2", em: "low", get: function (rs) { return rs.reduce(function (s, r) { return s + r.appZ[0] + r.appZ[1]; }, 0); } },
-      { name: "Z3", em: "moderate", get: function (rs) { return rs.reduce(function (s, r) { return s + r.appZ[2]; }, 0); } },
-      { name: "Z4–Z5", em: "high", get: function (rs) { return rs.reduce(function (s, r) { return s + r.appZ[3] + r.appZ[4]; }, 0); } }
+      { name: "Z1–Z2", em: "low", get: function (rs) { return rs.reduce(function (s, r) { return s + r.appZ[0] + r.appZ[1]; }, 0) / 60; } },
+      { name: "Z3", em: "moderate", get: function (rs) { return rs.reduce(function (s, r) { return s + r.appZ[2]; }, 0) / 60; } },
+      { name: "Z4–Z5", em: "high", get: function (rs) { return rs.reduce(function (s, r) { return s + r.appZ[3] + r.appZ[4]; }, 0) / 60; } }
     ];
     st.appTotal = appRuns.reduce(function (s, r) { return s + r.moving; }, 0);
     st.appRuns = appRuns.length;
@@ -356,7 +355,7 @@
           rs.forEach(function (r) {
             if (!seen[r.wi]) { seen[r.wi] = 1; sum += (WATCHZ[r.week] || [0,0,0,0,0])[i]; }
           });
-          return sum;
+          return sum / 60;
         }
       };
     });
