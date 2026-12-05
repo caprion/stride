@@ -169,10 +169,11 @@
     needed, and never asks again.
   </p>
   <p class="lede annotation">
-    The prototype is synthetic. Every number is read from <code>exploration/athlete.js</code> — the
-    canonical athlete; the markup holds no number of its own. The watch's zone model is the athlete's
-    dated fact of <b>3 Nov 2026</b>; the declared pair is <b>new synthetic data</b> added to that file
-    for this prototype. The rule, the citation and the trade-off are in
+    The prototype reads the canonical athlete. Every number is read from <code>exploration/athlete.js</code> —
+    the canonical athlete; the markup holds no number of its own. The watch's zone model is the athlete's
+    dated fact of <b>25 Nov 2026</b> — <b>HR_MAX, maximum heart rate 197 bpm</b>; the declared pair is the
+    athlete's own too: a maximum of <b>197 bpm</b> from the watch, and a resting rate of <b>59 bpm</b>,
+    the median of the athlete's own daily readings. The rule, the citation and the trade-off are in
     <code>exploration/heart-rate-setup.md</code>.
   </p>
 
@@ -501,7 +502,7 @@
       entered: HR.inForce.entered
     };
     var bands = { floors: HR.bands.floors, top: HR.bands.top, basis: HR.bands.basis, entered: HR.inForce.entered };
-    host.appendChild(phone(appCard({ decl: inForce, bands: bands, history: [HR.history[1]] }),
+    host.appendChild(phone(appCard({ decl: inForce, bands: bands, history: HR.history.slice(1) }),
       "both entered",
       "the bands from the heart rates you entered, and the declaration they came from"));
   }
@@ -521,7 +522,7 @@
       basis: "entered on " + HR.inForce.entered,
       ticks: HR.watchFloors, tickTop: HR.watchMax, tickDate: HR.watchReadOn,
       deltas: HR.bands.floors.map(function (f, i) { return { at: f, value: HR.difference[i] }; }),
-      lo: 100, hi: 190
+      lo: 90, hi: 200
     }));
     pcard.appendChild(legend([
       { kind: "band", label: "the bands from the heart rates you entered" },
@@ -541,12 +542,12 @@
       entered: HR.inForce.entered
     };
     left.appendChild(appCard({ decl: inForce, bands: { floors: HR.bands.floors, top: HR.bands.top,
-      basis: HR.bands.basis, entered: HR.inForce.entered }, history: [HR.history[1]] }));
+      basis: HR.bands.basis, entered: HR.inForce.entered }, history: HR.history.slice(1) }));
 
     /* right: the chart */
     var right = add(grid, "div");
     add(right, "div", "h", "Your zones, and your watch's zones");
-    var lo = 100, hi = 190;
+    var lo = 90, hi = 200;
     var chart = bandChart({
       floors: HR.bands.floors, top: HR.bands.top,
       basis: "entered on " + HR.inForce.entered,
@@ -609,8 +610,12 @@
       { max: HR.inForce.max, maxSource: HR.inForce.maxSource, maxMeasured: HR.inForce.maxMeasured,
         rest: HR.inForce.rest, restSource: HR.inForce.restSource, restMeasured: HR.inForce.restMeasured, entered: HR.inForce.entered },
       { floors: HR.bands.floors, top: HR.bands.top, basis: HR.bands.basis, entered: HR.inForce.entered },
-      [{ entered: HR.history[1].entered, max: HR.history[1].max, maxSource: HR.history[1].maxSource }],
-      el("p", "tiny muted", "the bands it gave on " + HR.history[1].entered + ": " + HR.bandsEarlier.floors.join(" · ") + " bpm · up to " + HR.bandsEarlier.top));
+      HR.history.length > 1
+        ? [{ entered: HR.history[1].entered, max: HR.history[1].max, maxSource: HR.history[1].maxSource }]
+        : null,
+      HR.history.length > 1 && HR.bandsEarlier
+        ? el("p", "tiny muted", "the bands it gave on " + HR.history[1].entered + ": " + HR.bandsEarlier.floors.join(" · ") + " bpm · up to " + HR.bandsEarlier.top)
+        : el("p", "tiny muted", "no earlier declaration yet — this is the first one, and the bands it gave are the ones in force"));
   }
 
   /* ------------------------------------------------------------------ */

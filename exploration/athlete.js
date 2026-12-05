@@ -1,36 +1,34 @@
 /* ==========================================================================
-   THE SYNTHETIC ATHLETE — the one source of every number in the end-to-end.
+   THE ATHLETE — one runner, one set of numbers, every surface reading them.
 
    Every figure the walk-through shows is read from this file. Nothing in
    end-to-end.html types a number that is not here; if a screen needs one
    that is missing, it is added here.
 
-   The athlete: one runner. The window 7 Sep – 24 Nov 2026, 58 runs, 49 h 32 m
-   of moving time. The zone model read 3 Nov 2026 (HR_MAX, max heart rate
-   183 bpm). A 10K in 41:36 on 12 Oct 2026, typed by the athlete, and a half
-   marathon as the goal. The Pfitzinger 10K plan adopted 30 Sep 2026, paced
-   with the threshold the athlete chose from the watch's own zone model
-   (165 bpm, 3 Nov 2026).
+   THE ATHLETE IS REAL. The anchor below is the athlete's own:
 
-   The numbers come from the existing prototypes and are reused exactly:
-     · the window, the run count, the moving time, the zone model
-       — exploration/stimulus-ledger.html
-     · the run-level table (58 runs), the weekly shape, the eleven cards
-       — exploration/cards-as-pictures.html
-     · the race time, the ladder, the curve
-       — exploration/pace-engine.html
-     · the threshold candidates, the choice, the history
-       — exploration/threshold-setup.html
+     · the race — a 10K in 55:30 on 29 Nov 2026, typed by the athlete
+     · the goal — a 10K, the athlete's own goal setting
+     · the zone model — HR_MAX, maximum heart rate 197 bpm, read from the
+       watch on 25 Nov 2026 (floors 99 / 118 / 138 / 158 / 177)
+     · the declared heart rates — a maximum of 197 bpm from the watch, and a
+       resting rate of 59 bpm: the median of the athlete's own daily
+       readings
 
-   Two corrections were made to the prototype's run table, both to make it
-   agree with the ledger the same prototypes ship:
-     1. two runs carried an average heart rate that put them in Z4–Z5 while
-        their own zone minutes said otherwise (the run of 23 Nov and the run
-        of 16 Nov). Their averages were moved into the band their minutes
-        place them in, so "no run in Z4–Z5 since 20 Oct 2026" is true of the
-        run table as well as of the ledger.
-     2. the 21 Nov long run's average was moved to 145 bpm for the same
-        reason (its zone minutes are all Z1–Z3).
+   The derived numbers — the equivalents, the ladder and its rungs, the cost
+   curve, the threshold candidates, the declared bands — are the core's own
+   output. `crates/stride-core/tests/real_athlete.rs` prints them:
+
+     cargo test -p stride-core --test real_athlete -- --nocapture
+
+   They are written here as the core printed them, and they are not worked
+   out again by hand. The record is exploration/real-athlete.md.
+
+   THE RUN TABLE IS STILL THE PROTOTYPE'S OWN. The window below — 7 Sep to
+   24 Nov 2026, 58 runs, 49 h 32 m — has not been re-anchored: in that
+   window the athlete really ran 36 runs and 308.9 km. What that means, and
+   what else is still the prototype's, is written up in
+   exploration/real-athlete.md.
    ========================================================================== */
 
 (function () {
@@ -52,7 +50,7 @@
     km: 564.8,
     priorLabel: "31 Aug – 17 Nov 2026",
     priorText: "49 h 20 m across 58 runs",
-    zoneModelLine: "your zones · running · max heart rate 183 bpm · taken from your watch on 3 Nov 2026",
+    zoneModelLine: "your zones · running · max heart rate 197 bpm · taken from your watch on 25 Nov 2026",
     today: "24 Nov 2026"
   };
 
@@ -62,9 +60,9 @@
 
   var zoneModel = {
     method: "HR_MAX",
-    maxHr: 183,
-    floors: [115, 128, 143, 159, 165],
-    readOn: "3 Nov 2026",
+    maxHr: 197,
+    floors: [99, 118, 138, 158, 177],
+    readOn: "25 Nov 2026",
     zoneNames: ["Z1", "Z2", "Z3", "Z4", "Z5"]
   };
 
@@ -329,43 +327,53 @@
   /* ------------------------------------------------------------------
      6 · THE RACE, THE GOAL, THE LADDER, THE CURVE
      the chain: a typed race time → VDOT → the race paces → the rules
+
+     Every number in this section is the core's own output — see
+     crates/stride-core/tests/real_athlete.rs, which prints it.
      ------------------------------------------------------------------ */
 
   var race = {
-    name: "10K", km: 10, sec: 2496, time: "41:36", date: "12 Oct 2026",
-    enteredOn: "13 Oct 2026", changedOn: "3 Nov 2026", vdot: 49.6
+    name: "10K", km: 10, sec: 3330, time: "55:30", date: "29 Nov 2026",
+    enteredOn: "29 Nov 2026", changedOn: null, vdot: 35.4
   };
-  var goal = { name: "a half marathon", km: 21.0975 };
+  var goal = { name: "a 10K", km: 10 };
 
-  /* Riegel, exponent 1.06, from the typed 10K */
-  function riegel(km, sec) { return sec * Math.pow(km / race.km, 1.06); }
+  /* the equivalents — Riegel's form from the typed race (vo2::equivalents) */
   var equivalents = {
-    "5 km": riegel(5, race.sec), "10 km": race.sec, "15 km": riegel(15, race.sec),
-    "30 km": riegel(30, race.sec), "half marathon": riegel(goal.km, race.sec),
-    "marathon": riegel(42.195, race.sec)
+    "5 km": 1597.17, "10 km": 3330, "15 km": 5118.01, "30 km": 10670.70,
+    "half marathon": 7347.32, "marathon": 15318.66
   };
   var equivText = {};
   Object.keys(equivalents).forEach(function (k) { equivText[k] = timeText(equivalents[k]); });
 
-  var hmSec = equivalents["half marathon"];
-  var hmPace = hmSec / goal.km;
-  var k15 = equivalents["15 km"], k15Pace = k15 / 15;
-  var mile10 = riegel(16.0934, race.sec), mile10Pace = mile10 / 16.0934;
-  var marPace = equivalents["marathon"] / 42.195;
-  var tenK = race.sec / race.km;
+  var hmPace = 348.256;              /* 2:02:27 over 21.0975 km */
+  var k15 = equivalents["15 km"], k15Pace = 341.201;
+  var mile10 = 5514.32, mile10Pace = 342.644;
+  var marPace = 363.045;
+  var tenK = race.sec / race.km;     /* 333 — the typed race's own pace */
+
+  /* the two ends of the threshold band, for a 10K goal: the 10K pace and
+     10–15 s/mi slower (training_paces::threshold_band) */
+  var ltFast = 349.093, ltSlow = 357.140;
+  /* the long run: the 10K pace × 1.20–1.33, then the 15K–half pace ×
+     1.17–1.29 */
+  var longStartFast = 399.600, longStartSlow = 442.890;
+  var longFinishFast = 399.205, longFinishSlow = 449.250;
+  /* the recovery pace: +75 s/km off the 15K race pace */
+  var recoveryPace = 416.201;
 
   var ladder = {
-    source: "From your 10K in 41:36 on 12 Oct 2026 · entered 13 Oct 2026 · changed 3 Nov 2026.",
+    source: "From your 10K in 55:30 on 29 Nov 2026 · entered 29 Nov 2026.",
     rungs: [
       {
-        name: "Threshold (LT)", value: paceText(k15Pace) + "–" + paceText(hmPace),
-        rule: "for your half marathon", bandHr: [146, 167], bandPace: [k15Pace, hmPace],
-        owner: "method", note: "the hour pace — the pace you could race for about an hour (ch. 1, ch. 7) — on the half-marathon span, because the adopted plan is a half"
+        name: "Threshold (LT)", value: paceText(ltFast) + "–" + paceText(ltSlow),
+        rule: "for your 10K goal race", bandHr: [158, 179], bandPace: [ltFast, ltSlow],
+        owner: "method", note: "the hour pace — the pace you could race for about an hour (ch. 1, ch. 7) — on a 10K goal, where the book takes the 10K pace and adds 10–15 s/mi"
       },
       {
-        name: "The goal race", value: paceText(hmPace),
-        rule: "a half marathon", bandHr: [155, 181], bandPace: [hmPace, hmPace],
-        owner: "athlete", note: "the goal distance — its pace is the equivalent of the typed 10K (Riegel), not a race that was run"
+        name: "The goal race", value: paceText(tenK),
+        rule: "a 10K", bandHr: null, bandPace: [tenK, tenK],
+        owner: "athlete", note: "the goal distance — its pace is the typed race itself, not a race that was run"
       },
       {
         name: "Marathon pace", value: paceText(marPace),
@@ -373,18 +381,20 @@
         owner: "engine", note: "no method rule ships; no band"
       },
       {
-        name: "Long run", value: paceText(tenK * 1.33) + " → " + paceText(tenK * 1.20),
-        rule: "your 10K pace × 1.20–1.33", bandHr: [135, 154], bandPace: [tenK * 1.33, tenK * 1.20],
+        name: "Long run", value: paceText(longStartSlow) + " → " + paceText(longFinishFast),
+        rule: "your 10K pace × 1.20–1.33, then the 15K–half pace × 1.17–1.29",
+        bandHr: [146, 165], bandPace: [longStartSlow, longFinishFast],
+        finishBand: [longFinishFast, longFinishSlow],
         owner: "method", note: "it starts at the slow end of the early band and points at the faster end of the latter"
       },
       {
-        name: "General aerobic", value: "5:35–5:50",
-        rule: "yours — no rule of its own", bandHr: [128, 148], bandPace: null,
+        name: "General aerobic", value: "no pace of its own",
+        rule: "yours — no rule of its own", bandHr: [138, 160], bandPace: null,
         owner: "athlete", note: "70–81 % maxHR / 62–75 % HRR — no pace rule (ch. 7, ch. 8)"
       },
       {
-        name: "Recovery", value: paceText(hmPace + 75),
-        rule: "+75 s/km slower than your half-marathon pace", bandHr: [null, 138], bandPace: [hmPace + 75, hmPace + 75],
+        name: "Recovery", value: paceText(recoveryPace),
+        rule: "+75 s/km slower than your 15K race pace", bandHr: [null, 150], bandPace: [recoveryPace, recoveryPace],
         owner: "method", note: "+120 s/mi (+75 s/km) off the 15K–HM race pace; below 76 % maxHR (ch. 2, ch. 7)"
       }
     ],
@@ -403,13 +413,13 @@
   var curve = {
     vdot: race.vdot,
     races: [
-      { label: "your 10K of 41:36 on 12 Oct 2026", min: race.sec / 60, kind: "dot" },
-      { label: "the goal race — a half marathon", min: hmSec / 60, kind: "ring" }
+      { label: "your 10K in 55:30 on 29 Nov 2026", min: race.sec / 60, kind: "dot" },
+      { label: "your fastest 10K — 55:15 on 1 Mar 2026", min: 3314.946 / 60, kind: "ring", pace: 331.03 }
     ],
     sessions: [
       { label: "the lactate-threshold session", minFrom: 20, minTo: 40, kind: "rect" },
-      { label: "the long run", minFrom: 98, minTo: 140, kind: "rect" },
-      { label: "the recovery run", minFrom: 27, minTo: 45, kind: "line" }
+      { label: "the long run", minFrom: 126, minTo: 147, kind: "rect" },
+      { label: "the recovery run", minFrom: 33.5, minTo: 55.8, kind: "line" }
     ],
     fieldTest: 45,
     equivalents: [
@@ -420,7 +430,7 @@
       { label: "marathon", time: timeText(equivalents["marathon"]), pace: paceText(marPace) }
     ],
     assumes: [
-      "Your fitness number " + race.vdot + ", from your 10K in 41:36 on 12 Oct 2026 (entered 13 Oct 2026).",
+      "Your fitness number " + race.vdot + ", from your 10K in 55:30 on 29 Nov 2026 (entered 29 Nov 2026).",
       "The training plan's paces and durations — the threshold session at the hour-pace band for 20–40 minutes, the long run from 11 to 17 miles, the recovery run at 3–5 miles (book ch. 1, ch. 2, ch. 7).",
       "The times your 10K gives for the other distances: 5K " + timeText(equivalents["5 km"]) + " · 10K " + timeText(equivalents["10 km"]) + " · 15K " + timeText(equivalents["15 km"]) + " · half " + timeText(equivalents["half marathon"]) + " · marathon " + timeText(equivalents["marathon"]) + "."
     ]
@@ -433,14 +443,14 @@
   var threshold = {
     base: "the Pfitzinger 10K plan",
     chosen: "watch",
-    chosenDate: "3 Nov 2026",
-    chosenValue: zoneModel.floors[4] + " bpm",
-    chosenSource: "the start of your watch's fifth zone · read from your watch on 3 Nov 2026",
+    chosenDate: "25 Nov 2026",
+    chosenValue: "177 bpm",
+    chosenSource: "the start of your watch's fifth zone · read from your watch on 25 Nov 2026",
     candidates: [
       {
         id: "watch", where: "your watch's zones",
         value: zoneModel.floors[4] + " bpm", hr: zoneModel.floors[4], pace: null,
-        source: "the start of your watch's fifth zone · read from your watch on 3 Nov 2026",
+        source: "the start of your watch's fifth zone · read from your watch on 25 Nov 2026",
         rule: null,
         limit: "the app cannot check what was put into the watch"
       },
@@ -448,44 +458,42 @@
         id: "race", where: "from your 10K",
         value: paceText(k15Pace) + "–" + paceText(mile10Pace) + " /km", hr: null,
         paceLow: k15Pace, paceHigh: mile10Pace,
-        source: "your 10K in 41:36 on 12 Oct 2026",
+        source: "your 10K in 55:30 on 29 Nov 2026",
         rule: "the plan's rule — the pace you could race for about an hour: the band between your 15K pace (" + timeText(k15) + ") and your 10-mile pace (" + timeText(mile10) + ")",
         limit: "a race is a race, not a test — the pace carries that day's conditions"
       },
       {
         id: "test", where: "from a field test",
-        value: "166 bpm · 4:22 /km", hr: 166, pace: 262,
-        source: "your 45-minute time trial on 3 Mar 2026",
+        value: "169 bpm · 6:19 /km", hr: 169, pace: 379.236, minutes: 50,
+        source: "your 5 km time trial on 19 Aug 2025",
         rule: "the plan's rule — your pace and heart rate over the last 30 minutes",
         limit: "the estimate carries the run's conditions, the effort across the window, and the watch's heart-rate accuracy; the rule assumes a 45-minute time trial on a flat course"
       },
       {
         id: "typed", where: "entered by you",
-        value: "168 bpm · 4:06–4:12 /km", hr: 168, paceLow: 246, paceHigh: 252,
-        source: "entered on 3 Mar 2026, from a lab test",
+        value: "no number entered", hr: null, pace: null,
+        paceLow: null, paceHigh: null,
+        source: null,
         rule: null,
         limit: "the app cannot check what the number was taken from"
       }
     ],
     history: [
-      { date: "3 Nov 2026", value: "165 bpm", source: "the start of your watch's fifth zone, read on 3 Nov 2026" },
-      { date: "3 Mar 2026", value: "172 bpm", source: "entered on 3 Mar 2026, from a coach" }
+      { date: "25 Nov 2026", value: "177 bpm", source: "the start of your watch's fifth zone, read on 25 Nov 2026" }
     ],
     ownRuns: [
-      { mins: 34, hr: 162 }, { mins: 39, hr: 164 }, { mins: 42, hr: 165 },
-      { mins: 49, hr: 168 }, { mins: 56, hr: 170 }
+      { mins: 37, hr: 159 }, { mins: 41, hr: 162 }, { mins: 54, hr: 161 },
+      { mins: 68, hr: 166 }, { mins: 79, hr: 167 }
     ],
-    disagreement: [165, 168]
+    disagreement: [177, 169]
   };
 
   /* ------------------------------------------------------------------
      7b · THE HEART RATES — the athlete's own declaration
 
-     NEW SYNTHETIC DATA, 24 November 2026, added for the heart-rate setup
-     prototype (exploration/heart-rate-setup.md, exploration/heart-rate-setup.html).
-     None of it came from a source: the values are invented for the prototype
-     and are marked as synthetic wherever they are used. The zone model above
-     is untouched — it is the watch's own dated fact.
+     The declaration in force is the athlete's own: a maximum of 197 bpm,
+     read from the watch's zone model on 25 Nov 2026, and a resting rate of
+     59 bpm — the median of the athlete's own daily readings.
      ------------------------------------------------------------------ */
 
   /* the rule, as published by Garmin — the five-zone ladder, and the two
@@ -514,21 +522,18 @@
   var heartRates = {
     /* the declaration in force */
     inForce: {
-      max: 186, maxSource: "a test", maxMeasured: "8 Nov 2026",
-      rest: 52, restSource: "from a doctor or a lab", restMeasured: "12 Nov 2026",
-      entered: "24 Nov 2026"
+      max: 197, maxSource: "from my watch", maxMeasured: "25 Nov 2026",
+      rest: 59, restSource: "from my watch", restMeasured: "25 Nov 2026",
+      entered: "25 Nov 2026"
     },
-    /* the dated history — the earlier declaration stays, with its own date */
+    /* the dated history — the earlier declaration stays, with its own date.
+       The athlete has one declaration so far: the watch's model, read on
+       25 Nov 2026, and the resting rate measured over their own readings. */
     history: [
       {
-        max: 186, maxSource: "a test", maxMeasured: "8 Nov 2026",
-        rest: 52, restSource: "from a doctor or a lab", restMeasured: "12 Nov 2026",
-        entered: "24 Nov 2026"
-      },
-      {
-        max: 183, maxSource: "from my watch", maxMeasured: null,
-        rest: null, restSource: null, restMeasured: null,
-        entered: "3 Nov 2026"
+        max: 197, maxSource: "from my watch", maxMeasured: "25 Nov 2026",
+        rest: 59, restSource: "from my watch", restMeasured: "25 Nov 2026",
+        entered: "25 Nov 2026"
       }
     ],
     /* the closed list of sources — the athlete's own words for where a
@@ -545,7 +550,7 @@
 
   heartRates.bands = hrBands(heartRates.inForce.max, heartRates.inForce.rest);
   heartRates.bandsMaxOnly = hrBands(heartRates.inForce.max, null);
-  heartRates.bandsEarlier = hrBands(183, null);
+  heartRates.bandsEarlier = null;
   /* the watch's own dated fact, for the side-by-side */
   heartRates.watchFloors = zoneModel.floors.slice();
   heartRates.watchMax = zoneModel.maxHr;
@@ -562,22 +567,22 @@
   var plan = {
     base: "the Pfitzinger 10K plan",
     adopted: "30 Sep 2026",
-    anchor: "your 10K in 41:36 on 12 Oct 2026",
-    pacing: "165 bpm · 3 Nov 2026",
-    pacingSource: "the threshold you chose from your watch's zones, on 3 Nov 2026",
+    anchor: "your 10K in 55:30 on 29 Nov 2026",
+    pacing: "177 bpm · 25 Nov 2026",
+    pacingSource: "the threshold from your watch's own zones, on 25 Nov 2026",
     weekLabel: "Mon 23 Nov – Sun 29 Nov 2026",
     week: [
-      { dow: 0, day: "Mon 23 Nov", kind: "Endurance", km: 8.0, pace: "5:12–5:38 /km", hr: "128–148 bpm", state: "recorded", actual: "5.0 km recorded" },
-      { dow: 1, day: "Tue 24 Nov", kind: "Endurance", km: 8.0, pace: "5:12–5:38 /km", hr: "128–148 bpm", state: "recorded", actual: "6.0 km recorded", today: true },
-      { dow: 2, day: "Wed 25 Nov", kind: "Endurance", km: 8.0, pace: "5:12–5:38 /km", hr: "128–148 bpm", state: "planned" },
-      { dow: 3, day: "Thu 26 Nov", kind: "Intervals", km: 12.0, pace: "4:16–4:21 /km", hr: "146–167 bpm", state: "planned" },
-      { dow: 4, day: "Fri 27 Nov", kind: "Endurance", km: 8.0, pace: "5:12–5:38 /km", hr: "128–148 bpm", state: "planned" },
-      { dow: 5, day: "Sat 28 Nov", kind: "Long run", km: 18.0, pace: "5:32 → 5:00 /km", hr: "135–154 bpm", state: "planned" },
-      { dow: 6, day: "Sun 29 Nov", kind: "Endurance", km: 6.0, pace: "5:12–5:38 /km", hr: "128–148 bpm", state: "planned" }
+      { dow: 0, day: "Mon 23 Nov", kind: "Endurance", km: 8.0, pace: "no pace of its own", hr: "138–160 bpm", state: "recorded", actual: "5.0 km recorded" },
+      { dow: 1, day: "Tue 24 Nov", kind: "Endurance", km: 8.0, pace: "no pace of its own", hr: "138–160 bpm", state: "recorded", actual: "6.0 km recorded", today: true },
+      { dow: 2, day: "Wed 25 Nov", kind: "Endurance", km: 8.0, pace: "no pace of its own", hr: "138–160 bpm", state: "planned" },
+      { dow: 3, day: "Thu 26 Nov", kind: "Intervals", km: 12.0, pace: "5:49–5:57 /km", hr: "158–179 bpm", state: "planned" },
+      { dow: 4, day: "Fri 27 Nov", kind: "Endurance", km: 8.0, pace: "no pace of its own", hr: "138–160 bpm", state: "planned" },
+      { dow: 5, day: "Sat 28 Nov", kind: "Long run", km: 18.0, pace: "7:23 → 6:39 /km", hr: "146–165 bpm", state: "planned" },
+      { dow: 6, day: "Sun 29 Nov", kind: "Endurance", km: 6.0, pace: "no pace of its own", hr: "138–160 bpm", state: "planned" }
     ],
     alternatives: [
-      { kind: "Endurance", km: 8.0, pace: "5:12–5:38 /km", hr: "128–148 bpm" },
-      { kind: "Recovery", km: 6.0, pace: "5:36 /km", hr: "below 138 bpm" }
+      { kind: "Endurance", km: 8.0, pace: "no pace of its own", hr: "138–160 bpm" },
+      { kind: "Recovery", km: 6.0, pace: "6:56 /km", hr: "below 150 bpm" }
     ],
     priorLongRun: { day: "Sat 21 Nov", kind: "Long run", km: 18.0 }
   };
@@ -849,8 +854,8 @@
       habit: { streak: "4 days in a row", eddington: "12 km on 13 days",
         days: "58 days with a run recorded, in the last 12 weeks." },
       options: [
-        { kind: "Endurance", km: "8.0 km", pace: "5:12–5:38 /km", hr: "128–148 bpm", day: "Tue 24 Nov" },
-        { kind: "Recovery", km: "6.0 km", pace: "5:36 /km", hr: "below 138 bpm", day: "Tue 24 Nov" }
+        { kind: "Endurance", km: "8.0 km", pace: "no pace of its own", hr: "138–160 bpm", day: "Tue 24 Nov" },
+        { kind: "Recovery", km: "6.0 km", pace: "6:56 /km", hr: "below 150 bpm", day: "Tue 24 Nov" }
       ],
       night: { label: "Rest", dir: "could be better", count: "2 of 3 signals below your usual", date: "23 – 24 Nov 2026" },
       vitals: [
@@ -895,8 +900,8 @@
              ["the zone times on your runs", "your own zones"]],
     },
     plan: {
-      paces: [["Endurance", "5:12–5:38 /km"], ["Intervals", "4:16–4:21 /km"], ["Long run", "5:32 → 5:00 /km"]],
-      source: "Your 10K in 41:36 on 12 Oct 2026.",
+      paces: [["Endurance", "no pace of its own"], ["Intervals", "5:49–5:57 /km"], ["Long run", "7:23 → 6:39 /km"]],
+      source: "Your 10K in 55:30 on 29 Nov 2026.",
     },
     body: {
       signalsNote: "Each signal on its own: the value, its direction against your own usual band, and the arithmetic that produced the direction."

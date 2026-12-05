@@ -279,7 +279,7 @@
 
   var NOTES = [
     /* ---- 1 · Today ---- */
-    { n:1, screen:"today", el:"The source line", v:"your zones · running · max heart rate 183 bpm · taken from your watch on 3 Nov 2026",
+    { n:1, screen:"today", el:"The source line", v:"your zones · running · max heart rate 197 bpm · taken from your watch on 25 Nov 2026",
       is:"The screen's one source line. It names the model every number on the screen was measured against, and the day the model was read.",
       from:"The dated zone model the core stores — <code>crates/stride-core/src/zones.rs</code> — read from the watch's own configuration and kept with the day it was read.",
       not:"It may not claim the model is current, and it may not be repeated on any row below. One screen, one line." },
@@ -303,7 +303,7 @@
       is:"Two answers to one question — how steady the running has been. The streak is days in a row; the Eddington is the distance that has been reached on at least that many days.",
       from:"<code>crates/stride-core/src/streaks.rs</code> and <code>eddington.rs</code>; the picture is the <i>The habit</i> card.",
       not:"It may not be a score, and the two numbers may not be added together or compared with anything else." },
-    { n:7, screen:"today", el:"What's on the table", v:"Endurance · 8.0 km · 5:12–5:38 /km  ·  Recovery · 6.0 km · 5:36 /km",
+    { n:7, screen:"today", el:"What's on the table", v:"Endurance · 8.0 km · no pace of its own  ·  Recovery · 6.0 km · 6:56 /km",
       is:"The plan's own sessions for today, listed as they are — two options, side by side, in no order.",
       from:"The adopted plan's session list — <code>crates/stride-core/src/plan.rs</code> — and the <code>option</code> register in <code>docs/contract/voice.md</code>.",
       not:"It may not rank the two, may not mark one as the one to take, and may not mention a vital. A plan option is never conditioned on how the athlete slept. Both options come from the plan itself, and neither is tied to a vital." },
@@ -401,7 +401,7 @@
       not:"It may not sit next to the run's numbers and imply a cause. The run's page holds facts about the run; Body holds the night." },
 
     /* ---- 4 · Progress ---- */
-    { n:30, screen:"progress", el:"The source line, once", v:"your zones · running · max heart rate 183 bpm · taken from your watch on 3 Nov 2026",
+    { n:30, screen:"progress", el:"The source line, once", v:"your zones · running · max heart rate 197 bpm · taken from your watch on 25 Nov 2026",
       is:"The wall's one source line, at the top of the screen. Every card below is measured against the model named here.",
       from:"<code>crates/stride-core/src/zones.rs</code>; the wall's own layout in <code>exploration/cards-as-pictures.html</code>.",
       not:"No card below may name the model again. Where an answer used a different model, the card says so in place, because a silent difference would be a wrong number." },
@@ -419,11 +419,11 @@
       not:"It may not interpret the picture. If the caption has to explain the picture, the picture is the wrong picture." },
 
     /* ---- 5 · The pace card ---- */
-    { n:34, screen:"pace", el:"The two-axis ladder", v:"threshold 4:16–4:21 · the goal race 4:21 · marathon 4:32 · long run 5:32 → 5:00 · general aerobic 5:35–5:50 · recovery 5:36",
-      is:"The training paces and the heart-rate bands on two axes: the athlete's own heart rate on the left, the pace on the right, each rung kept apart. The threshold rung's band is the hour-pace band on the half-marathon span, because the adopted plan is a half; the race candidate's band is the same rule on the shorter distance — the athlete's typed 10K. Each names its anchor, so the two numbers are two anchors of one rule and not two answers to one question.",
+    { n:34, screen:"pace", el:"The two-axis ladder", v:"threshold 5:49–5:57 · the goal race 5:33 · marathon 6:03 · long run 7:23 → 6:39 · general aerobic no pace of its own · recovery 6:56",
+      is:"The training paces and the heart-rate bands on two axes: the athlete's own heart rate on the left, the pace on the right, each rung kept apart. The threshold rung's band is the hour-pace band on the 10K span — the 10K pace plus 10–15 s/mi, because the adopted plan is a 10K; the race candidate's band is the same rule on the shorter distance — the athlete's typed 10K. Each names its anchor, so the two numbers are two anchors of one rule and not two answers to one question.",
       from:"The ladder design in <code>exploration/pace-engine.html</code>; the numbers come from the chain in <code>crates/stride-core/src/pace.rs</code> — race time → VDOT → race paces → the book's percentages.",
       not:"The band is the method's rule and the pace is either the method's rule or the athlete's own; they are never merged, and the athlete's own pace is never presented as the method's number." },
-    { n:35, screen:"pace", el:"The two axes", v:"heart rate 115–190 bpm on the left · pace 4:10–5:50 /km on the right",
+    { n:35, screen:"pace", el:"The two axes", v:"heart rate 90–200 bpm on the left · pace 5:20–7:40 /km on the right",
       is:"A heart rate and a pace are numbers about different things, so they get a scale each, and the app never converts between them. Heart rate on the left, from the zone model's own floors; pace on the right, from the race the athlete typed. They are numbers about different things, so they are never converted into one another.",
       from:"The zone model's floors for the heart-rate axis; <code>crates/stride-core/src/pace.rs</code> for the pace axis.",
       not:"No rung may be drawn where a heart rate has been converted into a pace, or the reverse." },
@@ -431,11 +431,11 @@
       is:"Three colours, and none of them is a verdict. Amber is the book, azure is the athlete, grey is the engine's arithmetic. Amber is the method's rule. Azure is the athlete's own data. Grey is the engine's own derivation.",
       from:"The chart tokens in <code>frontend/src/tokens.css</code>; the rule in <code>exploration/pace-engine.html</code> §1.",
       not:"No colour may mean better or worse, and no colour may rank one rung above another." },
-    { n:37, screen:"pace", el:"The ladder's source", v:"From your 10K in 41:36 on 12 Oct 2026 · entered 13 Oct 2026 · changed 3 Nov 2026",
+    { n:37, screen:"pace", el:"The ladder's source", v:"From your 10K in 55:30 on 29 Nov 2026 · entered 29 Nov 2026",
       is:"Which race the paces came from, when it was typed, and when it was changed.",
       from:"The stored race record and its change history — <code>crates/stride-core/src/pace.rs</code>.",
       not:"A race time is typed by the athlete. The app never estimates one from the training, and never invents one." },
-    { n:38, screen:"pace", el:"The race equivalents", v:"5 km 19:57 · 10 km 41:36 · 15 km 1:03:56 · half 1:31:47 · marathon 3:11:22",
+    { n:38, screen:"pace", el:"The race equivalents", v:"5 km 26:37 · 10 km 55:30 · 15 km 1:25:18 · half 2:02:27 · marathon 4:15:19",
       is:"The times the engine computes for the other distances from the one race the athlete typed.",
       from:"Riegel, exponent 1.06, from the stored race — <code>crates/stride-core/src/pace.rs</code>.",
       not:"A model with its assumption named — not a forecast. These are equivalents of a typed race, not predictions of what the athlete will run." },
@@ -453,7 +453,7 @@
       not:"It may not be folded back into the pace card, and it may not be shown without its own assumptions listed." },
 
     /* ---- 6 · The threshold ---- */
-    { n:42, screen:"threshold", el:"The threshold you use", v:"165 bpm · the start of your watch's fifth zone · made for the Pfitzinger 10K plan · chosen on 3 Nov 2026",
+    { n:42, screen:"threshold", el:"The threshold you use", v:"177 bpm · the start of your watch's fifth zone · made for the Pfitzinger 10K plan · chosen on 25 Nov 2026",
       is:"The chosen threshold, stored as a dated fact with its source and the base it was made for.",
       from:"The stored choice and its history — <code>crates/stride-core/src/plan.rs</code> and the threshold store it comes from; the design is in <code>exploration/threshold-setup.html</code>.",
       not:"It may not be updated silently, and it may not be checked for whether the number still applies — the app does not ask." },
@@ -461,15 +461,15 @@
       is:"Four sources, each computed by one rule, each card naming the rule it used. They are listed side by side, and the arrangement is not a ranking.",
       from:"The threshold candidates — <code>crates/stride-core/src/</code>'s threshold rules; the card design in <code>exploration/threshold-setup.html</code> §1.",
       not:"They are never ranked, no chip may name one as the one to take, and no candidate may be called stale or wrong." },
-    { n:44, screen:"threshold", el:"The two lanes", v:"heart rate 158–176 bpm above · pace 4:00–4:30 /km below",
+    { n:44, screen:"threshold", el:"The two lanes", v:"heart rate 169–177 bpm above · pace 5:41–6:19 /km below",
       is:"The same four candidates drawn: a heart rate and a pace on a lane each, because they are not interchangeable. A heart rate and a pace are numbers about different things, so they get a lane each.",
       from:"The lanes picture in <code>exploration/threshold-setup.html</code>.",
       not:"A pace band is drawn as a band — its two ends, never a midpoint — and the app never converts a heart rate into a pace." },
-    { n:45, screen:"threshold", el:"The history", v:"3 Nov 2026 · 165 bpm · 3 Mar 2026 · 172 bpm",
+    { n:45, screen:"threshold", el:"The history", v:"25 Nov 2026 · 177 bpm",
       is:"Each choice that has been made, with its own date and its own source. A change writes another row and the old one stays. Each row is one choice, made for a base, on its own day: the app does not say the threshold has changed, and does not ask whether a value still applies.",
       from:"The threshold history — the store that holds it — <code>exploration/threshold-setup.html</code> §2.",
       not:"The app does not say the threshold has changed, and it does not ask whether a value still applies." },
-    { n:46, screen:"threshold", el:"The disagreement", v:"165 bpm and 168 bpm — both are shown",
+    { n:46, screen:"threshold", el:"The disagreement", v:"177 bpm and 169 bpm — both are shown",
       is:"Two candidates that disagree, drawn at their own values with a marker over the span between them. Both marks stand at their own values; nothing is written about the distance between them.",
       from:"The disagreement state in <code>exploration/threshold-setup.html</code> §2.",
       not:"The app does not reconcile them and does not write about the distance between them. It may not suggest which is closer to the truth." },
@@ -491,15 +491,15 @@
       is:"The book's own names for the training components. They are the plan's vocabulary, and they are not commands. Endurance, Intervals and Long run are the book's own names for the training components; they are the plan's vocabulary — never commands.",
       from:"The run types in <code>exploration/pfitzinger-spine.md</code> §1.1, each with its chapter citation.",
       not:"<i>Easy</i> and <i>very easy</i> survive as session types only. They are never commands, and never linked to a vital." },
-    { n:55, screen:"plan", el:"The session paces", v:"5:12–5:38 /km · 4:16–4:21 /km · 5:32 → 5:00 /km",
+    { n:55, screen:"plan", el:"The session paces", v:"no pace of its own · 5:49–5:57 /km · 7:23 → 6:39 /km",
       is:"The pace each session asks for, taken from the ladder's rungs and the heart-rate band beside it. Each pace comes from the ladder's rungs, and each carries the heart-rate band beside it.",
       from:"The rungs in <code>crates/stride-core/src/pace.rs</code>, applied to the base's own rules.",
       not:"A pace may not be turned into an instruction, and a session may not be given a pace it does not have a rule for." },
-    { n:56, screen:"plan", el:"The pacing's threshold", v:"165 bpm · 3 Nov 2026",
+    { n:56, screen:"plan", el:"The pacing's threshold", v:"177 bpm · 25 Nov 2026",
       is:"The threshold the plan's pacing was built from, named with the day it was chosen.",
       from:"The stored threshold choice — <code>crates/stride-core/src/plan.rs</code>; the candidate is in <code>exploration/threshold-setup.html</code> §1.",
       not:"The choice is not merged with the watch's zone model, and the two numbers may not be shown as one." },
-    { n:57, screen:"plan", el:"The plan's source", v:"your 10K in 41:36 on 12 Oct 2026",
+    { n:57, screen:"plan", el:"The plan's source", v:"your 10K in 55:30 on 29 Nov 2026",
       is:"What the plan was built from: the athlete's own typed race time. A race time is typed by the athlete: the plan is never built from an estimated one, and it is never re-scaled silently.",
       from:"The plan's provenance record — <code>crates/stride-core/src/plan.rs</code>; the rules are in <code>exploration/pfitzinger-spine.md</code>.",
       not:"The plan may not be re-scaled silently when the race time changes, and it may not be built from an estimated race." },
@@ -893,14 +893,14 @@
   function drawPace(W) {
     var runs = A.runs, m = W * 0.07, plotH = 116, top = 14, H = top + plotH + 24;
     var s = "";
-    var minP = 250, maxP = 360, hrMin = 125, hrMax = 172;
+    var minP = 290, maxP = 460, hrMin = 125, hrMax = 172;
     var X = function (hr) { return m + (hr - hrMin) / (hrMax - hrMin) * (W - 2 * m - 34); };
     var Y = function (sec) { return top + (sec - minP) / (maxP - minP) * plotH; };
-    [{ name: "threshold", sec: 258 }, { name: "marathon pace", sec: 272 },
-     { name: "long run", sec: 316 }, { name: "recovery", sec: 336 }].forEach(function (l) {
+    [{ name: "threshold", sec: 353, off: -5 }, { name: "marathon pace", sec: 363, off: 11 },
+     { name: "long run", sec: 421, off: -5 }, { name: "recovery", sec: 416, off: 11 }].forEach(function (l) {
       var y = Y(l.sec);
       s += LN(m, y, W - m - 74, y, C.a400, 1.6, "6 3");
-      s += T(W - m - 70, y + 3, l.name, "s-key");
+      s += T(W - m - 70, y + l.off, l.name, "s-key");
     });
     runs.forEach(function (r) {
       s += CI(X(r.hr), Y(Math.round(r.min * 60 / r.km)), 2, C.b500, ' opacity=".55"');
@@ -910,10 +910,10 @@
     s += LN(m, top, m, top + plotH, C.edge, 1);
     s += T(m, top + plotH + 12, "125 bpm", "s-key");
     s += T(W - m - 38, top + plotH + 12, "172 bpm", "s-key", "end");
-    s += T(m - 2, top + 8, "6:00", "s-key", "end");
-    s += T(m - 2, top + plotH, "4:10", "s-key", "end");
+    s += T(m - 2, top + 8, "4:50", "s-key", "end");
+    s += T(m - 2, top + plotH, "7:40", "s-key", "end");
     s += T(W / 2 - 16, top + plotH + 22, "pace against heart rate", "s-key", "middle");
-    return { h:H, s:s, caption:"7 Sep – 24 Nov 2026 · the training paces from the 10 km of 41:36 on 12 Oct 2026" };
+    return { h:H, s:s, caption:"7 Sep – 24 Nov 2026 · the training paces from the 10K of 55:30 on 29 Nov 2026" };
   }
 
   function drawBests(W) {
@@ -1444,7 +1444,7 @@
         '<div class="legend">' +
         '<span><i class="line-grey"></i>the share of your maximum oxygen uptake each duration holds</span>' +
         '<span><i class="dot-athlete"></i>your races</span>' +
-        '<span><i class="ring"></i>the goal race</span>' +
+        '<span><i class="ring"></i>your fastest race</span>' +
         '<span><i class="line-amber"></i>the plan\'s sessions</span>' +
         '<span><i class="ring-grey"></i>the ' + A.curve.fieldTest + '-minute field test</span>' +
         '</div>' +
@@ -1459,9 +1459,9 @@
     var s = '<svg class="ladder" viewBox="0 0 280 292" role="img" aria-label="A pace ladder with two axes. Heart rate on the left, with the athlete\'s own zone floors marked; pace on the right. Six rungs: threshold, the goal race, marathon pace, long run, general aerobic and recovery.">';
     s += RC(94, 18, 70, 246, "#F7FAFC", ' rx="3"');
     s += RC(168, 18, 104, 246, "#F7FAFC", ' rx="3"');
-    var hrLo = 115, hrHi = 190;
+    var hrLo = 90, hrHi = 200;
     var XHR = function (hr) { return 94 + (hr - hrLo) / (hrHi - hrLo) * 66; };
-    var Plo = 250, Phi = 350;
+    var Plo = 320, Phi = 460;
     var XP = function (sec) { return 168 + (sec - Plo) / (Phi - Plo) * 94; };
     A.zoneModel.floors.forEach(function (f, i) {
       var last = i === 4;
@@ -1470,12 +1470,12 @@
     s += T(94, 282, "the azure lines are your zone floors", "axis-label");
     s += T(94, 12, "heart rate", "panel");
     s += T(168, 12, "pace", "panel");
-    s += T(XHR(hrLo), 274, "115", "axis-label", "middle");
+    s += T(XHR(hrLo), 274, "90", "axis-label", "middle");
     s += T(XHR(150), 274, "150", "axis-label", "middle");
-    s += T(XHR(hrHi), 274, "190", "axis-label", "middle");
-    s += T(XP(250), 274, "4:10", "axis-label", "middle");
-    s += T(XP(300), 274, "5:00", "axis-label", "middle");
-    s += T(XP(350), 274, "5:50", "axis-label", "middle");
+    s += T(XHR(hrHi), 274, "200", "axis-label", "middle");
+    s += T(XP(330), 274, "5:30", "axis-label", "middle");
+    s += T(XP(390), 274, "6:30", "axis-label", "middle");
+    s += T(XP(450), 274, "7:30", "axis-label", "middle");
     var rows = A.ladder.rungs;
     rows.forEach(function (r, i) {
       var y = 26 + i * 39;
@@ -1507,7 +1507,7 @@
   }
 
   function curveSVG() {
-    var s = '<svg class="curve" viewBox="0 0 280 222" role="img" aria-label="A physiological-cost curve. The vertical axis is the share of maximum oxygen uptake; the horizontal axis is time in minutes on a logarithmic scale. The curve falls from about 99 per cent at 10 minutes to about 79 per cent at six hours. Two blue dots are the athlete\'s own races; a ring marks the goal race. Three amber segments are the method\'s sessions; a hollow marker at 45 minutes is the 45-minute field test.">';
+    var s = '<svg class="curve" viewBox="0 0 280 222" role="img" aria-label="A physiological-cost curve. The vertical axis is the share of maximum oxygen uptake; the horizontal axis is time in minutes on a logarithmic scale. The curve falls from about 99 per cent at 10 minutes to about 79 per cent at six hours. Two blue dots are the athlete\'s own races; a ring marks the athlete\'s fastest race. Three amber segments are the method\'s sessions; a hollow marker at 45 minutes is the 45-minute field test.">';
     var X = function (min) { return 40 + 63.6 * Math.log(min / 10); };
     var Y = function (pct) { return 170 - (pct - 60) * 3.9; };
     s += LN(40, 14, 40, 170, C.edge, 1);
@@ -1524,10 +1524,19 @@
     s += '<polyline points="' + pts + '" fill="none" stroke="#7C8FA0" stroke-width="1.8"/>';
     /* the field test — the book's 45-minute time trial */
     s += LN(X(A.curve.fieldTest), 14, X(A.curve.fieldTest), 170, "#B9C6D2", 1, "3 3");
-    /* the method's sessions */
-    s += RC(X(20), Y(88.5), X(40) - X(20), 9.4, "#FEF8EA", ' stroke="#E8A33D" stroke-width="1.6" rx="2.5"');
-    s += RC(X(98), Y(83.5), X(140) - X(98), 24.8, "#FEF8EA", ' stroke="#E8A33D" stroke-width="1.6" rx="2.5"');
-    s += LN(X(27), Y(78), X(45), Y(78), "#E8A33D", 3.5, null, "round");
+    /* the method's sessions — the durations from the athlete's own file, the
+       share of the maximum from the ladder's rungs */
+    A.curve.sessions.forEach(function (sess) {
+      var band = sessionBand(sess.label);
+      if (!band) { return; }
+      var x0 = X(sess.minFrom), x1 = X(sess.minTo);
+      if (Math.abs(band[0] - band[1]) < 0.2) {
+        s += LN(x0, Y(band[0]), x1, Y(band[0]), "#E8A33D", 3.5, null, "round");
+      } else {
+        var hi = Math.max(band[0], band[1]), lo = Math.min(band[0], band[1]);
+        s += RC(x0, Y(hi), x1 - x0, Y(lo) - Y(hi), "#FEF8EA", ' stroke="#E8A33D" stroke-width="1.6" rx="2.5"');
+      }
+    });
     /* the athlete's own races, on the curve */
     A.curve.races.forEach(function (rc) {
       var cx = X(rc.min), cy = Y(curvePct(rc.min));
@@ -1538,7 +1547,7 @@
     s += CI(X(A.curve.fieldTest), Y(curvePct(A.curve.fieldTest)), 6, "none", ' stroke="#7C8FA0" stroke-width="1.4"');
     /* the pace equivalents along the bottom */
     var eqs = A.curve.equivalents;
-    var xs = [84.5, 130.9, 156.5, 184, 261];
+    var xs = eqs.map(function (e) { return X(clockSec(e.time) / 60); });
     eqs.forEach(function (e, i) {
       s += LN(xs[i], 185, xs[i], 188, "#A9C8E8", 1);
       s += T(xs[i], 198, e.label, "eq", "middle");
@@ -1546,6 +1555,41 @@
       s += T(xs[i], 215, e.pace, "eq-s", "middle");
     });
     return s + "</svg>";
+  }
+  /* a rung's pace band, in seconds per kilometre */
+  function rungBand(name) {
+    var rungs = A.ladder.rungs;
+    for (var i = 0; i < rungs.length; i++) {
+      if (rungs[i].name.indexOf(name) === 0) {
+        if (rungs[i].bandPace) { return rungs[i].bandPace; }
+        var m = String(rungs[i].value).match(/(\d+):(\d+)/g);
+        if (m && m.length === 2) {
+          return m.map(function (t) { var q = t.split(":"); return parseInt(q[0], 10) * 60 + parseInt(q[1], 10); });
+        }
+      }
+    }
+    return null;
+  }
+  /* the share of the maximum a pace costs */
+  function pctOfPace(sec) {
+    var v = 60000 / sec;
+    return (-4.60 + 0.182258 * v + 0.000104 * v * v) / A.race.vdot * 100;
+  }
+  /* the session's band, as the share of the maximum it costs */
+  function sessionBand(label) {
+    var band = null;
+    if (label.indexOf("lactate-threshold") >= 0) { band = rungBand("Threshold"); }
+    else if (label.indexOf("long run") >= 0) { band = rungBand("Long run"); }
+    else if (label.indexOf("recovery") >= 0) { band = rungBand("Recovery"); }
+    if (!band) { return null; }
+    return [pctOfPace(band[0]), pctOfPace(band[1])];
+  }
+  /* a clock string, in seconds */
+  function clockSec(text) {
+    var parts = String(text).split(":").map(Number);
+    var sec = 0;
+    parts.forEach(function (p) { sec = sec * 60 + p; });
+    return sec;
   }
   function curvePct(min) {
     /* the curve's own shape, read off the prototype's polyline */
@@ -1656,9 +1700,10 @@
     return s + "</svg>";
   }
   function historySVG() {
-    var s = '<svg class="lanes" viewBox="0 0 300 54" role="img" aria-label="The threshold on ' + A.threshold.history[0].date + ' was ' + A.threshold.history[0].value + '; on ' + A.threshold.history[1].date + ' it was ' + A.threshold.history[1].value + '.">';
+    var said = A.threshold.history.map(function (h) { return "on " + h.date + " it was " + h.value; }).join("; ");
+    var s = '<svg class="lanes" viewBox="0 0 300 54" role="img" aria-label="The threshold ' + esc(said) + '.">';
     s += LN(20, 26, 280, 26, C.edge, 1);
-    var xs = [70, 220];
+    var xs = A.threshold.history.length > 1 ? [70, 220] : [150];
     A.threshold.history.forEach(function (h, i) {
       s += CI(xs[i], 26, 4.4, "#2B7FE3");
       s += T(xs[i], 16, h.value, "lane-value", "middle");

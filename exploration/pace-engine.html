@@ -429,6 +429,22 @@ var PaceEngine = (function () {
     var m = String(text).match(/(\d+:\d+)/);
     return m ? clock(m[1]) : null;
   }
+  /* the threshold band's own wording, by the distance the athlete races:
+     a half marathon takes the 15K-to-10-mile span, a 10K the 10K pace
+     plus 10–15 s/mi */
+  function thresholdBandSentence() {
+    var goalShort = String(A.goal.name).replace(/^an? /, "");
+    if (goalShort.indexOf("half marathon") >= 0) {
+      return "The threshold band for your half marathon is the pace you could race for about an hour; the plan places it at your 15K-to-10-mile race pace (ch. 1, ch. 7).";
+    }
+    return "The threshold band for your " + goalShort + " is the pace you could race for about an hour; the plan places it at your 10K pace plus 10–15 s/mi (ch. 1, ch. 7).";
+  }
+  /* the goal race's own time: the equivalent at the goal distance */
+  function goalRaceTime() {
+    var goalShort = String(A.goal.name).replace(/^an? /, "");
+    if (goalShort.indexOf("half marathon") >= 0) { return A.equivText["half marathon"]; }
+    return A.equivText["10 km"];
+  }
   /* the ladder's rungs, with the pace numbers the file holds */
   function rungs() {
     /* the anchor of the threshold rung: the athlete's goal distance. The book's rule
@@ -450,6 +466,7 @@ var PaceEngine = (function () {
       var rule = r.rule;
       if (r.name.indexOf("Threshold") >= 0) { rule = r.rule; }
       return { name: r.name, value: r.value, rule: rule, bandHr: r.bandHr,
+               bandPace: r.bandPace, finishBand: r.finishBand,
                owner: r.owner, note: r.note, fast: fast, slow: slow };
     });
   }
@@ -462,8 +479,12 @@ var PaceEngine = (function () {
   /* ------------------------------------------------------------------
      THE PACE LADDER — two axes: the heart rate, and the pace
      ------------------------------------------------------------------ */
-  var LR = { x0: 94, x1: 164, hrLo: 110, hrHi: 190, y0: 18, y1: 224 };
-  var PR = { x0: 168, x1: 272, pLo: 240, pHi: 400, y0: 18, y1: 224 };
+  /* The pace ladder — two axes: the heart rate, and the pace.
+     The scales follow the athlete: the heart-rate axis runs from 90 to 200
+     bpm, the pace axis from 5:20 to 7:40 /km, so the watch's own floors
+     and the method's bands all sit inside their panel. */
+  var LR = { x0: 94, x1: 164, hrLo: 90, hrHi: 200, y0: 18, y1: 224 };
+  var PR = { x0: 168, x1: 272, pLo: 320, pHi: 460, y0: 18, y1: 224 };
   var ROWS_Y = [36, 70, 104, 138, 172, 206];
   var METHOD_FILL = "#FEF8EA", METHOD_LINE = "#F2B01E";
   var ATHLETE_FILL = "#E9F1FA", ATHLETE_LINE = "#A9C8E8";
@@ -486,12 +507,12 @@ var PaceEngine = (function () {
     o.push('<text class="panel" x="' + f(LR.x0) + '" y="12">heart rate</text>');
     o.push('<text class="panel" x="' + f(PR.x0) + '" y="12">pace</text>');
     /* the heart-rate axis */
-    [110, 140, 170].forEach(function (bpm) {
+    [100, 150, 200].forEach(function (bpm) {
       o.push('<line x1="' + f(hx(bpm)) + '" y1="' + f(LR.y1) + '" x2="' + f(hx(bpm)) + '" y2="' + f(LR.y1 + 3) + '" stroke="#CEDAE4" stroke-width="1"/>');
       o.push('<text class="axis-label" x="' + f(hx(bpm)) + '" y="236" text-anchor="middle">' + bpm + '</text>');
     });
     /* the pace axis */
-    [[240, "4:00"], [300, "5:00"], [360, "6:00"]].forEach(function (pair) {
+    [[330, "5:30"], [390, "6:30"], [450, "7:30"]].forEach(function (pair) {
       o.push('<line x1="' + f(px(pair[0])) + '" y1="' + f(PR.y1) + '" x2="' + f(px(pair[0])) + '" y2="' + f(PR.y1 + 3) + '" stroke="#CEDAE4" stroke-width="1"/>');
       o.push('<text class="axis-label" x="' + f(px(pair[0])) + '" y="236" text-anchor="middle">' + pair[1] + '</text>');
     });
@@ -570,7 +591,7 @@ var PaceEngine = (function () {
     body = ladderSVG(opts);
     cap = '<p class="source"><b>' + esc(A.ladder.source) + "</b></p>" +
       '<p class="tiny" style="margin:4px 0 0">' + esc(equivalentsLine()) + "</p>" +
-      '<p class="tiny" style="margin:4px 0 0">The threshold band for your ' + esc(String(A.goal.name).replace(/^an? /, "")) + ' is the pace you could race for about an hour; the plan places it at your 15K-to-10-mile race pace (ch. 1, ch. 7).</p>' +
+      '<p class="tiny" style="margin:4px 0 0">' + esc(thresholdBandSentence()) + "</p>" +
       '<p class="tiny" style="margin:4px 0 0">A 45-minute time trial is the plan\'s own route to that band (ch. 1, ch. 7).</p>';
     var extra = "";
     if (opts.novalue) {
@@ -645,7 +666,9 @@ var PaceEngine = (function () {
     /* the athlete's races */
     if (opts.races !== false) {
       A.curve.races.forEach(function (r) {
-        var pace = r.kind === "ring" ? rungByName("goal race").fast : A.race.sec / A.race.km;
+        var pace = (r.pace !== undefined && r.pace !== null)
+          ? r.pace
+          : (r.kind === "ring" ? rungByName("goal race").fast : A.race.sec / A.race.km);
         var x = cX(r.min), y = cY(pctOfPace(pace));
         if (r.kind === "ring") {
           o.push('<circle cx="' + f(x) + '" cy="' + f(y) + '" r="7" fill="none" stroke="#2B7FE3" stroke-width="1.2"/>');
@@ -672,8 +695,12 @@ var PaceEngine = (function () {
     else if (label.indexOf("long run") >= 0) { rung = rungByName("Long run"); }
     else if (label.indexOf("recovery") >= 0) { rung = rungByName("Recovery"); }
     if (!rung || rung.fast === null) { return []; }
+    /* the long run's band is the union of its two ends: the slow end of the
+       early band and the fast end of the latter */
+    var slow = rung.slow;
+    if (rung.finishBand) { slow = Math.max(rung.slow, rung.finishBand[1]); }
     if (rung.fast === rung.slow) { return [pctOfPace(rung.fast)]; }
-    return [pctOfPace(rung.fast), pctOfPace(rung.slow)];
+    return [pctOfPace(rung.fast), pctOfPace(slow)];
   }
 
   /* the app's own form for a race time: h:mm:ss over an hour, m:ss under it */
@@ -725,7 +752,7 @@ var PaceEngine = (function () {
     var out = [];
     out.push('<span><i class="line-grey"></i>the share of your maximum oxygen uptake each duration holds</span>');
     out.push('<span><i class="dot-athlete"></i>your races</span>');
-    out.push('<span><i class="ring"></i>the goal race</span>');
+    out.push('<span><i class="ring"></i>your fastest race</span>');
     if (!opts || opts.sessions !== false) {
       out.push('<span><i class="line-amber"></i>the plan\'s sessions</span>');
       out.push('<span><i class="ring-grey"></i>the ' + FIELD_TEST_LABEL + '</span>');
@@ -757,7 +784,7 @@ var PaceEngine = (function () {
 
   function desktopLadder() {
     var goal = rungByName("goal race");
-    var hm = A.equivText["half marathon"];
+    var hm = goalRaceTime();
     return '<div class="card"><div class="h"><span>Training paces</span><span class="sub">your fitness number ' + A.race.vdot + ' · from your ' + A.race.name + " in " + A.race.time + "</span></div>" +
       '<div class="split"><div class="ladderbox">' +
       svg(ladderSVG({}), ladderAria()) +
@@ -774,7 +801,7 @@ var PaceEngine = (function () {
       "</div></div>" +
       '<p class="source"><b>' + esc(A.ladder.source) + "</b></p>" +
       '<p class="tiny" style="margin:4px 0 0">' + esc(equivalentsLine()) + "</p>" +
-      '<p class="tiny" style="margin:4px 0 0">The threshold band for your ' + esc(String(A.goal.name).replace(/^an? /, "")) + ' is the pace you could race for about an hour; the plan places it at your 15K-to-10-mile race pace (ch. 1, ch. 7).</p>' +
+      '<p class="tiny" style="margin:4px 0 0">' + esc(thresholdBandSentence()) + "</p>" +
       '<p class="tiny" style="margin:4px 0 0">A 45-minute time trial is the plan\'s own route to that band (ch. 1, ch. 7).</p>' +
       '<a class="openlink" href="#pace-curve">The effort curve →</a></div>';
   }
@@ -793,7 +820,7 @@ var PaceEngine = (function () {
     return "race time → VDOT (Daniels' oxygen-cost and percent-of-VO₂max curves) → the race paces " +
       "(the same relations inverted; the equivalents here come from Riegel's form) → LT pace (the book's rule: " +
       "the pace you could race for about an hour) → the rungs (the book's percentages, applied to those anchors). " +
-      "The synthetic athlete's " + A.race.name + " in " + A.race.time + " on " + A.race.date + " gives VDOT " + A.race.vdot + ".";
+      "The athlete's " + A.race.name + " in " + A.race.time + " on " + A.race.date + " gives VDOT " + A.race.vdot + ".";
   }
 
   return {

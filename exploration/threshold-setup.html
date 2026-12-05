@@ -251,6 +251,7 @@
       pace: (c.pace === undefined ? null : c.pace),
       paceLow: (c.paceLow === undefined ? null : c.paceLow),
       paceHigh: (c.paceHigh === undefined ? null : c.paceHigh),
+      minutes: (c.minutes === undefined ? null : c.minutes),
       source: c.source,
       rule: c.rule,
       limit: c.limit,
@@ -335,7 +336,7 @@
 
   /* the zone model's five floors, with the fifth one filled */
   function floorsPicture() {
-    var z = ZM, lo = 100, hi = 190, x0 = 14, x1 = 286, w = x1 - x0;
+    var z = ZM, lo = 90, hi = 200, x0 = 14, x1 = 286, w = x1 - x0;
     function px(v) { return x0 + (v - lo) / (hi - lo) * w; }
     var out = '<svg class="lanes" viewBox="0 0 300 96" role="img" aria-label="Your watch\'s zones: five zones, the fifth starting at ' + z.floors[4] + ' beats per minute, maximum heart rate ' + z.maxHr + ', read from your watch on ' + z.readOn + '">';
     out += '<line x1="' + x0 + '" y1="58" x2="' + x1 + '" y2="58" stroke="var(--edge)" stroke-width="1"/>';
@@ -413,19 +414,26 @@
 
   /* the athlete's own runs at those durations, on the heart-rate axis */
   function ownHistoryPicture() {
-    var hrLo = 154, hrHi = 176, x0 = 24, x1 = 284, w = x1 - x0;
-    var minLo = 30, minHi = 60;
+    var test = byId("test");
+    var testMin = (test && test.minutes) ? test.minutes : 45;
+    var hours = OWN_RUNS.map(function (r) { return r.hr; }).concat([test ? test.hr : 0]);
+    var mins = OWN_RUNS.map(function (r) { return r.mins; }).concat([testMin]);
+    var hrLo = Math.floor((Math.min.apply(null, hours) - 4) / 4) * 4;
+    var hrHi = Math.ceil((Math.max.apply(null, hours) + 4) / 4) * 4;
+    var minLo = Math.floor((Math.min.apply(null, mins) - 4) / 10) * 10;
+    var minHi = Math.ceil((Math.max.apply(null, mins) + 4) / 10) * 10;
+    var x0 = 24, x1 = 284, w = x1 - x0;
     function pxHR(v) { return x0 + (v - hrLo) / (hrHi - hrLo) * w; }
     function pxMin(v) { return x0 + (v - minLo) / (minHi - minLo) * w; }
-    var test = byId("test");
-    var out = '<svg class="lanes" viewBox="0 0 300 118" role="img" aria-label="Your own runs at 34 to 56 minutes, and the heart rate your watch recorded in each. The field test’s estimate is marked at 166 beats per minute over 45 minutes.">';
+    var out = '<svg class="lanes" viewBox="0 0 300 118" role="img" aria-label="Your own runs at ' + Math.min.apply(null, mins) + ' to ' + Math.max.apply(null, mins) + ' minutes, and the heart rate your watch recorded in each. The field test’s estimate is marked at ' + (test ? test.hr : 0) + ' beats per minute over ' + testMin + ' minutes.">';
     out += '<text class="lane-title" x="' + x0 + '" y="12">your own runs · minutes across, heart rate up</text>';
     out += '<line x1="' + x0 + '" y1="92" x2="' + x1 + '" y2="92" stroke="var(--edge)" stroke-width="1"/>';
-    [30, 40, 50, 60].forEach(function (t) {
+    [40, 50, 60, 70, 80].forEach(function (t) {
+      if (t < minLo || t > minHi) { return; }
       out += '<line x1="' + pxMin(t) + '" y1="92" x2="' + pxMin(t) + '" y2="98" stroke="var(--edge)" stroke-width="1"/>';
       out += '<text class="lane-tick" x="' + pxMin(t) + '" y="108" text-anchor="middle">' + t + '</text>';
     });
-    [155, 165, 175].forEach(function (t) {
+    [hrLo, Math.round((hrLo + hrHi) / 2), hrHi].forEach(function (t) {
       out += '<line x1="' + x0 + '" y1="' + (100 - (t - hrLo) / (hrHi - hrLo) * 62) + '" x2="' + x1 + '" y2="' + (100 - (t - hrLo) / (hrHi - hrLo) * 62) + '" stroke="var(--surface-sunken)" stroke-width="1"/>';
     });
     function pyHR(v) { return 100 - (v - hrLo) / (hrHi - hrLo) * 62; }
@@ -434,8 +442,8 @@
       out += '<text class="lane-tick" x="' + pxMin(r.mins) + '" y="' + (pyHR(r.hr) + 12) + '" text-anchor="middle">' + r.hr + '</text>';
     });
     /* the estimate: the athlete's own rule, applied to the athlete's own run */
-    out += '<circle class="lane-mark on" cx="' + pxMin(45) + '" cy="' + pyHR(test.hr) + '" r="5.4"/>';
-    out += '<text class="lane-value" x="' + (pxMin(45) + 11) + '" y="' + (pyHR(test.hr) - 9) + '">' + test.hr + ' · 45 min</text>';
+    out += '<circle class="lane-mark on" cx="' + pxMin(testMin) + '" cy="' + pyHR(test.hr) + '" r="5.4"/>';
+    out += '<text class="lane-value" x="' + (pxMin(testMin) + 11) + '" y="' + (pyHR(test.hr) - 9) + '">' + test.hr + ' · ' + testMin + ' min</text>';
     out += '</svg>';
     return out;
   }
@@ -456,7 +464,7 @@
       out += '<span class="tag plain">not in use</span>';
     }
     out += '</div>';
-    out += '<p class="src">' + esc(c.source) + '</p>';
+    if (c.source) { out += '<p class="src">' + esc(c.source) + '</p>'; }
     if (c.rule) { out += '<p class="rule">' + esc(c.rule) + '</p>'; }
     if (c.picture === "floors") { out += floorsPicture(); }
     if (c.curve) {
@@ -495,9 +503,10 @@
 
   function historyCard(history) {
     var out = '<div class="card"><div class="h"><span>Your threshold over time</span></div>';
-    out += '<svg class="lanes" viewBox="0 0 300 54" role="img" aria-label="Your threshold on 3 November 2026 was 165 beats per minute; on 3 March 2026 it was 172 beats per minute.">';
+    var said = history.map(function (h) { return "on " + h.date + " it was " + h.value; }).join("; ");
+    out += '<svg class="lanes" viewBox="0 0 300 54" role="img" aria-label="Your threshold ' + esc(said) + '.">';
     out += '<line x1="20" y1="26" x2="280" y2="26" stroke="var(--edge)" stroke-width="1"/>';
-    var xs = [220, 70];
+    var xs = history.length > 1 ? [220, 70] : [150];
     for (var i = 0; i < history.length; i++) {
       out += '<circle cx="' + xs[i] + '" cy="26" r="4.4" fill="var(--chart-line)"/>';
       out += '<text class="lane-value" x="' + xs[i] + '" y="16" text-anchor="middle">' + esc(history[i].value) + '</text>';

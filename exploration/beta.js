@@ -188,7 +188,7 @@
     });
 
     /* the plan's pacing — one scale, and each session's own bar on it */
-    var ps = { x0: 60, x1: W - 14, lo: 240, hi: 340 };
+    var ps = { x0: 60, x1: W - 14, lo: 320, hi: 460 };
     function px(sec) { return ps.x0 + (sec - ps.lo) / (ps.hi - ps.lo) * (ps.x1 - ps.x0); }
     s += T(m, 152, "the plan's pacing · /km", "t-head");
     /* the sessions that hold the same pace band share one bar */
@@ -231,7 +231,7 @@
     /* the pace scale */
     var axisY = 160 + rows.length * 11 + 4;
     s += LN(ps.x0, axisY, ps.x1, axisY, C.edge, 1);
-    [[240, "4:00"], [270, "4:30"], [300, "5:00"], [330, "5:30"]].forEach(function (t) {
+    [[330, "5:30"], [375, "6:15"], [420, "7:00"], [450, "7:30"]].forEach(function (t) {
       var x = px(t[0]);
       s += LN(x, axisY, x, axisY + 3, C.edge, 1);
       s += T(x, axisY + 12, t[1], "t-ax", "middle");
@@ -254,7 +254,7 @@
     };
   }
 
-  /* "5:12–5:38 /km" and "5:32 → 5:00 /km" both give a pair of seconds */
+  /* "5:49–5:57 /km" and "7:23 → 6:39 /km" both give a pair of seconds */
   function paceBand(text) {
     var found = String(text).match(/(\d+):(\d+)/g);
     if (!found || !found.length) { return null; }
@@ -412,8 +412,8 @@
      ================================================================== */
   function drawPaces() {
     var W = 400;
-    var LR = { x0: 118, x1: 244, lo: 110, hi: 190 };
-    var PR = { x0: 268, x1: 396, lo: 240, hi: 400 };
+    var LR = { x0: 118, x1: 244, lo: 90, hi: 200 };
+    var PR = { x0: 268, x1: 396, lo: 320, hi: 460 };
     var y0 = 18, y1 = 242;
     function hx(bpm) { return LR.x0 + (bpm - LR.lo) / (LR.hi - LR.lo) * (LR.x1 - LR.x0); }
     function px(sec) { return PR.x0 + (sec - PR.lo) / (PR.hi - PR.lo) * (PR.x1 - PR.x0); }
@@ -433,11 +433,11 @@
 
     if (state === "norace") {
       /* no race entered — the ladder's rails and axis, and nothing on them */
-      [110, 140, 170].forEach(function (bpm) {
+      [100, 150, 200].forEach(function (bpm) {
         s += LN(hx(bpm), y1, hx(bpm), y1 + 3, C.edge, 1);
         s += T(hx(bpm), y1 + 13, bpm, "t-ax", "middle");
       });
-      [[240, "4:00"], [300, "5:00"], [360, "6:00"]].forEach(function (t) {
+      [[330, "5:30"], [390, "6:30"], [450, "7:30"]].forEach(function (t) {
         s += LN(px(t[0]), y1, px(t[0]), y1 + 3, C.edge, 1);
         s += T(px(t[0]), y1 + 13, t[1], "t-ax", "middle");
       });
@@ -497,7 +497,7 @@
       /* the pace, on the pace side */
       var colour = r.owner === "method" ? C.ref : (r.owner === "athlete" ? C.line : C.faint);
       if (r.fast === null) {
-        s += T(PR.x0 + 6, y + 3, "no pace yet", "t-key");
+        s += T(PR.x0 + 6, y + 3, r.value.indexOf("no pace") >= 0 ? "the method states none" : "no pace yet", "t-key");
       } else if (r.fast === r.slow) {
         s += CI(px(r.fast), y, 3.6, colour);
       } else if (r.name.indexOf("Long run") >= 0) {
@@ -511,11 +511,11 @@
     });
 
     /* the axes */
-    [110, 140, 170].forEach(function (bpm) {
+    [100, 150, 200].forEach(function (bpm) {
       s += LN(hx(bpm), y1, hx(bpm), y1 + 3, C.edge, 1);
       s += T(hx(bpm), y1 + 13, bpm, "t-ax", "middle");
     });
-    [[240, "4:00"], [300, "5:00"], [360, "6:00"]].forEach(function (t) {
+    [[330, "5:30"], [390, "6:30"], [450, "7:30"]].forEach(function (t) {
       s += LN(px(t[0]), y1, px(t[0]), y1 + 3, C.edge, 1);
       s += T(px(t[0]), y1 + 13, t[1], "t-ax", "middle");
     });
