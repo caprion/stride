@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Stride — the Norwegian Singles view (prototype)</title>
+<style>
+  /* Stride's own palette, copied from exploration/method-lens.html, with the
+     app's chart tokens from frontend/src/tokens.css. */
+  :root {
+    --brand-50:#EEF5FB; --brand-100:#D6E6F3; --brand-300:#A9C8E8; --brand-500:#1E5E96;
+    --brand-600:#124A7C; --brand-700:#0D3A63;
+    --accent-50:#FEF8EA; --accent-100:#FDEDC7; --accent-400:#F2B01E; --accent-700:#B57312;
+    --ink:#112B40; --ink-soft:#31465A; --ink-muted:#4E6577; --ink-faint:#586F82;
+    --surface:#FFFFFF; --surface-soft:#F1F5F8; --surface-sunken:#E9EFF4; --edge:#CEDAE4;
+    --chart-line:#2B7FE3;        /* azure  — the athlete's own time */
+    --chart-reference:#E8A33D;   /* amber  — a rule's own number */
+    --radius:9px;
+    --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; background:var(--surface-soft); }
+  body { font-family: var(--font); color:var(--ink); }
+  .wrap { max-width:1460px; margin:0 auto; padding:26px 22px 60px; }
+  h1 { font-size:21px; color:var(--brand-700); margin:0 0 4px; letter-spacing:-.01em; }
+  .lede { font-size:13.5px; color:var(--ink-muted); margin:0 0 8px; max-width:1020px; line-height:1.55; }
+  .lede b { color:var(--ink-soft); }
+  h2 { font-size:15px; color:var(--brand-700); margin:32px 0 4px; }
+  h2 .n { color:var(--ink-faint); font-weight:600; margin-right:7px; }
+  .note { font-size:12.5px; color:var(--ink-muted); margin:0 0 14px; max-width:1020px; line-height:1.55; }
+  .note b { color:var(--ink-soft); }
+  .phones { display:flex; gap:20px; flex-wrap:wrap; align-items:flex-start; }
+  .phonewrap { display:flex; flex-direction:column; gap:8px; align-items:center; }
+  .caption { font-size:11.5px; color:var(--ink-muted); max-width:330px; text-align:center; line-height:1.45; }
+  .caption b { display:block; color:var(--brand-700); font-size:12px; margin-bottom:3px; }
+
+  .phone { width:330px; height:660px; border-radius:26px; border:1px solid #cfd8e0; background:var(--surface);
+    box-shadow:0 8px 26px rgba(17,43,64,.14); overflow:hidden; display:flex; flex-direction:column;
+    position:relative; font-size:13px; }
+  .phone.state { width:300px; height:660px; }
+  .bar { display:flex; align-items:center; justify-content:space-between; padding:10px 13px 6px; }
+  .bar h1 { font-size:16px; font-weight:650; color:var(--brand-700); margin:0; letter-spacing:-.01em; }
+  .bar .meta { font-size:10.5px; color:var(--ink-faint); margin-top:1px; }
+  .body { flex:1; overflow-y:auto; padding:0 13px 13px; }
+  .body::-webkit-scrollbar { width:0; }
+
+  .desktop { width:100%; max-width:1120px; border:1px solid #cfd8e0; border-radius:14px; background:var(--surface);
+    box-shadow:0 8px 26px rgba(17,43,64,.10); overflow:hidden; }
+  .desktop .bar { padding:14px 18px 8px; border-bottom:1px solid var(--surface-sunken); }
+  .desktop .body { padding:14px 18px 18px; overflow:visible; }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start; }
+  @media (max-width:900px) { .cols { grid-template-columns:1fr; } }
+
+  .card { border:1px solid var(--edge); border-radius:var(--radius); background:var(--surface);
+    box-shadow:0 1px 2px rgba(11,27,39,.04),0 1px 3px rgba(11,27,39,.06); padding:10px 12px; margin-bottom:9px; }
+  .h { font-size:10px; font-weight:650; letter-spacing:.07em; text-transform:uppercase; color:var(--ink-faint);
+    margin:0 0 4px; display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  .h .sub { font-weight:500; letter-spacing:0; text-transform:none; font-size:10.5px; color:var(--ink-faint); }
+  .tiny { font-size:10.5px; line-height:1.4; color:var(--ink-faint); }
+  .small { font-size:11.5px; line-height:1.45; color:var(--ink-muted); }
+  .say { font-size:12.5px; line-height:1.5; color:var(--ink); margin:0; }
+  .say b { font-weight:650; }
+
+  /* the rule block, visibly separate from the athlete's own facts */
+  .ruleblock { border:1px solid var(--edge); border-left:3px solid var(--accent-400); border-radius:var(--radius);
+    padding:9px 11px; margin:9px 0 0; background:var(--surface); }
+  .quote { font-size:12.5px; line-height:1.5; color:var(--ink); margin:0 0 6px; }
+  .attrib { font-size:10.5px; line-height:1.4; color:var(--ink-faint); margin:0; }
+  .attrib a { color:var(--brand-600); text-decoration:underline; }
+
+  table.reps { width:100%; border-collapse:collapse; margin:6px 0 2px; }
+  table.reps th { font-size:9.5px; font-weight:650; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--ink-faint); text-align:left; padding:3px 6px 3px 0; border-bottom:1px solid var(--surface-sunken); }
+  table.reps td { font-size:12px; color:var(--ink); padding:4px 6px 4px 0; border-bottom:1px solid var(--surface-sunken);
+    font-variant-numeric:tabular-nums; }
+  table.reps td.num { text-align:right; padding-right:0; white-space:nowrap; }
+  table.reps tr:last-child td { border-bottom:0; }
+  .anchor { color:var(--ink-muted); font-size:11px; }
+
+  .week { display:flex; gap:3px; margin:6px 0 2px; }
+  .week div { flex:1; text-align:center; font-size:9.5px; line-height:1.25; color:var(--ink-faint);
+    border-top:3px solid var(--edge); padding-top:4px; }
+  .week div.q { border-top-color:var(--accent-400); color:var(--ink-soft); }
+  .week div b { display:block; font-size:10.5px; color:var(--ink); }
+
+  .chart { margin:2px 0 0; }
+  .chart svg { display:block; width:100%; height:auto; }
+  .piccap { font-size:10.5px; line-height:1.35; color:var(--ink-faint); margin:2px 0 0; }
+
+  .rows { list-style:none; padding:0; margin:8px 0 0; }
+  .rows li { display:flex; align-items:baseline; justify-content:space-between; gap:8px;
+    padding:6px 0; border-bottom:1px solid var(--surface-sunken); font-size:12.5px; }
+  .rows li:last-child { border-bottom:0; }
+  .rows .v { font-weight:650; font-variant-numeric:tabular-nums; color:var(--ink); white-space:nowrap; }
+  .rows .l { color:var(--ink-soft); }
+  .rows .l span { color:var(--ink-muted); font-size:11px; display:block; }
+
+  .absent { color:var(--ink-faint); font-style:normal; }
+  .caveats { margin:9px 0 0; border-top:1px solid var(--surface-sunken); padding-top:8px; }
+  .caveats .t { font-size:10px; font-weight:650; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--ink-faint); margin:0 0 2px; }
+  .caveats .t + p { margin:0 0 7px; font-size:11.5px; line-height:1.45; color:var(--ink-soft); }
+  .caveats p:last-child { margin-bottom:0; }
+  .src { font-size:10.5px; line-height:1.4; color:var(--ink-faint); margin:7px 0 0;
+    border-top:1px solid var(--surface-sunken); padding-top:6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Norwegian Singles — the view</h1>
+  <p class="lede">
+    <b>The method's rule, and the athlete's own weeks, in two blocks that never touch.</b>
+    The guide publishes a pace <i>per repetition duration</i>, read against current race fitness; the
+    athlete's own history is counted under those numbers. Nothing here says whether the result is
+    high or low, and nothing here tells the athlete what to do.
+  </p>
+  <p class="note">
+    Every number below is the core's own output — <b>cargo test -p stride-core --test norwegian</b> —
+    and every rule is the guide's, quoted with its section. The record is
+    <b>exploration/norwegian-singles.md</b>. The source:
+    <a href="https://norwegiansingles.run/llms-full.txt" style="color:var(--brand-600)">norwegiansingles.run</a>,
+    read 12 Dec 2026 (the site states it was updated 15 Nov 2026).
+  </p>
+
+  <h2><span class="n">1</span>On the phone</h2>
+  <p class="note">
+    Five screens of the one view. The first three carry the athlete's own race, so the bands resolve; the
+    fourth says what the view cannot check whatever is in the history; the fifth is the same view with
+    nothing to read the anchors against, and it says what is missing instead of printing a number.
+  </p>
+
+  <div class="phones">
+
+    <!-- ============ 1 · the method's rule ============ -->
+    <div class="phonewrap">
+      <div class="phone">
+        <div class="bar">
+          <div>
+            <h1>Norwegian Singles</h1>
+            <div class="meta">a lens · the guide's rule, and your own weeks</div>
+          </div>
+        </div>
+        <div class="body">
+          <div class="card">
+            <div class="h"><span>The method's rule</span><span class="sub">Norwegian Singles §1.1–§2.2</span></div>
+            <div class="ruleblock">
+              <p class="quote">"Quality sessions target an intensity below the second lactate threshold
+                (LT2), with short recoveries between repetitions."</p>
+              <p class="attrib">Norwegian Singles §1.1 — <a href="https://norwegiansingles.run/section1_core_principles.html">norwegiansingles.run</a></p>
+            </div>
+            <table class="reps">
+              <tr><th>Repetition</th><th>Starting pace guide</th><th style="text-align:right">Recovery</th></tr>
+              <tr><td>About 3 min</td><td class="anchor">12-15k race pace</td><td class="num">60 s</td></tr>
+              <tr><td>About 6 min</td><td class="anchor">20k / half-marathon race pace</td><td class="num">60-90 s</td></tr>
+              <tr><td>About 10 min</td><td class="anchor">25-30k race pace</td><td class="num">90-120 s</td></tr>
+            </table>
+            <div class="ruleblock">
+              <p class="quote">"Use equivalent race paces from current fitness and start at the slower end."</p>
+              <p class="quote">"These are estimates, not proof that you are below LT2."</p>
+              <p class="attrib">Norwegian Singles §2.2 — <a href="https://norwegiansingles.run/section2_implementing_the_method.html">norwegiansingles.run</a></p>
+            </div>
+            <div class="week">
+              <div>Mon<b>Easy</b></div>
+              <div class="q">Tue<b>10-min reps</b></div>
+              <div>Wed<b>Easy</b></div>
+              <div class="q">Thu<b>6-min reps</b></div>
+              <div>Fri<b>Easy</b></div>
+              <div class="q">Sat<b>3-min reps</b></div>
+              <div>Sun<b>Long easy</b></div>
+            </div>
+            <p class="tiny" style="margin:5px 0 0">Norwegian Singles §2.1 — "These are session slots, not an
+              instruction to immediately run seven days."</p>
+            <p class="src">Norwegian Singles — a community guide · norwegiansingles.run · §1.1, §2.1, §2.2 ·
+              read 12 Dec 2026</p>
+          </div>
+        </div>
+      </div>
+      <div class="caption"><b>The method's rule</b>The guide's own words, with the section each one comes
+        from. Nothing of the athlete's own appears on this screen.</div>
+    </div>
+
+    <!-- ============ 2 · the athlete's own paces and weeks ============ -->
+    <div class="phonewrap">
+      <div class="phone">
+        <div class="bar">
+          <div>
+            <h1>Norwegian Singles</h1>
+            <div class="meta">a lens · the guide's rule, and your own weeks</div>
+          </div>
+        </div>
+        <div class="body">
+          <div class="card">
+            <div class="h"><span>Your paces</span><span class="sub">your own 10K · 29 Nov 2026 · 55:30</span></div>
+
+            <div class="chart">
+              <svg viewBox="0 0 540 150" role="img"
+                   aria-label="Three pace bands on a pace axis from 5:30 to 6:30 per kilometre, and a marker at the athlete's fastest run of the window at 6:22 per kilometre, to the right of every band.">
+                <defs>
+                  <linearGradient id="gap" x1="0" x2="1">
+                    <stop offset="0" stop-color="#E8A33D" stop-opacity="0.16"/>
+                    <stop offset="1" stop-color="#2B7FE3" stop-opacity="0.10"/>
+                  </linearGradient>
+                </defs>
+
+                <!-- the empty space: from the fast edge of the fastest band to the fastest run -->
+                <rect x="76" y="12" width="319" height="96" fill="url(#gap)" rx="3"/>
+
+                <!-- the axis -->
+                <line x1="40" y1="112" x2="500" y2="112" stroke="#CEDAE4" stroke-width="1"/>
+                <g font-size="9" fill="#586F82" text-anchor="middle">
+                  <text x="40" y="126">5:30</text>
+                  <text x="146" y="126">5:45</text>
+                  <text x="253" y="126">6:00</text>
+                  <text x="359" y="126">6:15</text>
+                  <text x="465" y="126">6:30</text>
+                </g>
+                <g stroke="#CEDAE4" stroke-width="1">
+                  <line x1="40" y1="108" x2="40" y2="116"/>
+                  <line x1="146" y1="108" x2="146" y2="116"/>
+                  <line x1="253" y1="108" x2="253" y2="116"/>
+                  <line x1="359" y1="108" x2="359" y2="116"/>
+                  <line x1="465" y1="108" x2="465" y2="116"/>
+                </g>
+
+                <!-- the three bands -->
+                <rect x="76" y="22" width="29" height="14" rx="3" fill="#E8A33D"/>
+                <text x="20" y="33" font-size="11" fill="#31465A">3 min</text>
+                <rect x="149" y="50" width="9" height="14" rx="3" fill="#E8A33D"/>
+                <text x="20" y="61" font-size="11" fill="#31465A">6 min</text>
+                <rect x="181" y="78" width="28" height="14" rx="3" fill="#E8A33D"/>
+                <text x="20" y="89" font-size="11" fill="#31465A">10 min</text>
+
+                <!-- the athlete's fastest run of the window -->
+                <line x1="395" y1="16" x2="395" y2="112" stroke="#2B7FE3" stroke-width="1.5" stroke-dasharray="3 3"/>
+                <circle cx="395" cy="45" r="4" fill="#2B7FE3"/>
+                <text x="403" y="48" font-size="10" fill="#124A7C">6:22 /km</text>
+                <text x="403" y="60" font-size="9" fill="#586F82">17 Nov 2026</text>
+
+                <text x="76" y="142" font-size="9.5" fill="#586F82">0 of 34 runs in the window averaged inside any of the three bands</text>
+              </svg>
+            </div>
+            <p class="piccap">Pace per kilometre. The amber bands are the guide's anchors, read against your
+              own current fitness; the blue marker is the fastest run of your last 12 weeks.</p>
+
+            <ul class="rows">
+              <li>
+                <span class="l">3 minutes<span>12-15k race pace · recovery 60 s</span></span>
+                <span class="v">5:37–5:41 /km</span>
+              </li>
+              <li>
+                <span class="l">6 minutes<span>20k / half-marathon race pace · recovery 60-90 s</span></span>
+                <span class="v">5:47–5:48 /km</span>
+              </li>
+              <li>
+                <span class="l">10 minutes<span>25-30k race pace · recovery 90-120 s</span></span>
+                <span class="v">5:52–5:56 /km</span>
+              </li>
+            </ul>
+            <p class="tiny" style="margin:7px 0 0">A session of 8 × 3 min takes 48-51 min; 6 × 3 min takes
+              40-43 min; 5 × 6 min takes 51-54 min.</p>
+            <p class="tiny" style="margin:5px 0 0">The inversion of the same relations, kept beside the first and
+              never merged with it: 5:37–5:42 · 5:49–5:50 · 5:53–5:57 /km.</p>
+            <p class="src">Read against your own 10K on 29 November 2026 — 55:30 — by Riegel's form from
+              that race. The guide's anchors · Norwegian Singles §2.2 · read 12 Dec 2026</p>
+          </div>
+        </div>
+      </div>
+      <div class="caption"><b>Your own paces</b>The three bands, resolved against your own race — the guide's
+        rule and the athlete's own numbers, in two blocks that never touch.</div>
+    </div>
+
+    <!-- ============ 3 · the athlete's own weeks, and what the view cannot check ============ -->
+    <div class="phonewrap">
+      <div class="phone">
+        <div class="bar">
+          <div>
+            <h1>Norwegian Singles</h1>
+            <div class="meta">a lens · the guide's rule, and your own weeks</div>
+          </div>
+        </div>
+        <div class="body">
+          <div class="card">
+            <div class="h"><span>Your own weeks</span><span class="sub">14 Sep – 5 Dec 2026 · 34 runs · 288.9 km</span></div>
+            <div class="ruleblock">
+              <p class="quote">"Around 20-25% of weekly training time is a useful starting range for
+                sub-threshold work… Count only the repetitions as quality minutes."</p>
+              <p class="attrib">Norwegian Singles §2.2</p>
+            </div>
+            <ul class="rows">
+              <li><span class="l">Runs averaging inside the three-minute band</span><span class="v">0 of 34</span></li>
+              <li><span class="l">Runs averaging inside the six-minute band</span><span class="v">0 of 34</span></li>
+              <li><span class="l">Runs averaging inside the ten-minute band</span><span class="v">0 of 34</span></li>
+              <li><span class="l">Your fastest run of the window<span>17 Nov 2026 · 8.8 km · 162 bpm</span></span><span class="v">6:22 /km</span></li>
+              <li><span class="l">Running time<span>34 h 21 m across 12 weeks</span></span><span class="v">2 h 52 m a week</span></li>
+              <li><span class="l">At the guide's 20–25%, the repetitions alone</span><span class="v">34–43 min a week</span></li>
+              <li><span class="l">The guide's own audience<span>"particularly those training 5-9 hours per week"</span></span><span class="v">2 h 52 m</span></li>
+            </ul>
+            <p class="src">Your own window and your own weekly time · the guide's share and its audience ·
+              read 12 Dec 2026</p>
+          </div>
+        </div>
+      </div>
+      <div class="caption"><b>Your own weeks</b>The window's own numbers under the guide's rules — the
+        negative space, and the budget the guide's share allows.</div>
+    </div>
+
+    <!-- ============ 4 · what the view cannot check ============ -->
+    <div class="phonewrap">
+      <div class="phone">
+        <div class="bar">
+          <div>
+            <h1>Norwegian Singles</h1>
+            <div class="meta">a lens · the guide's rule, and your own weeks</div>
+          </div>
+        </div>
+        <div class="body">
+          <div class="card">
+            <div class="h"><span>What this view cannot check</span></div>
+            <div class="caveats">
+              <p class="t">The band's own definition</p>
+              <p>No watch records the lactate number the method's band is defined by. The guide says the same:
+                "These are estimates, not proof that you are below LT2."</p>
+              <p class="t">Two of the three dials</p>
+              <p>Perceived effort and the talk test are not recorded, so whether a session was run at the
+                intensity the method names is not checked here.</p>
+              <p class="t">The heart-rate guardrail</p>
+              <p>The guide's estimate reads the final 20 minutes of a 30-minute maximal effort. There is no
+                such effort on your record. The 169 bpm on your threshold card comes from a different rule — a
+                45-minute trial — and the two numbers are not the same number.</p>
+              <p class="t">A repetition is not a run</p>
+              <p>Your watch's workout steps are not in the app, so a run's average pace is not a repetition.</p>
+            </div>
+            <p class="src">Norwegian Singles §1.1, §1.2, §2.2 · your own threshold card · read 12 Dec 2026</p>
+          </div>
+
+          <div class="card">
+            <div class="h"><span>The easy days</span></div>
+            <ul class="rows">
+              <li><span class="l">The guide's own ceiling<span>70% of measured maximum HR — "a ceiling, not a goal"</span></span>
+                  <span class="v">below 138 bpm</span></li>
+              <li><span class="l">Your own maximum heart rate<span>your watch's zone model, read 25 Nov 2026</span></span>
+                  <span class="v">197 bpm</span></li>
+            </ul>
+            <p class="src">Norwegian Singles §1.3 · your own zone model</p>
+          </div>
+        </div>
+      </div>
+      <div class="caption"><b>What this view cannot check</b>The absence is named, in the same voice as every
+        other missing value in the app.</div>
+    </div>
+
+    <!-- ============ 5 · the state ============ -->
+    <div class="phonewrap">
+      <div class="phone state">
+        <div class="bar">
+          <div>
+            <h1>Norwegian Singles</h1>
+            <div class="meta">a lens · the guide's rule, and your own weeks</div>
+          </div>
+        </div>
+        <div class="body">
+          <div class="card">
+            <div class="h"><span>The method's rule</span><span class="sub">Norwegian Singles §2.2</span></div>
+            <div class="ruleblock">
+              <p class="quote">"Use equivalent race paces from current fitness and start at the slower end."</p>
+              <p class="attrib">Norwegian Singles §2.2 — the rep table is on the first screen</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="h"><span>Your paces</span></div>
+            <ul class="rows">
+              <li><span class="l">3 minutes<span>12-15k race pace</span></span>
+                  <span class="v absent">no race time entered</span></li>
+              <li><span class="l">6 minutes<span>20k / half-marathon race pace</span></span>
+                  <span class="v absent">no race time entered</span></li>
+              <li><span class="l">10 minutes<span>25-30k race pace</span></span>
+                  <span class="v absent">no race time entered</span></li>
+            </ul>
+            <p class="src">The guide's anchors · Norwegian Singles §2.2 · read 12 Dec 2026</p>
+          </div>
+
+          <div class="card">
+            <div class="h"><span>Your own weeks</span></div>
+            <ul class="rows">
+              <li><span class="l">Running time<span>no runs in this window</span></span>
+                  <span class="v absent">no value</span></li>
+              <li><span class="l">At the guide's 20–25%, the repetitions alone</span>
+                  <span class="v absent">no value</span></li>
+              <li><span class="l">The heart-rate guardrail</span>
+                  <span class="v absent">no value</span></li>
+            </ul>
+            <p class="src">Your own history · read 12 Dec 2026</p>
+          </div>
+        </div>
+      </div>
+      <div class="caption"><b>Nothing to read the anchors against</b>Every value that depends on the athlete's own
+        race says what is missing, and prints nothing.</div>
+    </div>
+
+  </div>
+
+  <h2><span class="n">2</span>At desktop width</h2>
+  <p class="note">
+    The rule stays on the left and the athlete's own facts stay on the right. There is no arrow between them,
+    no shared axis that draws the comparison, and nothing coloured as a judgement.
+  </p>
+
+  <div class="desktop">
+    <div class="bar">
+      <div>
+        <h1>Norwegian Singles</h1>
+        <div class="meta">a lens · the guide's rule, and your own weeks · 14 Sep – 5 Dec 2026</div>
+      </div>
+    </div>
+    <div class="body">
+      <div class="cols">
+
+        <div>
+          <div class="card">
+            <div class="h"><span>The method's rule</span><span class="sub">Norwegian Singles §1.1–§2.2</span></div>
+            <div class="ruleblock">
+              <p class="quote">"Quality sessions target an intensity below the second lactate threshold (LT2),
+                with short recoveries between repetitions. Most weekly training remains easy, below the first
+                threshold (LT1); roughly 20-25% of training time is sub-threshold work."</p>
+              <p class="attrib">Norwegian Singles §1.1</p>
+            </div>
+            <table class="reps">
+              <tr><th>Repetition</th><th>Starting pace guide</th><th style="text-align:right">Recovery</th></tr>
+              <tr><td>About 3 min</td><td class="anchor">12-15k race pace</td><td class="num">60 s</td></tr>
+              <tr><td>About 6 min</td><td class="anchor">20k / half-marathon race pace</td><td class="num">60-90 s</td></tr>
+              <tr><td>About 10 min</td><td class="anchor">25-30k race pace</td><td class="num">90-120 s</td></tr>
+            </table>
+            <div class="ruleblock">
+              <p class="quote">"Use equivalent race paces from current fitness and start at the slower end."</p>
+              <p class="quote">"Break the work into repetitions, with standing, walking or very slow jogging between
+                them. The breaks help limit accumulated fatigue and make pacing mistakes easier to correct."</p>
+              <p class="attrib">Norwegian Singles §2.2</p>
+            </div>
+            <div class="week">
+              <div>Mon<b>Easy</b></div>
+              <div class="q">Tue<b>10-min reps</b></div>
+              <div>Wed<b>Easy</b></div>
+              <div class="q">Thu<b>6-min reps</b></div>
+              <div>Fri<b>Easy</b></div>
+              <div class="q">Sat<b>3-min reps</b></div>
+              <div>Sun<b>Long easy</b></div>
+            </div>
+            <p class="src">Norwegian Singles — a community guide · norwegiansingles.run · §1.1, §2.1, §2.2 ·
+              read 12 Dec 2026</p>
+          </div>
+
+          <div class="card">
+            <div class="h"><span>What this view cannot check</span></div>
+            <div class="caveats">
+              <p class="t">The band's own definition</p>
+              <p>No watch records the lactate number the method's band is defined by.</p>
+              <p class="t">Two of the three dials</p>
+              <p>Perceived effort and the talk test are not recorded.</p>
+              <p class="t">The heart-rate guardrail</p>
+              <p>The guide's estimate reads the final 20 minutes of a 30-minute maximal effort. There is no such
+                effort on your record. The 169 bpm on your threshold card comes from a different rule — a
+                45-minute trial — and the two numbers are not the same number.</p>
+              <p class="t">A repetition is not a run</p>
+              <p>Your watch's workout steps are not in the app, so a run's average pace is not a repetition.</p>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="h"><span>Your paces</span><span class="sub">your own 10K · 29 Nov 2026 · 55:30</span></div>
+            <div class="chart">
+              <svg viewBox="0 0 540 150" role="img"
+                   aria-label="Three pace bands on a pace axis from 5:30 to 6:30 per kilometre, and a marker at the athlete's fastest run of the window at 6:22 per kilometre, to the right of every band.">
+                <defs>
+                  <linearGradient id="gap2" x1="0" x2="1">
+                    <stop offset="0" stop-color="#E8A33D" stop-opacity="0.16"/>
+                    <stop offset="1" stop-color="#2B7FE3" stop-opacity="0.10"/>
+                  </linearGradient>
+                </defs>
+                <rect x="76" y="12" width="319" height="96" fill="url(#gap2)" rx="3"/>
+                <line x1="40" y1="112" x2="500" y2="112" stroke="#CEDAE4" stroke-width="1"/>
+                <g font-size="9" fill="#586F82" text-anchor="middle">
+                  <text x="40" y="126">5:30</text>
+                  <text x="146" y="126">5:45</text>
+                  <text x="253" y="126">6:00</text>
+                  <text x="359" y="126">6:15</text>
+                  <text x="465" y="126">6:30</text>
+                </g>
+                <g stroke="#CEDAE4" stroke-width="1">
+                  <line x1="40" y1="108" x2="40" y2="116"/>
+                  <line x1="146" y1="108" x2="146" y2="116"/>
+                  <line x1="253" y1="108" x2="253" y2="116"/>
+                  <line x1="359" y1="108" x2="359" y2="116"/>
+                  <line x1="465" y1="108" x2="465" y2="116"/>
+                </g>
+                <rect x="76" y="22" width="29" height="14" rx="3" fill="#E8A33D"/>
+                <text x="20" y="33" font-size="11" fill="#31465A">3 min</text>
+                <rect x="149" y="50" width="9" height="14" rx="3" fill="#E8A33D"/>
+                <text x="20" y="61" font-size="11" fill="#31465A">6 min</text>
+                <rect x="181" y="78" width="28" height="14" rx="3" fill="#E8A33D"/>
+                <text x="20" y="89" font-size="11" fill="#31465A">10 min</text>
+                <line x1="395" y1="16" x2="395" y2="112" stroke="#2B7FE3" stroke-width="1.5" stroke-dasharray="3 3"/>
+                <circle cx="395" cy="45" r="4" fill="#2B7FE3"/>
+                <text x="403" y="48" font-size="10" fill="#124A7C">6:22 /km</text>
+                <text x="403" y="60" font-size="9" fill="#586F82">17 Nov 2026</text>
+                <text x="76" y="142" font-size="9.5" fill="#586F82">0 of 34 runs in the window averaged inside any of the three bands</text>
+              </svg>
+            </div>
+            <p class="piccap">Pace per kilometre. The amber bands are the guide's anchors, read against your own
+              current fitness; the blue marker is the fastest run of your last 12 weeks.</p>
+            <ul class="rows">
+              <li><span class="l">3 minutes<span>12-15k race pace · recovery 60 s</span></span><span class="v">5:37–5:41 /km</span></li>
+              <li><span class="l">6 minutes<span>20k / half-marathon race pace · recovery 60-90 s</span></span><span class="v">5:47–5:48 /km</span></li>
+              <li><span class="l">10 minutes<span>25-30k race pace · recovery 90-120 s</span></span><span class="v">5:52–5:56 /km</span></li>
+            </ul>
+            <p class="src">Read against your own 10K on 29 November 2026 — 55:30 — by Riegel's form from that
+              race. The inversion of the same relations, beside it and never merged: 5:37–5:42 · 5:49–5:50 ·
+              5:53–5:57 /km.</p>
+          </div>
+
+          <div class="card">
+            <div class="h"><span>Your own weeks</span><span class="sub">14 Sep – 5 Dec 2026 · 34 runs · 288.9 km</span></div>
+            <ul class="rows">
+              <li><span class="l">Runs averaging inside the three-minute band</span><span class="v">0 of 34</span></li>
+              <li><span class="l">Runs averaging inside the six-minute band</span><span class="v">0 of 34</span></li>
+              <li><span class="l">Runs averaging inside the ten-minute band</span><span class="v">0 of 34</span></li>
+              <li><span class="l">Your fastest run of the window<span>17 Nov 2026 · 8.8 km · 162 bpm</span></span><span class="v">6:22 /km</span></li>
+              <li><span class="l">Running time<span>34 h 21 m across 12 weeks</span></span><span class="v">2 h 52 m a week</span></li>
+              <li><span class="l">At the guide's 20–25%, the repetitions alone</span><span class="v">34–43 min a week</span></li>
+              <li><span class="l">The guide's own audience<span>"particularly those training 5-9 hours per week"</span></span><span class="v">2 h 52 m</span></li>
+              <li><span class="l">The easy-day cap<span>70% of your own maximum heart rate, 197 bpm</span></span><span class="v">below 138 bpm</span></li>
+            </ul>
+            <p class="src">Your own window and your own weekly time · the guide's share, its audience and its
+              easy-day ceiling · read 12 Dec 2026</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <h2><span class="n">3</span>What this view is not</h2>
+  <p class="note">
+    It is not a programme, and it does not change a session. The app holds one base at a time, and the
+    Norwegian family is named there as a future base and not yet one. This is a <b>lens</b>: the guide's
+    published rule and the athlete's own facts, side by side, with the reader drawing the conclusion.
+  </p>
+
+</div>
+</body>
+</html>

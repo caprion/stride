@@ -18,6 +18,7 @@ pub mod heart_rates;
 pub mod heatmap;
 pub mod load;
 pub mod movement;
+pub mod norwegian;
 pub mod pace;
 pub mod pattern;
 pub mod plan;
@@ -65,6 +66,10 @@ pub use load::{
     load_report, recovery_scenario, ActivityLoad, DailyLoad, DayInput, LoadAnswer, LoadAssumptions,
     LoadInputs, LoadReport, LoadState, LoadZoneModel, NoLoadReason, ProjectedDay, RecoveryScenario,
     RestingHrReading, WeekLoad, BANISTER_K,
+};
+pub use norwegian::{
+    easy_ceiling_bpm, quality_minutes, rep_bands, session_minutes, RepBand, RepTemplate,
+    REP_TEMPLATES,
 };
 pub use pace::{pace_bands, PaceBand, PaceBands, PacePoint, PaceRun, BAND_WIDTH_S_PER_KM};
 pub use pattern::{patterns, HistoryDay, Pattern, PatternKind};
