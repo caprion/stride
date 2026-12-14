@@ -3171,8 +3171,71 @@ pub struct PacesInsight {
     pub equivalents: Vec<EquivalentRow>,
     /// The rungs, fastest first.
     pub rungs: Vec<RungRow>,
+    /// The Norwegian Singles lens: the guide's rule, and the athlete's own
+    /// numbers under it.
+    pub norwegian: NorwegianRow,
     /// Why there is no value at all, in the core's own words.
     pub unavailable: Option<String>,
+}
+
+/// The Norwegian Singles lens.
+///
+/// **Two blocks that never touch.** The guide's published rule is quoted
+/// with its section; the athlete's own runs are counted under the guide's
+/// bands. There is no arrow between them, no verdict, and no comparison
+/// the app draws.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct NorwegianRow {
+    /// The race the bands are read against.
+    pub source: Option<String>,
+    /// The guide's own rules, each with the section it comes from.
+    pub rules: Vec<RuleRow>,
+    /// The three repetitions, and the bands they resolve to.
+    pub reps: Vec<NorwegianRepRow>,
+    /// The guide's session shapes.
+    pub sessions: Vec<NorwegianSessionRow>,
+    /// The guide's share, on the athlete's own week.
+    pub budget: Option<String>,
+    /// The guide's easy-day ceiling, in the app's own words.
+    pub ceiling: Option<String>,
+    /// The window's fastest run, in the app's own words.
+    pub fastest: Option<String>,
+    /// The second model, beside the first and never merged with it.
+    pub inversion: Option<String>,
+    /// What the view cannot check.
+    pub caveats: Vec<String>,
+    /// Why there is no value at all, in the core's own words.
+    pub unavailable: Option<String>,
+}
+
+/// One repetition of the guide's table, resolved for the athlete.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct NorwegianRepRow {
+    /// The repetition's length, in minutes.
+    pub duration_minutes: u32,
+    /// The guide's own wording for the anchor.
+    pub anchor: String,
+    /// The band, by Riegel's form from the athlete's own race.
+    pub pace: PaceRow,
+    /// The same band, by the inversion of the core's own relations.
+    pub inversion: PaceRow,
+    /// The recovery between repetitions.
+    pub recovery: String,
+    /// What the window holds under this band.
+    pub inside: Option<String>,
+    /// The last run inside the band, or the absence of one.
+    pub last: Option<String>,
+}
+
+/// One of the guide's session shapes.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct NorwegianSessionRow {
+    /// How many repetitions.
+    pub reps: u32,
+    /// How long each repetition is, in minutes.
+    pub duration_minutes: u32,
+    /// The sentence: the session's own length, and the quality minutes in it.
+    pub line: String,
 }
 
 /// One point of the physiological-cost curve.

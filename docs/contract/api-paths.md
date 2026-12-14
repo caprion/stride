@@ -168,7 +168,7 @@ Two rules hold for every shape below.
 | `/insights/load` | `generated_at`, `date`, `window: {from, from_label, to, to_label, weeks, warmup_days}`, `load: LoadSeries \| null`, `unavailable: string \| null`, `scenario: LoadScenario \| null` |
 | `/insights/rolling` | `generated_at`, `date`, `window: {from, from_label, to, to_label, days}`, `comparison: {from, from_label, to, to_label, days}`, `distance: {current, previous, difference}`, `duration: {current, previous, difference}`, `sessions: {current, previous, difference}`, `zones: {models, source, shares, distribution, weeks, unavailable}`, `distances: {key, label, sessions, distance, elevation, duration}[]`, `profile: {key, label, value, total, previous, movement}[]`, `weekday: {weekday, sessions, distance, duration, share}[]`, `daytime: {key, label, from_hour, to_hour, sessions, distance, duration}[]`, `months: {key, label, sessions, distance, duration, elevation}[]`, `years: {key, label, sessions, distance, duration, elevation}[]` |
 | `/insights/streaks` | `generated_at`, `date`, `days: {current, longest}`, `weeks: {current, longest}` |
-| `/insights/paces` | `generated_at`, `date`, `window: {from, from_label, to, to_label, weeks}`, `source: string \| null`, `sources: {kind, line, date, date_label}[]`, `chain: string \| null`, `race: RaceRow \| null`, `equivalents: {distance, time, vdot_time, pace, difference_s}[]`, `rungs: {kind, label, rule: {id, citation, line}, anchor, pace: PaceRow, finish_pace: PaceRow, heart_rate: HeartRateRow, heart_rate_reserve: HeartRateRow}[]`, `unavailable: string \| null` |
+| `/insights/paces` | `generated_at`, `date`, `window: {from, from_label, to, to_label, weeks}`, `source: string \| null`, `sources: {kind, line, date, date_label}[]`, `chain: string \| null`, `race: RaceRow \| null`, `equivalents: {distance, time, vdot_time, pace, difference_s}[]`, `rungs: {kind, label, rule: {id, citation, line}, anchor, pace: PaceRow, finish_pace: PaceRow, heart_rate: HeartRateRow, heart_rate_reserve: HeartRateRow}[]`, `norwegian: {source: string \| null, rules: {id, citation, line}[] , reps: {duration_minutes, anchor, pace: PaceRow, inversion: PaceRow, recovery, inside: string \| null, last: string \| null}[], sessions: {reps, duration_minutes, line}[], budget: string \| null, ceiling: string \| null, fastest: string \| null, inversion: string \| null, caveats: string[], unavailable: string \| null}`, `unavailable: string \| null` |
 | `/insights/pacing-curve` | `generated_at`, `date`, `window: {from, from_label, to, to_label, weeks}`, `source: string \| null`, `sources: {kind, line, date, date_label}[]`, `curve: {minutes, percent_max, pace}[]`, `races: {label, time, minutes, percent_max, pace, date, date_label}[]`, `sessions: {kind, label, from_minutes, to_minutes, pace: PaceRow, from_percent_max, to_percent_max, rule: {id, citation, line}, missing}[]`, `field_test: {minutes, percent_max, pace} \| null`, `equivalents: {distance, time, vdot_time, pace, difference_s}[]`, `unavailable: string \| null` |
 | `/insights/threshold` | `generated_at`, `date`, `window: {from, from_label, to, to_label, weeks}`, `source: string \| null`, `sources: {kind, line, date, date_label}[]`, `candidates: {source, label, value, heart_rate_bpm, pace: PaceRow \| null, date, date_label, rule, missing}[]`, `in_force: ChoiceRow \| null`, `history: {date, date_label, line, value, base, in_force}[]`, `unavailable: string \| null` |
 | `/insights/stimulus` | `generated_at`, `date`, `window: {from, from_label, to, to_label, weeks}`, `source: string \| null`, `sources: {kind, line, date, date_label}[]`, `kinds: {key, label, time, share, runs, last: {date, date_label, days_before_end} \| null}[]`, `weeks: {week_start, week_start_label, bands: {key, label, time}[]}[]`, `coverage: {runs, with_heart_rate, measured, with_source_zones}`, `longest: {date, date_label, distance, time, share} \| null`, `repeated: {time, runs, last_on, last_on_label} \| null`, `repeated_missing: string \| null`, `source_zones: {zone, time, share, runs}[]`, `source_weeks: {week_start, week_start_label, zones}[]`, `overlap: {from, from_label, to, to_label, runs, app_moving, source_elapsed, difference} \| null`, `overlap_missing: string \| null`, `more_runs: boolean`, `unavailable: string \| null` |
@@ -528,6 +528,35 @@ The ladder is the method's own chain, read from the athlete's own facts:
   source.
 * **`equivalents`** — the equivalent race times, by both models, with the
   gap between them.
+
+#### The Norwegian Singles lens
+
+The paces answer carries **one more reading**: the same window, under a
+second method's own rule. It is a **lens**, and the lens rules are the
+ones in `exploration/method-lens.md` — the rule is quoted with its
+source, the athlete's own facts stand beside it, and there is **no arrow,
+no verdict and no comparison** between the two.
+
+* **`rules`** — the guide's own sentences, each with the section it comes
+  from. They are statements about someone else's writing, and the app
+  never mixes them with the athlete's own numbers.
+* **`reps`** — the guide's table resolved against the athlete's own
+  current fitness: the **band** (or the reason it has none), the **second
+  model** beside it, the **recovery**, and what the window holds under
+  that band. A run's average pace is not a repetition, and the row says
+  what it counted.
+* **`sessions`** — the guide's own arithmetic: the session's length and
+  the quality minutes in it.
+* **`budget`** — the guide's share of the athlete's own week, with the
+  athlete's own running time beside it.
+* **`ceiling`** — the guide's easy-day cap, on the athlete's own maximum
+  heart rate.
+* **`fastest`** — the window's fastest run, in the athlete's own words.
+* **`caveats`** — what the view cannot check: the lactate number, the
+  effort dials, the heart-rate guardrail and the repetition structure.
+
+A lens is **opt-in** and never asserts a method: nothing in this answer
+issues a session, adopts a programme or changes a plan.
 
 #### The cost curve
 

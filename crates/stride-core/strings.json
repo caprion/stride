@@ -325,6 +325,25 @@
     { "id": "heart_rates.difference", "kind": "statement", "role": null, "template": "your watch's zones and the bands from the heart rates you entered are different" },
     { "id": "heart_rates.entered", "kind": "statement", "role": null, "template": "entered on {date}" },
     { "id": "heart_rates.none", "kind": "status", "role": null, "template": "no heart rates entered" },
-    { "id": "heart_rates.rule", "kind": "statement", "role": null, "template": "Garmin's published five-zone ladder, on the range your numbers support" }
+    { "id": "heart_rates.rule", "kind": "statement", "role": null, "template": "Garmin's published five-zone ladder, on the range your numbers support" },
+    { "id": "norwegian.rule.sub_threshold", "kind": "statement", "role": null, "template": "Quality sessions target an intensity below the second lactate threshold (LT2), with short recoveries between repetitions." },
+    { "id": "norwegian.rule.pace_guide", "kind": "statement", "role": null, "template": "Use equivalent race paces from current fitness and start at the slower end." },
+    { "id": "norwegian.rule.estimates", "kind": "statement", "role": null, "template": "These are estimates, not proof that you are below LT2." },
+    { "id": "norwegian.rule.recovery", "kind": "statement", "role": null, "template": "Break the work into repetitions, with standing, walking or very slow jogging between them." },
+    { "id": "norwegian.rule.share", "kind": "statement", "role": null, "template": "Around 20-25% of weekly training time is a useful starting range for sub-threshold work. Count only the repetitions as quality minutes." },
+    { "id": "norwegian.rule.week", "kind": "statement", "role": null, "template": "These are session slots, not an instruction to immediately run seven days." },
+    { "id": "norwegian.rule.line", "kind": "statement", "role": null, "template": "{wording} ({citation})" },
+    { "id": "norwegian.history.inside", "kind": "statement", "role": null, "template": "{count} of {runs} runs in the window averaged inside the {band} band" },
+    { "id": "norwegian.history.last", "kind": "statement", "role": null, "template": "The last one was on {date}." },
+    { "id": "norwegian.history.none", "kind": "statement", "role": null, "template": "The last one was before {date}." },
+    { "id": "norwegian.history.fastest", "kind": "statement", "role": null, "template": "Your fastest run of the window: {pace} on {date}." },
+    { "id": "norwegian.budget", "kind": "statement", "role": null, "template": "Your own week: {weekly}. At the guide's 20-25%, that is {minutes} of quality minutes a week." },
+    { "id": "norwegian.ceiling", "kind": "statement", "role": null, "template": "The guide's easy-day cap, at 70% of your own maximum heart rate: {bpm}." },
+    { "id": "norwegian.session", "kind": "statement", "role": null, "template": "{reps} x {duration} min — {total} in the session, {quality} of it repetitions" },
+    { "id": "norwegian.inversion", "kind": "statement", "role": null, "template": "The inversion of the same relations, beside it and never merged with it: {bands}." },
+    { "id": "norwegian.source", "kind": "statement", "role": null, "template": "Norwegian Singles — a community guide · norwegiansingles.run · {sections} · read {date}" },
+    { "id": "norwegian.missing.lactate", "kind": "status", "role": null, "template": "no lactate reading — no watch records the number the method's band is defined by" },
+    { "id": "norwegian.missing.lthr", "kind": "status", "role": null, "template": "no lactate threshold heart rate — the guide's estimate reads the final 20 minutes of a 30-minute maximal effort, and there is none on record" },
+    { "id": "norwegian.missing.steps", "kind": "status", "role": null, "template": "no workout steps — a run's average pace is not a repetition" }
   ]
 }

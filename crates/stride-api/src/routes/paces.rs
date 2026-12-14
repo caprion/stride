@@ -31,7 +31,6 @@ use crate::router::Request;
 use crate::state::Api;
 
 use super::ok;
-
 /// The ladder, over the Progress window.
 ///
 /// The window is named, and the ladder's own numbers do not depend on it:
@@ -47,6 +46,10 @@ pub fn paces(api: &Api, request: &Request) -> ApiResult<Value> {
     // a click.
     let (source, sources) = super::source_lines(&facts, &ladder);
 
+    // The Norwegian Singles lens: the guide's rule, and the athlete's own
+    // numbers under it.
+    let norwegian = super::norwegian::norwegian(api, &facts, &window)?;
+
     let answer = PacesInsight {
         generated_at: api.generated_at(),
         date: today.to_iso(),
@@ -57,6 +60,7 @@ pub fn paces(api: &Api, request: &Request) -> ApiResult<Value> {
         race: facts.stored_race.as_ref().map(super::race_row),
         equivalents: super::equivalents_of(&ladder),
         rungs: ladder.rungs.iter().map(rung_row).collect(),
+        norwegian,
         unavailable: if ladder.vdot.is_some() {
             None
         } else {

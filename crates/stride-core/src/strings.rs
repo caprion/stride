@@ -181,7 +181,7 @@ pub struct Entry {
 }
 
 /// The catalogue.
-pub const CATALOGUE: [Entry; 318] = [
+pub const CATALOGUE: [Entry; 337] = [
     // The vitals.
     Entry {
         id: "vital.rest.label",
@@ -2292,6 +2292,131 @@ pub const CATALOGUE: [Entry; 318] = [
         kind: StringKind::Statement,
         role: None,
         template: "Garmin's published five-zone ladder, on the range your numbers support",
+    },
+
+
+    // ---- Norwegian Singles: the guide's own words, and the athlete's own
+    // numbers under them.
+    //
+    // The guide's rules are **quotations**: they are statements about
+    // someone else's writing, and the app prints them with the section
+    // they come from. The athlete's own numbers are rendered by the core,
+    // with the values already in the sentence.
+    Entry {
+        id: "norwegian.rule.sub_threshold",
+        kind: StringKind::Statement,
+        role: None,
+        template: "Quality sessions target an intensity below the second lactate threshold (LT2), with short recoveries between repetitions.",
+    },
+    Entry {
+        id: "norwegian.rule.pace_guide",
+        kind: StringKind::Statement,
+        role: None,
+        template: "Use equivalent race paces from current fitness and start at the slower end.",
+    },
+    Entry {
+        id: "norwegian.rule.estimates",
+        kind: StringKind::Statement,
+        role: None,
+        template: "These are estimates, not proof that you are below LT2.",
+    },
+    Entry {
+        id: "norwegian.rule.recovery",
+        kind: StringKind::Statement,
+        role: None,
+        template: "Break the work into repetitions, with standing, walking or very slow jogging between them.",
+    },
+    Entry {
+        id: "norwegian.rule.share",
+        kind: StringKind::Statement,
+        role: None,
+        template: "Around 20-25% of weekly training time is a useful starting range for sub-threshold work. Count only the repetitions as quality minutes.",
+    },
+    Entry {
+        id: "norwegian.rule.week",
+        kind: StringKind::Statement,
+        role: None,
+        template: "These are session slots, not an instruction to immediately run seven days.",
+    },
+    Entry {
+        id: "norwegian.rule.line",
+        kind: StringKind::Statement,
+        role: None,
+        template: "{wording} ({citation})",
+    },
+    Entry {
+        // The athlete's own weeks, counted under the guide's bands.
+        id: "norwegian.history.inside",
+        kind: StringKind::Statement,
+        role: None,
+        template: "{count} of {runs} runs in the window averaged inside the {band} band",
+    },
+    Entry {
+        id: "norwegian.history.last",
+        kind: StringKind::Statement,
+        role: None,
+        template: "The last one was on {date}.",
+    },
+    Entry {
+        id: "norwegian.history.none",
+        kind: StringKind::Statement,
+        role: None,
+        template: "The last one was before {date}.",
+    },
+    Entry {
+        id: "norwegian.history.fastest",
+        kind: StringKind::Statement,
+        role: None,
+        template: "Your fastest run of the window: {pace} on {date}.",
+    },
+    Entry {
+        // The guide's share, on the athlete's own week.
+        id: "norwegian.budget",
+        kind: StringKind::Statement,
+        role: None,
+        template: "Your own week: {weekly}. At the guide's 20-25%, that is {minutes} of quality minutes a week.",
+    },
+    Entry {
+        id: "norwegian.ceiling",
+        kind: StringKind::Statement,
+        role: None,
+        template: "The guide's easy-day cap, at 70% of your own maximum heart rate: {bpm}.",
+    },
+    Entry {
+        id: "norwegian.session",
+        kind: StringKind::Statement,
+        role: None,
+        template: "{reps} x {duration} min — {total} in the session, {quality} of it repetitions",
+    },
+    Entry {
+        id: "norwegian.inversion",
+        kind: StringKind::Statement,
+        role: None,
+        template: "The inversion of the same relations, beside it and never merged with it: {bands}.",
+    },
+    Entry {
+        id: "norwegian.source",
+        kind: StringKind::Statement,
+        role: None,
+        template: "Norwegian Singles — a community guide · norwegiansingles.run · {sections} · read {date}",
+    },
+    Entry {
+        id: "norwegian.missing.lactate",
+        kind: StringKind::Status,
+        role: None,
+        template: "no lactate reading — no watch records the number the method's band is defined by",
+    },
+    Entry {
+        id: "norwegian.missing.lthr",
+        kind: StringKind::Status,
+        role: None,
+        template: "no lactate threshold heart rate — the guide's estimate reads the final 20 minutes of a 30-minute maximal effort, and there is none on record",
+    },
+    Entry {
+        id: "norwegian.missing.steps",
+        kind: StringKind::Status,
+        role: None,
+        template: "no workout steps — a run's average pace is not a repetition",
     },
 ];
 

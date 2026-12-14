@@ -62,6 +62,8 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::date::Date;
+use crate::strings;
 use crate::training_paces::{MissingInput, PaceBand, PaceValue, Race};
 use crate::units;
 use crate::vo2;
@@ -282,15 +284,18 @@ pub fn quality_minutes(weekly_running_minutes: Option<f64>) -> Option<(f64, f64)
     Some((minutes * QUALITY_SHARE.0, minutes * QUALITY_SHARE.1))
 }
 
-/// The rendered quality budget: "34-43 min a week".
+/// The rendered quality budget: "34-43 min".
+///
+/// The week is the sentence's own business — the caller writes "a week"
+/// where it belongs — so the label here is the minutes and nothing else.
 pub fn render_quality_minutes(budget: Option<(f64, f64)>) -> Option<String> {
     let (short, long) = budget?;
     let short = short.round();
     let long = long.round();
     if (short - long).abs() < 1.0 {
-        Some(format!("{short} min a week"))
+        Some(format!("{short} min"))
     } else {
-        Some(format!("{short}-{long} min a week"))
+        Some(format!("{short}-{long} min"))
     }
 }
 
@@ -323,8 +328,244 @@ pub fn render_session_minutes(length: Option<(f64, f64)>) -> Option<String> {
     }
 }
 
-/// The easy-day ceiling, in beats per minute, for a maximum heart rate.
+/// A rule of the method, with the citation beside it.
 ///
+/// The guide's rules are **quotations**: a statement about someone else's
+/// writing, printed with the section it came from. The wording lives in
+/// the string catalogue, like every other sentence the app shows.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct Rule {
+    /// The rule's identifier.
+    pub id: &'static str,
+    /// Where the rule comes from — the guide and its section.
+    pub citation: &'static str,
+    /// The catalogue id of the wording the surface prints.
+    pub string_id: &'static str,
+}
+
+impl Rule {
+    /// The wording of the rule, as the surface prints it.
+    pub fn wording(&self) -> Option<String> {
+        strings::text(self.string_id).map(|text| text.to_string())
+    }
+
+    /// The rule's line: its wording, with its citation beside it.
+    pub fn line(&self) -> Option<String> {
+        let wording = self.wording()?;
+        strings::render(
+            "norwegian.rule.line",
+            &[("wording", &wording), ("citation", self.citation)],
+        )
+    }
+}
+
+/// The guide's definition of the method's quality work (§1.1).
+pub const RULE_SUB_THRESHOLD: Rule = Rule {
+    id: "norwegian.sub_threshold",
+    citation: "Norwegian Singles §1.1",
+    string_id: "norwegian.rule.sub_threshold",
+};
+
+/// The guide's sentence on how its own table is read (§2.2).
+pub const RULE_PACE_GUIDE: Rule = Rule {
+    id: "norwegian.pace_guide",
+    citation: "Norwegian Singles §2.2",
+    string_id: "norwegian.rule.pace_guide",
+};
+
+/// The guide's own caveat on its table (§2.2).
+pub const RULE_ESTIMATES: Rule = Rule {
+    id: "norwegian.estimates",
+    citation: "Norwegian Singles §2.2",
+    string_id: "norwegian.rule.estimates",
+};
+
+/// The guide's sentence on the recoveries (§2.2).
+pub const RULE_RECOVERY: Rule = Rule {
+    id: "norwegian.recovery",
+    citation: "Norwegian Singles §2.2",
+    string_id: "norwegian.rule.recovery",
+};
+
+/// The guide's share of the week's training time (§2.2).
+pub const RULE_SHARE: Rule = Rule {
+    id: "norwegian.share",
+    citation: "Norwegian Singles §2.2",
+    string_id: "norwegian.rule.share",
+};
+
+/// The guide's sentence on the week's slots (§2.1).
+pub const RULE_WEEK: Rule = Rule {
+    id: "norwegian.week",
+    citation: "Norwegian Singles §2.1",
+    string_id: "norwegian.rule.week",
+};
+
+/// The guide's rules, in the order the guide gives them.
+pub fn rules() -> [Rule; 6] {
+    [
+        RULE_SUB_THRESHOLD,
+        RULE_PACE_GUIDE,
+        RULE_ESTIMATES,
+        RULE_RECOVERY,
+        RULE_SHARE,
+        RULE_WEEK,
+    ]
+}
+
+/// One run of the window, as the lens reads it: the day's average pace.
+///
+/// **A run's average pace is not a repetition.** The guide's bands are for
+/// repetitions of three, six and ten minutes, and the app cannot see a
+/// repetition inside a run — the watch's workout steps are not decoded.
+/// What the lens can say is where a run's average pace falls against the
+/// guide's bands, and it says that and nothing more.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RunPace {
+    /// The run's own day.
+    pub date: Date,
+    /// The run's average pace, in seconds per kilometre.
+    pub pace_s_per_km: f64,
+}
+
+/// What the window holds, under one of the guide's bands.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct BandHistory {
+    /// The repetition's length, in minutes.
+    pub duration_minutes: u32,
+    /// How many of the window's runs averaged inside the band.
+    pub inside: usize,
+    /// The last of them, when there is one.
+    pub last_inside: Option<RunPace>,
+}
+
+/// The window's runs, counted against each of the guide's bands.
+///
+/// A run is inside a band when its **average pace** falls between the
+/// band's two edges. The edges are the guide's anchor paces, rounded to
+/// whole seconds as the app prints them, so the comparison carries the same
+/// half-second of slack the printed pace does.
+pub fn band_history(bands: &[RepBand], runs: &[RunPace]) -> Vec<BandHistory> {
+    bands
+        .iter()
+        .map(|band| {
+            let edges = band.pace.band();
+            let inside: Vec<RunPace> = match edges {
+                Some(edges) => runs
+                    .iter()
+                    .copied()
+                    .filter(|run| {
+                        run.pace_s_per_km >= edges.fast_s_per_km - 0.5
+                            && run.pace_s_per_km <= edges.slow_s_per_km + 0.5
+                    })
+                    .collect(),
+                None => Vec::new(),
+            };
+            BandHistory {
+                duration_minutes: band.duration_minutes,
+                inside: inside.len(),
+                last_inside: inside.last().copied(),
+            }
+        })
+        .collect()
+}
+
+/// The fastest run of the window, by its average pace.
+///
+/// A run with no distance has no pace, and it is not counted.
+pub fn fastest_run(runs: &[RunPace]) -> Option<RunPace> {
+    runs.iter()
+        .copied()
+        .filter(|run| run.pace_s_per_km.is_finite() && run.pace_s_per_km > 0.0)
+        .min_by(|left, right| {
+            left.pace_s_per_km
+                .partial_cmp(&right.pace_s_per_km)
+                .unwrap_or(std::cmp::Ordering::Equal)
+        })
+}
+
+/// The sentence for what a band holds: how many of the window's runs
+/// averaged inside it.
+pub fn inside_sentence(count: usize, total_runs: usize, band_label: &str) -> Option<String> {
+    strings::render(
+        "norwegian.history.inside",
+        &[
+            ("count", &count.to_string()),
+            ("runs", &total_runs.to_string()),
+            ("band", band_label),
+        ],
+    )
+}
+
+/// The sentence for the last run inside a band, or for its absence.
+pub fn last_sentence(date_label: Option<&str>, window_from_label: &str) -> Option<String> {
+    match date_label {
+        Some(date) => strings::render("norwegian.history.last", &[("date", date)]),
+        None => strings::render("norwegian.history.none", &[("date", window_from_label)]),
+    }
+}
+
+/// The sentence for the window's fastest run.
+pub fn fastest_sentence(pace_label: &str, date_label: &str) -> Option<String> {
+    strings::render(
+        "norwegian.history.fastest",
+        &[("pace", pace_label), ("date", date_label)],
+    )
+}
+
+/// The sentence for the guide's share, on the athlete's own week.
+pub fn budget_sentence(weekly_label: &str, minutes_label: &str) -> Option<String> {
+    strings::render(
+        "norwegian.budget",
+        &[("weekly", weekly_label), ("minutes", minutes_label)],
+    )
+}
+
+/// The sentence for the guide's easy-day ceiling.
+pub fn ceiling_sentence(ceiling_label: &str) -> Option<String> {
+    strings::render("norwegian.ceiling", &[("bpm", ceiling_label)])
+}
+
+/// The sentence for one of the guide's session shapes.
+pub fn session_sentence(
+    reps: u32,
+    duration_minutes: u32,
+    total_label: &str,
+    quality_label: &str,
+) -> Option<String> {
+    strings::render(
+        "norwegian.session",
+        &[
+            ("reps", &reps.to_string()),
+            ("duration", &duration_minutes.to_string()),
+            ("total", total_label),
+            ("quality", quality_label),
+        ],
+    )
+}
+
+/// The sentence for the second model, beside the first.
+pub fn inversion_sentence(bands_label: &str) -> Option<String> {
+    strings::render("norwegian.inversion", &[("bands", bands_label)])
+}
+
+/// The source line under the view.
+pub fn source_line(sections: &str, date_label: &str) -> Option<String> {
+    strings::render(
+        "norwegian.source",
+        &[("sections", sections), ("date", date_label)],
+    )
+}
+
+/// The guide's own session shapes, as the app shows them.
+///
+/// The shapes are the guide's own arithmetic (§2.2): the warm-up, the
+/// repetitions and their recoveries, and the cool-down. The first row is
+/// the guide's worked example — eight three-minute repetitions with seven
+/// one-minute recoveries, "about 48-51 minutes in total".
+pub const SESSION_SHAPES: [(u32, u32); 4] = [(8, 3), (6, 3), (5, 6), (3, 10)];
+
+/// The easy-day ceiling, in beats per minute, for a maximum heart rate.///
 /// The guide's cap is a share of the **measured** maximum (§1.3); the
 /// athlete's own maximum is whatever their zone model holds on the day,
 /// and the cap is computed from it. With no maximum there is no ceiling.

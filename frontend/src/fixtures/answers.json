@@ -6351,6 +6351,132 @@
         }
       ],
       "generated_at": "2026-05-13T06:30:00Z",
+      "norwegian": {
+        "budget": "Your own week: 26 m. At the guide's 20-25%, that is 5-6 min of quality minutes a week.",
+        "caveats": [
+          "no lactate reading — no watch records the number the method's band is defined by",
+          "no lactate threshold heart rate — the guide's estimate reads the final 20 minutes of a 30-minute maximal effort, and there is none on record",
+          "no workout steps — a run's average pace is not a repetition"
+        ],
+        "ceiling": "The guide's easy-day cap, at 70% of your own maximum heart rate: below 125 bpm.",
+        "fastest": "Your fastest run of the window: 5:00 /km on 7 May 2026.",
+        "inversion": "The inversion of the same relations, beside it and never merged with it: 4:12–4:16 /km · 4:21–4:22 /km · 4:25–4:28 /km.",
+        "reps": [
+          {
+            "anchor": "12-15k race pace",
+            "duration_minutes": 3,
+            "inside": "0 of 6 runs in the window averaged inside the 3 minute band",
+            "inversion": {
+              "fast_s_per_km": 252.2921947681573,
+              "missing": null,
+              "slow_s_per_km": 255.93754359134746,
+              "value": "4:12–4:16 /km"
+            },
+            "last": "The last one was before 23 Feb 2026.",
+            "pace": {
+              "fast_s_per_km": 252.3454368256415,
+              "missing": null,
+              "slow_s_per_km": 255.74671060302322,
+              "value": "4:12–4:16 /km"
+            },
+            "recovery": "60 s"
+          },
+          {
+            "anchor": "20k / half-marathon race pace",
+            "duration_minutes": 6,
+            "inside": "0 of 6 runs in the window averaged inside the 6 minute band",
+            "inversion": {
+              "fast_s_per_km": 261.04779267155953,
+              "missing": null,
+              "slow_s_per_km": 262.0176326149615,
+              "value": "4:21–4:22 /km"
+            },
+            "last": "The last one was before 23 Feb 2026.",
+            "pace": {
+              "fast_s_per_km": 260.19945390594387,
+              "missing": null,
+              "slow_s_per_km": 261.0348188338445,
+              "value": "4:20–4:21 /km"
+            },
+            "recovery": "60-90 s"
+          },
+          {
+            "anchor": "25-30k race pace",
+            "duration_minutes": 10,
+            "inside": "0 of 6 runs in the window averaged inside the 10 minute band",
+            "inversion": {
+              "fast_s_per_km": 265.0634688530458,
+              "missing": null,
+              "slow_s_per_km": 268.15286841326815,
+              "value": "4:25–4:28 /km"
+            },
+            "last": "The last one was before 23 Feb 2026.",
+            "pace": {
+              "fast_s_per_km": 263.706589167006,
+              "missing": null,
+              "slow_s_per_km": 266.6071892513947,
+              "value": "4:24–4:27 /km"
+            },
+            "recovery": "90-120 s"
+          }
+        ],
+        "rules": [
+          {
+            "citation": "Norwegian Singles §1.1",
+            "id": "norwegian.sub_threshold",
+            "line": "Quality sessions target an intensity below the second lactate threshold (LT2), with short recoveries between repetitions. (Norwegian Singles §1.1)"
+          },
+          {
+            "citation": "Norwegian Singles §2.2",
+            "id": "norwegian.pace_guide",
+            "line": "Use equivalent race paces from current fitness and start at the slower end. (Norwegian Singles §2.2)"
+          },
+          {
+            "citation": "Norwegian Singles §2.2",
+            "id": "norwegian.estimates",
+            "line": "These are estimates, not proof that you are below LT2. (Norwegian Singles §2.2)"
+          },
+          {
+            "citation": "Norwegian Singles §2.2",
+            "id": "norwegian.recovery",
+            "line": "Break the work into repetitions, with standing, walking or very slow jogging between them. (Norwegian Singles §2.2)"
+          },
+          {
+            "citation": "Norwegian Singles §2.2",
+            "id": "norwegian.share",
+            "line": "Around 20-25% of weekly training time is a useful starting range for sub-threshold work. Count only the repetitions as quality minutes. (Norwegian Singles §2.2)"
+          },
+          {
+            "citation": "Norwegian Singles §2.1",
+            "id": "norwegian.week",
+            "line": "These are session slots, not an instruction to immediately run seven days. (Norwegian Singles §2.1)"
+          }
+        ],
+        "sessions": [
+          {
+            "duration_minutes": 3,
+            "line": "8 x 3 min — 48-51 min in the session, 24 min of it repetitions",
+            "reps": 8
+          },
+          {
+            "duration_minutes": 3,
+            "line": "6 x 3 min — 40-43 min in the session, 18 min of it repetitions",
+            "reps": 6
+          },
+          {
+            "duration_minutes": 6,
+            "line": "5 x 6 min — 51-54 min in the session, 30 min of it repetitions",
+            "reps": 5
+          },
+          {
+            "duration_minutes": 10,
+            "line": "3 x 10 min — 50-53 min in the session, 30 min of it repetitions",
+            "reps": 3
+          }
+        ],
+        "source": "from your 10K in 41:36 on 19 Apr 2026",
+        "unavailable": null
+      },
       "race": {
         "anchor": true,
         "date": "2026-04-19",
@@ -22828,6 +22954,132 @@
         }
       ],
       "generated_at": "2026-05-13T06:30:00Z",
+      "norwegian": {
+        "budget": "Your own week: 26 m. At the guide's 20-25%, that is 5-6 min of quality minutes a week.",
+        "caveats": [
+          "no lactate reading — no watch records the number the method's band is defined by",
+          "no lactate threshold heart rate — the guide's estimate reads the final 20 minutes of a 30-minute maximal effort, and there is none on record",
+          "no workout steps — a run's average pace is not a repetition"
+        ],
+        "ceiling": "The guide's easy-day cap, at 70% of your own maximum heart rate: below 125 bpm.",
+        "fastest": "Your fastest run of the window: 5:00 /km on 7 May 2026.",
+        "inversion": "The inversion of the same relations, beside it and never merged with it: 4:12–4:16 /km · 4:21–4:22 /km · 4:25–4:28 /km.",
+        "reps": [
+          {
+            "anchor": "12-15k race pace",
+            "duration_minutes": 3,
+            "inside": "0 of 6 runs in the window averaged inside the 3 minute band",
+            "inversion": {
+              "fast_s_per_km": 252.2921947681573,
+              "missing": null,
+              "slow_s_per_km": 255.93754359134746,
+              "value": "4:12–4:16 /km"
+            },
+            "last": "The last one was before 23 Feb 2026.",
+            "pace": {
+              "fast_s_per_km": 252.3454368256415,
+              "missing": null,
+              "slow_s_per_km": 255.74671060302322,
+              "value": "4:12–4:16 /km"
+            },
+            "recovery": "60 s"
+          },
+          {
+            "anchor": "20k / half-marathon race pace",
+            "duration_minutes": 6,
+            "inside": "0 of 6 runs in the window averaged inside the 6 minute band",
+            "inversion": {
+              "fast_s_per_km": 261.04779267155953,
+              "missing": null,
+              "slow_s_per_km": 262.0176326149615,
+              "value": "4:21–4:22 /km"
+            },
+            "last": "The last one was before 23 Feb 2026.",
+            "pace": {
+              "fast_s_per_km": 260.19945390594387,
+              "missing": null,
+              "slow_s_per_km": 261.0348188338445,
+              "value": "4:20–4:21 /km"
+            },
+            "recovery": "60-90 s"
+          },
+          {
+            "anchor": "25-30k race pace",
+            "duration_minutes": 10,
+            "inside": "0 of 6 runs in the window averaged inside the 10 minute band",
+            "inversion": {
+              "fast_s_per_km": 265.0634688530458,
+              "missing": null,
+              "slow_s_per_km": 268.15286841326815,
+              "value": "4:25–4:28 /km"
+            },
+            "last": "The last one was before 23 Feb 2026.",
+            "pace": {
+              "fast_s_per_km": 263.706589167006,
+              "missing": null,
+              "slow_s_per_km": 266.6071892513947,
+              "value": "4:24–4:27 /km"
+            },
+            "recovery": "90-120 s"
+          }
+        ],
+        "rules": [
+          {
+            "citation": "Norwegian Singles §1.1",
+            "id": "norwegian.sub_threshold",
+            "line": "Quality sessions target an intensity below the second lactate threshold (LT2), with short recoveries between repetitions. (Norwegian Singles §1.1)"
+          },
+          {
+            "citation": "Norwegian Singles §2.2",
+            "id": "norwegian.pace_guide",
+            "line": "Use equivalent race paces from current fitness and start at the slower end. (Norwegian Singles §2.2)"
+          },
+          {
+            "citation": "Norwegian Singles §2.2",
+            "id": "norwegian.estimates",
+            "line": "These are estimates, not proof that you are below LT2. (Norwegian Singles §2.2)"
+          },
+          {
+            "citation": "Norwegian Singles §2.2",
+            "id": "norwegian.recovery",
+            "line": "Break the work into repetitions, with standing, walking or very slow jogging between them. (Norwegian Singles §2.2)"
+          },
+          {
+            "citation": "Norwegian Singles §2.2",
+            "id": "norwegian.share",
+            "line": "Around 20-25% of weekly training time is a useful starting range for sub-threshold work. Count only the repetitions as quality minutes. (Norwegian Singles §2.2)"
+          },
+          {
+            "citation": "Norwegian Singles §2.1",
+            "id": "norwegian.week",
+            "line": "These are session slots, not an instruction to immediately run seven days. (Norwegian Singles §2.1)"
+          }
+        ],
+        "sessions": [
+          {
+            "duration_minutes": 3,
+            "line": "8 x 3 min — 48-51 min in the session, 24 min of it repetitions",
+            "reps": 8
+          },
+          {
+            "duration_minutes": 3,
+            "line": "6 x 3 min — 40-43 min in the session, 18 min of it repetitions",
+            "reps": 6
+          },
+          {
+            "duration_minutes": 6,
+            "line": "5 x 6 min — 51-54 min in the session, 30 min of it repetitions",
+            "reps": 5
+          },
+          {
+            "duration_minutes": 10,
+            "line": "3 x 10 min — 50-53 min in the session, 30 min of it repetitions",
+            "reps": 3
+          }
+        ],
+        "source": "from your 10K in 41:36 on 19 Apr 2026",
+        "unavailable": null
+      },
       "race": {
         "anchor": true,
         "date": "2026-04-19",

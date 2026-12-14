@@ -33,6 +33,7 @@ import {
 import { WeekBody } from './progressWall'
 import { PlanAgainstCard } from './planWeek'
 import { LadderCard } from './ladder'
+import { NorwegianCard } from './norwegian'
 import { CurveCard } from './curve'
 import { LedgerCard } from './ledger'
 import { useProgress } from './useProgress'
@@ -149,6 +150,7 @@ export function ProgressPanelPage() {
         {panel === 'pace' ? (
           <>
             <LadderCard paces={wall.paces.data} error={wall.paces.isError} hoist />
+            <NorwegianCard paces={wall.paces.data} error={wall.paces.isError} />
             <PaceAtHrPanel
               pace={answers.pace}
               ticks={answers.paceTicks}

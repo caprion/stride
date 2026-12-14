@@ -1935,8 +1935,71 @@ export interface PacesInsight {
   equivalents: EquivalentRow[]
   /** The rungs, fastest first. */
   rungs: RungRow[]
+  /**
+   * The Norwegian Singles lens: the guide's rule, and the athlete's own
+   * numbers under it.
+   */
+  norwegian: NorwegianRow
   /** Why there is no value at all, in the core's own words. */
   unavailable: string | null
+}
+
+/**
+ * The Norwegian Singles lens.
+ *
+ * **Two blocks that never touch.** The guide's published rule is quoted
+ * with its section; the athlete's own runs are counted under the guide's
+ * bands. Nothing in the answer compares them.
+ */
+export interface NorwegianRow {
+  /** The race the bands are read against. */
+  source: string | null
+  /** The guide's own rules, each with the section it comes from. */
+  rules: RuleRow[]
+  /** The three repetitions, and the bands they resolve to. */
+  reps: NorwegianRepRow[]
+  /** The guide's session shapes. */
+  sessions: NorwegianSessionRow[]
+  /** The guide's share, on the athlete's own week. */
+  budget: string | null
+  /** The guide's easy-day ceiling, in the core's own words. */
+  ceiling: string | null
+  /** The window's fastest run, in the core's own words. */
+  fastest: string | null
+  /** The second model, beside the first and never merged with it. */
+  inversion: string | null
+  /** What the view cannot check. */
+  caveats: string[]
+  /** Why there is no value at all, in the core's own words. */
+  unavailable: string | null
+}
+
+/** One repetition of the guide's table, resolved for the athlete. */
+export interface NorwegianRepRow {
+  /** The repetition's length, in minutes. */
+  duration_minutes: number
+  /** The guide's own wording for the anchor. */
+  anchor: string
+  /** The band, by Riegel's form from the athlete's own race. */
+  pace: PaceRow
+  /** The same band, by the inversion of the core's own relations. */
+  inversion: PaceRow
+  /** The recovery between repetitions. */
+  recovery: string
+  /** What the window holds under this band. */
+  inside: string | null
+  /** The last run inside the band, or the absence of one. */
+  last: string | null
+}
+
+/** One of the guide's session shapes. */
+export interface NorwegianSessionRow {
+  /** How many repetitions. */
+  reps: number
+  /** How long each repetition is, in minutes. */
+  duration_minutes: number
+  /** The sentence: the session's own length, and the quality minutes in it. */
+  line: string
 }
 
 /** One point of the physiological-cost curve. */

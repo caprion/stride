@@ -1227,6 +1227,24 @@ export const catalogue = {
     text: 'The heart-rate band and the pace are two different numbers, and they are not converted into one another.',
   },
 
+  /* -------------------------------------- the Norwegian Singles lens */
+  'progress.norwegian.heading': { type: 'status', text: 'Norwegian Singles' },
+  'progress.norwegian.note': {
+    type: 'status',
+    text: 'A second reading of the same history, under another method’s own rule.',
+  },
+  'progress.norwegian.rule.heading': { type: 'status', text: 'The method’s rule' },
+  'progress.norwegian.paces.heading': { type: 'status', text: 'Your paces' },
+  'progress.norwegian.history.heading': { type: 'status', text: 'Your own weeks' },
+  'progress.norwegian.caveats.heading': { type: 'status', text: 'What this view cannot check' },
+  'progress.norwegian.sessions.heading': { type: 'status', text: 'The guide’s sessions' },
+  'progress.norwegian.rep': { type: 'status', text: '{minutes} min' },
+  'progress.norwegian.recovery': { type: 'status', text: 'recovery {recovery}' },
+  'progress.norwegian.source': {
+    type: 'status',
+    text: 'Norwegian Singles — a community guide · norwegiansingles.run · §1.1, §2.1, §2.2',
+  },
+
   /* --------------------------------------------------- the effort curve */
   'progress.wall.curve.heading': { type: 'status', text: 'The effort curve' },
   'curve.card.races': { type: 'status', text: 'your races' },

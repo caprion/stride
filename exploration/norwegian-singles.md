@@ -1,6 +1,6 @@
 # Norwegian Singles — the view, and what it is allowed to say
 
-*12 December 2026. A research and design note, and the record of the engine
+*14 December 2026. A research and design note, and the record of the engine
 that computes the method's numbers. Read with: `exploration/method-lens.md`
 (the lens rules the view obeys), `exploration/real-athlete.md` (the athlete
 every number here belongs to), `exploration/methods-and-products.md` §2.6
@@ -41,7 +41,7 @@ and what the athlete's own weeks contain, and stops there.
 
 **The source.** *Norwegian Singles: An Approach To Running* — a community
 guide at <https://norwegiansingles.run>, read from its own complete text,
-<https://norwegiansingles.run/llms-full.txt>, on **12 December 2026**. The
+<https://norwegiansingles.run/llms-full.txt>, on **14 December 2026**. The
 site states it was **updated 15 November 2026**. The guide says of itself
 that it "summarizes practical principles in its own words", and that it
 summarises James Copeland's *Norwegian Singles Method: Subthreshold Running
@@ -465,7 +465,7 @@ its source, and survives the ban list in `crates/stride-core/src/strings.rs`.
 **The source line under every card** — the house format:
 
 > "Norwegian Singles — a community guide · norwegiansingles.run · §2.2 ·
-> read 12 Dec 2026"
+> read 14 Dec 2026"
 
 ---
 
