@@ -76,14 +76,26 @@ pub fn norwegian(api: &Api, facts: &Facts, window: &InsightWindow) -> ApiResult<
         .map(|(band, history)| {
             let band_label = format!("{} minute", band.duration_minutes);
             let last_date = history.last_inside.map(|run| day_label(run.date));
+            // A band with no value has no inside and no last: counting the
+            // window's runs against a band that does not exist would be a
+            // sentence about nothing.
+            let counted = band.pace.band().is_some();
             NorwegianRepRow {
                 duration_minutes: band.duration_minutes,
                 anchor: band.anchor_label.to_string(),
                 pace: pace_row(&band.pace),
                 inversion: pace_row(&band.inversion_pace),
                 recovery: band.render_recovery().unwrap_or_default(),
-                inside: norwegian::inside_sentence(history.inside, total_runs, &band_label),
-                last: norwegian::last_sentence(last_date.as_deref(), &window.from_label),
+                inside: if counted {
+                    norwegian::inside_sentence(history.inside, total_runs, &band_label)
+                } else {
+                    None
+                },
+                last: if counted {
+                    norwegian::last_sentence(last_date.as_deref(), &window.from_label)
+                } else {
+                    None
+                },
             }
         })
         .collect();
@@ -140,8 +152,16 @@ pub fn norwegian(api: &Api, facts: &Facts, window: &InsightWindow) -> ApiResult<
     });
 
     // The inversion of the same relations, beside the first and never
-    // merged with it.
-    let inversion = norwegian::inversion_sentence(&inversion_bands(&bands));
+    // merged with it. With no band there is nothing to put beside, and the
+    // sentence stays away rather than carrying an empty value.
+    let inversion = if bands
+        .iter()
+        .any(|band| band.inversion_pace.band().is_some())
+    {
+        norwegian::inversion_sentence(&inversion_bands(&bands))
+    } else {
+        None
+    };
 
     // What the view cannot check.
     let mut caveats = vec![
