@@ -248,6 +248,104 @@ storage, a new set of questions about the athlete's relationship with food),
 and its headline is a score. It is out of scope for this layer, and the
 decision to keep it out should be written down rather than left implied.
 
+## The plan side: reading a plan that is not the rig's own
+
+The measures read what happened. A **plan** says what was meant to happen,
+and the rig's plan engine reads the rig's own programmes. A third-party
+plan — a file the athlete exported from another product — is a different
+thing, and the rig's importer does not read it.
+
+### What the importer does today, measured
+
+A plan file is read by column name: the **day**, the **kind**, the
+**distance**, the **title** and the **notes**. The names are matched
+exactly, and the kind is read **only** from the kind column — the title and
+the notes never decide a kind, and a workout the vocabulary does not know is
+`unclassified` and keeps the athlete's own words.
+
+Read against two real exports (a run block and a strength block, both from
+another product, both read through the importer's own code), the result was:
+
+| | the file carries | the importer made of it |
+|---|---|---|
+| run block, 56 sessions | date, description, distance | 56 `unclassified`, **no distance**, no title; the description kept as the details |
+| strength block, 84 sessions | date, day, workout type, description | 84 `unclassified`, no distance; the description kept as the details |
+
+**Not one of the 140 sessions was classified, and not one carried its
+distance.** Three separate causes, each small:
+
+1. the run block has **no kind column** — its kind is written as prose
+   ("Run 5 km easy"), and the importer never looks at prose for a kind;
+2. the distance column is named `Distance (km)`, and the importer's names are
+   matched exactly, so it found **no distance column at all** — and the
+   distance in the prose is the *rounded* one ("Run 8 km" for a session the
+   file measures at 8.3 km), so the fallback would have been the worse
+   number;
+3. the strength block's kind column is named `Workout Type`, which is not in
+   the importer's names either.
+
+The house rule is right and stays: **a workout the vocabulary does not know
+is unclassified.** The fix is not to guess — it is to grow the vocabulary
+deliberately and to match column names by their shape rather than by their
+spelling.
+
+### What a third-party plan has to carry
+
+The rig's own catalogue already answers this, because the rig's own
+programmes are read cell by cell from a book. A session in the catalogue
+carries:
+
+- a **kind** from the catalogue's vocabulary — `ga`, `ga_speed`, `endurance`,
+  `lt`, `vo2max`, `race_pace`, `goal_race`, `rest_cross` — each with the
+  method's own name beside it and the method's own pace rule;
+- a **distance**;
+- a **detail** in prose for the structure ("3 × 8 min, jog 3").
+
+So the shape a third-party plan needs is the shape the rig already has, and
+the importer needs three things it does not have:
+
+1. **a kind from prose, by the catalogue's own vocabulary.** The rule has to
+   be explicit and stated, because a guess in a plan is a plan that says
+   something false: "easy" and "very easy" are `ga`; "very easy with
+   strides" is `ga_speed`; a session with a warm-up, repetitions and a
+   recovery is a **quality** session; "race day" is a race; "strength" is
+   strength; "rest" is rest. Anything the rules do not name stays
+   `unclassified`.
+2. **the structure, read as data rather than kept as prose.** A session that
+   says "2 × 10 min at subthreshold pace with 2 min recovery" has a shape:
+   repetitions, a duration, a recovery and an anchor. The rig's own core
+   already has those types — the rep table and the resolved band — so an
+   imported session can carry the same fields its own sessions carry, and
+   the plan engine can then *pace* the plan instead of only counting its
+   distance.
+3. **the distance from the file's own column**, never from the number in the
+   prose, because the prose rounds.
+
+### The long run is the interesting one
+
+A third-party plan often writes its long run as an easy run — "Run 8 km
+easy" on the day that is the week's longest. The rig's own vocabulary calls
+that day `endurance`, and the rig's long-run machinery (the challenge, the
+Norwegian lens) reads that kind. So the importer cannot get it from the
+file's words.
+
+It can get it from the **classifier**: the long run is the week's longest
+run, and at least 14 km — the same rule the measure layer uses, and the same
+rule the rig's challenges already measure. **One classifier, two consumers:**
+the measure layer classifies the runs that happened, the importer classifies
+the days that were planned. If the classifier is written once, both are
+right by construction.
+
+### The plan is measured against the athlete's own mileage, never against a rule
+
+The rig's catalogue states a programme's entry requirement **beside** the
+athlete's own mileage and never compares them ("this level asks for 40.2 to
+56.3 km a week", with the athlete's own last four weeks beside it). A
+third-party plan gets the same treatment: the rig states what the plan asks
+for, and the athlete's own weeks beside it, and stops there. Whether a plan
+fits is the athlete's call — the rig does not score the fit, and a plan the
+athlete chose is not a prescription the rig invented.
+
 ## What has to be built
 
 ### Core (pure, no I/O)
@@ -312,6 +410,9 @@ The **per-run facts cache**, which is the real cost of this layer:
    (Progress, the run detail, the cockpit).
 5. **The compression reading** — the sub-thread's honest form, as a
    *statement* about typed races, reusing `vo2.rs`.
+6. **A third-party plan, read** — the importer's vocabulary, the rep shape
+   as data, and the long run inferred by the classifier (see "The plan
+   side"); it rides on STR-1 and STR-2 rather than replacing them.
 
 ## Open decisions
 
