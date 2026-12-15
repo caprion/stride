@@ -3075,6 +3075,11 @@ The rule this serves: **one classifier vocabulary and one measure engine, so
 that a new question is a parameter set and not a module.** Under it, two
 things are fixed:
 
+- **The vocabulary is written once, in the lab, and ported.** The
+  classifier exists today as a working implementation in the prototype
+  (`stride-mvp`, with its written contract and one golden case per rule);
+  the rig's core grows `classify.rs` from that contract, and a rule that
+  stops moving is **ported, not copied**.
 - **A classifier is a function of a run *and a context*.** "A faster run",
   "a long run" and "steady" are relative to the window they are judged in —
   the median steady pace moves, and a run's kind moves with it. So a kind is

@@ -72,59 +72,87 @@ Every classifier is a pure function of **one run plus a context** — the window
 it is being judged in. That is not a detail; it is what makes "a faster run"
 and "a long run" mean anything.
 
-### `kind` — what kind of run was this?
+### The vocabulary is already written, in the lab
 
-The reference vocabulary, and the rules it states:
+The reference products use a kind vocabulary ("easy", "long run", "a faster
+run", "a race"), and the plan written earlier in this document proposed
+writing one. **It does not need writing: it exists**, in the lab
+(`stride-mvp`), as a working classifier — `src/core/classify.ts` — and it is
+the reference implementation of the vocabulary the product will read.
 
-| kind | rule |
-|---|---|
-| race | only a run **marked** as a race; an unmarked run that happened to be a race is not one |
-| long run | the **longest run of its week**, and at least 14 km |
-| faster run | 45 s/km or more quicker than the **median steady pace** for the window |
-| easy | everything else |
+It has **four roles** — `easy`, `long`, `quality`, `race` — and **eight
+rules** tried in order, the first that matches deciding:
 
-The rig can compute all of it from what it holds: the longest run of a week
-is already how `challenges.rs` measures the "longest run" challenge; a race
-is a typed race in `race_observations`; the median steady pace needs the
-`steady` classifier below; and the week is the calendar week the rest of the
-product already uses.
+| # | rule | what it decides |
+|---|---|---|
+| 1 | **marked** | you set the type yourself; nothing else is consulted |
+| 2 | **race** | a standard race distance, and race pace or race effort |
+| 3 | **workout-steps** | a hard step in the watch's own workout — hills, a time trial, a superset, tempo, intervals |
+| 4 | **vo2** | three or more efforts at or inside the VO2max pace |
+| 5 | **lt** | fifteen minutes or more at or inside the threshold pace |
+| 6 | **long** | seventy-five minutes of moving time, or the longest run of its week |
+| 7 | **strides** | short fast bursts inside an otherwise easy run |
+| 8 | **easy** | everything else, with a recovery reading inside it |
 
-Two consequences to write down rather than discover later:
+And a decision carries five things: the **role**, the **sublabel** (the
+finer reading inside the role), the **confidence**, the **evidence** ("1:38:41
+moving (>= 75 min); pace 7:33 /km; average HR 152 bpm (77% of max)"), and
+the **checks** — the measured value beside the band it is read against, with
+the citation for the band.
 
-- **The rules are relative to the window.** A run's kind can change when the
-  window changes, because the median steady pace moves. So `kind` is not a
-  property of the run alone, and any stored value of it is a value *as of a
-  window*. The engine therefore classifies at read time, inside the window it
-  is answering for, and never stores a kind.
-- **The reference's own caveat must be carried**: many older runs were never
-  marked as races, so a race among them is counted as a steady run. The rig
-  has the same gap — typed races are the athlete's own declarations — and the
-  honest answer says how many runs in the window carry a race mark, so the
-  reader can see the size of the blind spot.
+Two properties of that design are the ones the product needs, and both hold
+already:
 
-### `steady` — was this run steady?
+- **A classifier is a function of a run *and a context*.** The long-run
+  rule reads the calendar week — its distance, its longest run, how many
+  runs it held — so a run's role can change when the week changes. So a role
+  is computed at read time and **never stored**: a stored role would be a
+  value *as of a week*, and the reader would not know which week.
+- **Every decision says why.** The evidence is the sentence, the check is
+  the measurement, the citation is the source of the band. A reader who
+  disagrees with a role can see exactly which number produced it.
 
-"Steady" is used by the reference in three places and never defined in one
-public place: a run is steady when its split variation is small (a race
-debrief reads "steady" beside a coefficient of variation of a few per cent),
-and a "steady run" is the unit that the usual-pace measure is computed
-over.
+The written contract is `stride-mvp/docs/classifier-semantics.md`, and its
+executable half is `stride-mvp/test/semantics.test.ts` — **one synthetic run
+per rule**, asserting the rule, the role and the evidence. Those cases are
+the fixtures the port is written against.
 
-The rig already owns the arithmetic: `fingerprint.rs` computes the
-**coefficient of variation** of a run's lap paces. What it does not have is a
-rule that turns that number into a word — and a word needs a threshold, which
-the voice rules are careful about.
+### What the reference has that the vocabulary does not
 
-The proposal: **a run is steady when the variation of its quarter paces is at
-or under a stated tolerance**, and the answer always carries the tolerance it
-used and the number it measured. The tolerance is a stated rule, not a
-judgement about the athlete, and it is a parameter of the measure rather than
-a constant of the product. A run with too few splits to measure is *not
-steady* — it is **unmeasured**, and the answer says how many runs that was.
+One kind the lab's roles do not carry: **a faster run**. The reference
+defines it as 45 s/km or more quicker than the window's median steady pace.
+On the athlete's own history that is **three runs** — and today they are
+labelled `easy` or `long run`. Whether the product grows a fifth role for it
+is an open decision, and the number that bears on it is small.
 
-This is deliberately *not* a zone claim. The rig has no lactate, never
-converts pace↔HR, and its bands are the athlete's own declared bands
-(`zones.rs`). "Steady" here is a statement about the shape of one run.
+The other gap is the one the reference itself names: **a race is only a race
+when it is marked**. Six runs are called races by the distance-and-effort
+rule and one race is the athlete's own declaration, so the honest answer
+says how many were inferred and how many were declared, and the size of the
+blind spot is stated rather than hidden.
+
+### `steady` — the measure's definition, not a role
+
+"Steady" is **not** a role. It is a rule about a *stretch inside* a run, and
+it is what the first measure is computed over — and it already exists, in
+the lab's `efficiency.ts`:
+
+> A run qualifies when it holds **one continuous stretch of at least twelve
+> minutes inside the easy heart-rate band**, after the warm-up. The measure
+> uses the **longest** such stretch, so every run is measured the same way.
+> Excluded: races, quality sessions, long runs that carry a tempo or
+> progression block, runs under twenty minutes, and runs with no heart rate.
+
+This is a better rule than the one this document first proposed (a
+variation-of-pace threshold): it is measured against the athlete's own
+heart-rate band rather than against an invented tolerance, it is a
+*stretch* rather than a whole run, and it produces the reference product's
+own headline — *"Last 4 weeks: median 7:10 /km at 150 bpm, 14 s/km faster vs.
+the 4 weeks before: 7:24 /km at 152 bpm"* — from the athlete's own history.
+
+It is deliberately *not* a zone claim. The rig has no lactate, never
+converts pace↔HR, and its bands are the athlete's own (`zones.rs`). "Steady"
+here is a statement about a stretch of one run.
 
 ### `split` — how was the run divided?
 
@@ -167,26 +195,27 @@ the rig's `pattern` string type exists to state what usually happened *with
 its sample size*, and a mean over two runs and a mean over ninety are not the
 same fact.
 
-### The comparison, and the one decision it needs
+### The comparison, and the answer the lab already gives
 
 The reference compares "these dates" against the previous equal span — the
 grey bars behind the coloured ones. The rig has the other comparison
 already: the year film diffs 2026 against 2025, and `rolling.rs` diffs
 windows.
 
-They answer different questions, and both are defensible:
+They answer different questions:
 
 | comparison | the question it answers |
 |---|---|
 | previous equal span | "is this getting better lately?" |
 | same period last year | "is this better than it was at this time of year?" |
 
-Seasonality makes the second one the wrong default for a running metric —
-training volume in December is not comparable with July — and the first one
-the right default for a fitness trend. The proposal is that **the previous
-equal span is the default and the other is available**, and that the
-comparison is named in the answer either way, so the reader always knows
-which span they are looking against.
+**The lab has already answered this, by precedent**: its steady measure
+compares the last four weeks against the four weeks before, and reports
+"14 s/km faster vs. the 4 weeks before". Seasonality makes the same-period
+comparison the wrong default for a running metric — training volume in
+December is not comparable with July — so **the previous equal span is the
+default**, and the other is available. The comparison is always named in the
+answer, so the reader always knows which span they are looking against.
 
 ### What the engine must refuse
 
@@ -346,14 +375,47 @@ for, and the athlete's own weeks beside it, and stops there. Whether a plan
 fits is the athlete's call — the rig does not score the fit, and a plan the
 athlete chose is not a prescription the rig invented.
 
+## Where the classifier lives
+
+The classifier is **not** written here first. It is written in the lab
+(`~/stride-mvp`, a small TypeScript app that holds the athlete's history and
+answers questions about it), and it is ported here when a rule stops moving.
+
+| | |
+|---|---|
+| the lab | `~/stride-mvp` — the reference implementation, on version control, with CI |
+| the contract | `stride-mvp/docs/classifier-semantics.md` — the rules in words, and the promotion rule |
+| the golden cases | `stride-mvp/test/semantics.test.ts` — one synthetic run per rule |
+| the product | `crates/stride-core/src/classify.rs` — the port, with those cases as its fixtures |
+
+The promotion rule: **a rule that stops moving is ported, not copied.** The
+port carries the golden cases, and the lab's copy is then frozen — it may
+still show the number, but it does not re-derive the rule.
+
+The lab earns this because a rule can be tried against a real history in an
+afternoon there, while a change here costs a day: the gate, the frozen
+contract, the voice lint and the corpus all run on every change.
+
+**And the product needs the vocabulary for a reason the lab cannot serve.**
+`plan_week.rs` marks a session **done if any run happened on that day** — the
+kind is never consulted. Prescribe a long run, run an easy five kilometres,
+and the rig says done. With the roles it can say what kind of run actually
+happened against what was prescribed, which is the rig's own Progress
+surface and the one place where the vocabulary pays for itself immediately.
+
 ## What has to be built
 
 ### Core (pure, no I/O)
 
-- `crates/stride-core/src/classify.rs` — the taxonomy: `kind`, `steady`,
-  `quarter splits`, and the context they are judged in. Pure functions over
-  facts passed in, so it is testable without a database and without a FIT
-  decoder.
+- `crates/stride-core/src/classify.rs` — **the port of the lab's
+  classifier**, not a new one. The contract is
+  `stride-mvp/docs/classifier-semantics.md`; the fixtures are
+  `stride-mvp/test/semantics.test.ts`, one synthetic run per rule. The
+  eight rules, the five things a decision carries (role, sublabel,
+  confidence, evidence, checks) and the week the long-run rule reads are
+  ported as they are. The rig adds what the lab does not have: the
+  **quarter split** and the **faster run** (the one kind the reference has
+  and the roles do not).
 - `crates/stride-core/src/measure.rs` — the engine: metric, filter,
   aggregate, window, comparison, grouping, and the answer's shape (series,
   comparison series, sample size).
@@ -398,8 +460,9 @@ The **per-run facts cache**, which is the real cost of this layer:
 
 ## The order
 
-1. **`classify.rs`** — `kind` and `steady`, with synthetic fixtures. Nothing
-   else can be right until the vocabulary is.
+1. **`classify.rs`** — the port of the lab's cascade, with the lab's
+   golden cases as the rig's fixtures. Nothing else can be right until the
+   vocabulary is, and the vocabulary is already written.
 2. **`measure.rs`** and one route — the engine and the first measure
    (HR at your usual pace) over a twelve-week window, which fits the decode
    cache as it stands.
@@ -418,19 +481,23 @@ The **per-run facts cache**, which is the real cost of this layer:
 
 These belong to the athlete, and each one changes what gets built:
 
-1. **The comparison default** — previous equal span (proposed) or the same
-   period last year, or both with the screen choosing.
-2. **The steady tolerance** — a stated rule the engine publishes with every
-   answer. What value, and should it be the athlete's to set?
-3. **What counts as a race** — only typed races, as the reference does, or
-   also runs the athlete marked afterwards? The blind spot is real either way,
-   and the answer should say how big it is.
-4. **Pace at your usual heart rate** — the reference's companion measure. It
+1. ~~**The comparison default**~~ — **answered by the lab's precedent**:
+   the previous equal span, with the comparison always named.
+2. ~~**The steady tolerance**~~ — **no longer needed**: the steady rule is
+   the lab's, and it is measured against the athlete's own heart-rate band
+   rather than against an invented tolerance.
+3. **The faster run** — the one kind the reference has and the roles do not.
+   It touches **three runs** on the athlete's own history. Does the product
+   grow a fifth role, or does the "easy" role carry the reading?
+4. **What counts as a race** — only typed races, as the reference does, or
+   also runs the athlete marked afterwards? Six runs are inferred today and
+   one is declared; the answer should say how big the blind spot is.
+5. **Pace at your usual heart rate** — the reference's companion measure. It
    needs the (HR, pace) pair per run, and the rig has a standing rule never
    to convert pace↔HR. Is a measure over *observed pairs* a conversion? (The
    rig's rule, as written, is about zone conversion; this measure does not
    convert anything. It still deserves an explicit answer.)
-5. **The fuel log** — in or out. The recommendation is out: a new domain, and
+6. **The fuel log** — in or out. The recommendation is out: a new domain, and
    its headline is a score.
 
 ## What is deliberately not here
