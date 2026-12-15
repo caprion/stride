@@ -152,7 +152,7 @@ fn facts_of_week(api: &Api, day: Date) -> ApiResult<Vec<WeekFact>> {
             Some(date) => date,
             None => continue,
         };
-        let one = run_facts(api, run);
+        let one = crate::classify::run_facts(api, run);
         match days.iter_mut().find(|(held, _, _, _)| *held == date) {
             Some((_, distance_m, moving_time_s, facts)) => {
                 *distance_m += run.distance_m;
@@ -175,66 +175,6 @@ fn facts_of_week(api: &Api, day: Date) -> ApiResult<Vec<WeekFact>> {
             .with_runs(facts)
         })
         .collect())
-}
-
-/// One run, as the classifier reads it.
-///
-/// **The file is the source of truth.** The samples and the laps come from
-/// the run's own file when it can be decoded, and a run whose file cannot
-/// be read keeps its own totals and carries no samples — the classifier
-/// then reads the run on what it has, and never on what it does not.
-fn run_facts(api: &Api, run: &stride_store::ActivitySummary) -> stride_core::classify::RunFacts {
-    use stride_core::classify::{Lap, RunFacts, Sample};
-
-    let decoded = crate::routes::series::decoded(api, run.id);
-    let (samples, laps) = match decoded.as_ref() {
-        None => (Vec::new(), Vec::new()),
-        Some(activity) => {
-            let samples: Vec<Sample> = activity
-                .samples
-                .iter()
-                .map(|sample| Sample {
-                    elapsed_s: sample.elapsed_s,
-                    distance_m: sample.distance_m,
-                    speed_ms: sample.speed_ms,
-                    heart_rate_bpm: sample.heart_rate_bpm,
-                })
-                .collect();
-            // The laps are read in order, and each one starts where the
-            // last ended: the file's own lap bound is the end of the lap.
-            let mut laps: Vec<Lap> = Vec::with_capacity(activity.laps.len());
-            let mut start_s = 0.0;
-            let mut start_distance_m = 0.0;
-            for (index, lap) in activity.laps.iter().enumerate() {
-                laps.push(Lap {
-                    index: index + 1,
-                    start_s,
-                    start_distance_m,
-                    duration_s: lap.duration_s,
-                    distance_m: lap.distance_m,
-                    avg_heart_rate_bpm: lap.avg_hr.map(|rate| rate as f64),
-                    // The rig's decoder does not read the watch's own
-                    // workout steps, so a lap carries none.
-                    step: None,
-                });
-                // The file's own lap bound is the **end** of the lap, so
-                // the next lap starts there.
-                start_s = lap.elapsed_s;
-                start_distance_m += lap.distance_m;
-            }
-            (samples, laps)
-        }
-    };
-
-    RunFacts {
-        distance_m: run.distance_m,
-        moving_s: run.moving_time_s,
-        avg_heart_rate_bpm: run.avg_hr,
-        name: run.name.clone(),
-        samples,
-        laps,
-        override_role: None,
-    }
 }
 
 /// The stored plan, as the core reads it.

@@ -389,11 +389,12 @@
     { "id": "statement.classifier.check.easy", "kind": "statement", "role": null, "template": "Easy average HR" },
     { "id": "statement.classifier.check.recovery", "kind": "statement", "role": null, "template": "Recovery average HR" },
     { "id": "statement.classifier.check.long", "kind": "statement", "role": null, "template": "Long run average HR" },
-    { "id": "statement.classifier.check.easy.range", "kind": "statement", "role": null, "template": "{lo}–{hi} bpm ({lo_pct}–{hi_pct} % of max)" },
-    { "id": "statement.classifier.check.recovery.range", "kind": "statement", "role": null, "template": "under {hi} bpm (< {hi_pct} % of max)" },
+    { "id": "statement.classifier.check.easy.range", "kind": "statement", "role": null, "template": "{lo}–{hi} ({lo_pct}–{hi_pct} % of max)" },
+    { "id": "statement.classifier.check.recovery.range", "kind": "statement", "role": null, "template": "under {hi} (< {hi_pct} % of max)" },
     { "id": "statement.classifier.check.easy.above", "kind": "statement", "role": null, "template": "{share} % of the moving time spent above {hi}" },
     { "id": "statement.classifier.check.vo2", "kind": "statement", "role": null, "template": "Intervals pace ({count} reps)" },
     { "id": "statement.classifier.check.lt", "kind": "statement", "role": null, "template": "Tempo pace ({count} blocks)" },
-    { "id": "statement.classifier.check.lt.tolerance", "kind": "statement", "role": null, "template": "within the +5 % threshold tolerance" }
+    { "id": "statement.classifier.check.lt.tolerance", "kind": "statement", "role": null, "template": "within the +5 % threshold tolerance" },
+    { "id": "statement.classifier.week", "kind": "statement", "role": null, "template": "the week of {day} — {distance}, longest {longest}" }
   ]
 }

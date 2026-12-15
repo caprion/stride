@@ -325,6 +325,12 @@ pub const ROUTES: &[Route] = &[
         handler: crate::routes::film::film,
     },
     Route {
+        // The run's classification: what kind of run it was, and why.
+        pattern: "/activities/{id}/classification",
+        method: Method::Get,
+        handler: crate::routes::classification::classification,
+    },
+    Route {
         pattern: "/physiology/daily",
         method: Method::Get,
         handler: crate::routes::data::physiology_daily,

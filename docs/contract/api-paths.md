@@ -54,6 +54,7 @@ reference only).
 | `/settings/delete` | delete everything, with the typed confirmation the request carries |
 | `/settings/import` | read an export back into the database (the rig's own) |
 | `/activities/{id}/note` | the athlete's note on a run — the only free text the product stores |
+| `/activities/{id}/classification` | the run's **classification**: what kind of run it was — the role, the sublabel, the confidence, the evidence and the checks — read at request time against the run's own file and the week the run sits in (see "The run's classification" below) |
 | `/activities/{id}/update` | the run's **update**: the model's own reading of the run, attributed to the writer and the reviewer, with the checks it passed and the hash of the payload it was written from (see "The run update" below) |
 | `/activities/{id}/update/payload` | the **payload** of a run: the facts a model may read, and nothing else (see "The run update" below) |
 | `/activities/{id}/update/request` | the **prompt** the rig sends to a model — the writer, the reviewer or the repair — with the payload it carries |
@@ -67,6 +68,10 @@ in the same pull request, as the freeze requires.
 
 The four rows after them arrived with the run update (the plan's amendment of
 2026-11-19). They travel with the plan edit in the same pull request too.
+
+The row after those arrived with the classifier's route (the plan's amendment
+of 2026-12-16). It travels with the plan edit in the same pull request too,
+as the freeze requires.
 
 ## Cut from the old table
 
@@ -157,6 +162,7 @@ Two rules hold for every shape below.
 | `/settings/delete` | `deleted: boolean`, `generated_at` |
 | `/settings/import` | `activities`, `wellness`, `plan_blocks`, `plan_sessions`, `notes`, `rows`, `generated_at` |
 | `/activities/{id}/note` | `note: string \| null`, `generated_at` |
+| `/activities/{id}/classification` | `activity_id`, `local_date`, `role`, `sublabel: string \| null`, `confidence`, `rule`, `evidence: string[]`, `checks: {what, range, actual, position, note, cite}[]`, `week: {from, to, distance, longest, runs, line}`, `source: string \| null`, `sources: {kind, line, date, date_label}[]`, `missing: string[]`, `generated_at` |
 | `/insights/today` | `generated_at`, `date`, `planned`, `options`, `last_run`, `distance_comparison: string \| null`, `week: {distance, sessions, days: {date, sessions}[], previous: {from, to, distance, sessions}, difference: RenderedValue \| null}` |
 
 | `/activities/{id}/update` | `activity_id`, `update: RunUpdate \| null` (each: `writer`, `reviewer`, `payload_hash`, `draft`, `checks: {check, findings: string[]}[]`, `verdict`, `created_at`), `generated_at` |
@@ -1568,3 +1574,60 @@ export and never in a log line.
 The reviewer's family has to differ from the writer's: a reviewer of the
 writer's own family repeats the writer's misreadings. The settings refuse
 that, and the rig refuses it again before it writes anything.
+
+### The run's classification
+
+`/activities/{id}/classification` answers one question about one run: **what
+kind of run was this?** It carries the five things a decision carries — the
+**role**, the **sublabel**, the **confidence**, the **evidence** and the
+**checks** — and the rule that decided it.
+
+A role is a **description**, not a verdict: it says what the run was, and the
+evidence says why, in numbers. There is no score, no grade and no verdict
+anywhere in the answer.
+
+#### The role is computed on read, and never stored
+
+A role is a function of the run **and the week the run sits in** — the
+long-run rule reads the week — so the same run is the week's long run in one
+week and an easy run in another. A stored role would be a value *as of a
+week*, and the reader would not know which week. So nothing about the
+classification is stored: it is read, computed and answered on every request.
+
+The route therefore reads three things:
+
+| what | where it comes from |
+|---|---|
+| the run | the stored row's own facts, and the run's **file** for its samples and laps — read through the decode cache, the one place a FIT file is decoded |
+| the week | a **query over the stored activities**: the week's distance, its longest run and how many runs it holds |
+| the ladder | the rig's own, built by the core from the athlete's typed race and their stored zone model |
+
+**The run is read once, for every reader of the classifier.** The route and
+the plan's week (`/plan/week`) both ask what kind of run a run was, so they
+read it the same way: one seam, one reading of the file, and the same lap
+bounds. Two readings would answer differently about one run, and the rig has
+one answer.
+
+#### What the answer says
+
+| field | what it is |
+|---|---|
+| `role` | the role the run was given: `easy`, `long`, `quality` or `race`. The key is the core's own name for the role, so a role the vocabulary grows later travels under its own name |
+| `sublabel` | the finer reading inside the role, in the core's own words; `null` when the role carries none |
+| `confidence` | how much the evidence supports the decision: `high`, `medium` or `low` |
+| `rule` | the rule that decided it — the first rule of the cascade that matched |
+| `evidence` | the sentences that say why, in the core's own words |
+| `checks` | the measured value beside the band it was read against: `what`, `range`, `actual`, `position` (`inside`, `above`, `below`, `faster` or `slower`), the `note` the measurement earned, and the `cite` — where the band comes from |
+| `week` | the week the decision was read in: `from`, `to`, the week's `distance` and `longest`, how many `runs` it holds, and the week in one `line` |
+| `source` | the line the decision was read against, in the core's own words; `null` when there is none |
+| `sources` | the lines behind a click: the race the training paces come from and the zone model the bands come from |
+| `missing` | what the ladder could not read, in the core's own words — empty when it reads |
+
+Every sentence in the answer is the **core's**, out of the core's catalogue.
+The api writes none of its own.
+
+#### No ladder, no guess
+
+A run with no typed race and no zone model is still classified: the rules
+that read the ladder say so, and nothing is guessed. The answer names what
+could not be read in `missing`, and the run's own facts are still answered.

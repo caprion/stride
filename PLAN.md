@@ -3128,6 +3128,40 @@ is in or out — are the user's to give, and each one changes what gets built.
 
 ---
 
+### Amendment — the classifier's route (2026-12-16)
+
+The frozen route table gains **one** route:
+`/activities/{id}/classification` — what kind of run a run was.
+
+The rule this serves is the one the classifiers amendment above records:
+**a classifier is a function of a run *and a context*.** The role of a run
+is therefore computed on read and **never stored** — a stored role would be
+a value *as of a week*, and the reader would not know which week. The route
+reads the run's own facts and the run's own file, queries the week the run
+sits in, builds the athlete's ladder from their typed race and their stored
+zone model, and answers with the five things a decision carries — the role,
+the sublabel, the confidence, the evidence and the checks.
+
+**It carries no score, no grade and no verdict.** A role says what the run
+was; the evidence says why, in numbers, and the checks say which band each
+number was read against.
+
+The route is the **shape only**: the app's own surface for it is a later
+slice, and the role travels as the core's own name for it, so a role the
+vocabulary grows later travels under that name and this route never has to
+learn about it.
+
+**The files it touches.** `crates/stride-api/src/router.rs`,
+`crates/stride-api/src/routes/classification.rs` and
+`crates/stride-api/src/dto.rs` — the route, the handler and the shape ·
+`crates/stride-api/src/classify.rs` — **one reading of a run**, shared with
+the plan's week, which asks the same question ·
+`docs/contract/api-paths.md` — the route table and the shape ·
+`crates/stride-core/src/strings.rs` and `crates/stride-core/strings.json` —
+the sentence the week is named in.
+
+---
+
 ## 0. The voice — vitals, direction, options; no verdicts
 
 Not a data dump, and not a set of orders. The app shows the vitals, says which way each has moved against the
