@@ -20,10 +20,17 @@
  *
  * The same card carries **the comparison**: what happened on the day of
  * each planned session, how the distance run stands against the distance
- * planned, and the pace against the plan's pace — **only when both of
- * them exist**. A session with no pace (the general aerobic day carries
+ * planned, the pace against the plan's pace — **only when both of
+ * them exist** — and the kind of run that happened against the kind the
+ * plan prescribed. A session with no pace (the general aerobic day carries
  * a heart-rate band and no pace) is compared on its distance or on
  * nothing, and never against a pace that is not there.
+ *
+ * **The kind comparison is a statement, not a mark.** The plan's kind is
+ * what the plan prescribed and the run's kind is what the run was: two
+ * different axes, and the week says how they stand together. There is no
+ * score and no grade, and the count of the sessions that were run stays
+ * a count.
  *
  * **Done and not done are facts.** There is no grade, no percentage, no
  * traffic light, and the word "missed" is not in the app.
@@ -70,8 +77,9 @@ export function statusText(status: AdoptedSession['status']): string | null {
  * the two never lead at once.
  *
  * The comparison sits under the session: what was run on its day, the
- * difference against the distance planned, and the pace against the
- * plan's pace when both of them exist.
+ * difference against the distance planned, the pace against the
+ * plan's pace when both of them exist, and **the kind of run that
+ * happened against the kind the plan prescribed**.
  */
 function SessionRow({ entry }: { entry: AdoptedSession }) {
   const status = statusText(entry.status)
@@ -135,6 +143,19 @@ function SessionRow({ entry }: { entry: AdoptedSession }) {
             data-testid={`plan-week-pace-comparison-${entry.date}`}
           >
             {entry.pace_comparison}
+          </span>
+        ) : null}
+        {/*
+          The kind of run that happened, against the kind the plan
+          prescribed. **A fact, not a mark**: the two are different
+          axes, and the week says how they stand together.
+        */}
+        {entry.kind_comparison || entry.run_kind ? (
+          <span
+            className="mt-0.5 block text-[11.5px] text-ink-muted"
+            data-testid={`plan-week-kind-${entry.date}`}
+          >
+            {entry.kind_comparison ?? entry.run_kind}
           </span>
         ) : null}
         {status ? (
@@ -376,6 +397,14 @@ export function PlanAgainstCard({
                     data-testid={`plan-against-pace-${session.date}`}
                   >
                     {session.pace_comparison}
+                  </span>
+                ) : null}
+                {session.kind_comparison || session.run_kind ? (
+                  <span
+                    className="ml-1.5 text-ink-muted"
+                    data-testid={`plan-against-kind-${session.date}`}
+                  >
+                    {session.kind_comparison ?? session.run_kind}
                   </span>
                 ) : null}
               </span>

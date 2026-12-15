@@ -856,7 +856,7 @@ are worked out **once**, when there is something to work them out from.
 | `plan.pacing` | what the plan was paced with: `paced`, the `threshold` (its `value`, the `date` it was read, its `source` and its `base`), the `rule` (the race the plan's own rule was read from), the `missing` reason, and the two lines that say it |
 | `plan.entry` | the tier's `requirement`, the plan's own `band`, and the athlete's own `mileage` — **three facts side by side, unranked** |
 | `adopted.week` · `adopted.label` · `adopted.start_date` · `adopted.end_date` | the adopted week's own facts |
-| `adopted.sessions` | the week's sessions: their `date`, `weekday`, `kind`, `method_kind`, `distance`, `pace`, `finish_pace`, `detail`, `label`, `sentence`, `line`, `no_pace` and `lt_last`, and **what happened on their day**: the `actual` distance, the `difference` against the distance planned, the `pace_comparison` and the plain `status` |
+| `adopted.sessions` | the week's sessions: their `date`, `weekday`, `kind`, `method_kind`, `distance`, `pace`, `finish_pace`, `detail`, `label`, `sentence`, `line`, `no_pace` and `lt_last`, and **what happened on their day**: the `actual` distance, the `difference` against the distance planned, the `pace_comparison`, the plain `status`, the `run_kind` and the `kind_comparison` |
 | `adopted.source` · `adopted.source_line` | the plan's own source, and the line that names it |
 | `adopted.pacing` · `adopted.entry` | as the plan's own |
 
@@ -884,6 +884,26 @@ neither done nor not done.
 `pace_comparison` is absent unless the plan gave that session a pace and
 the run had one; the general aerobic day carries a heart-rate band and no
 pace, and it is compared on its distance or on nothing.
+
+**The kind of run is read against the kind the plan prescribed.** A
+session's `run_kind` is what the run on its day turned out to be — "a long
+run" — and its `kind_comparison` is that read against the kind the plan
+prescribed: "a long run · a different kind from the planned session". Both
+are absent when the day held no run, and the comparison is absent when the
+plan's session prescribed no kind to compare against — a rest day, or a
+kind the vocabulary does not name.
+
+**The two kinds are different axes, and the comparison is not a mark.** The
+plan's kind is what the plan prescribed and the run's kind is what the run
+was: the distance comparison beside it stays the neutral one, the
+adherence stays a count ("7 of 8 sessions run"), and nothing here is a
+score, a grade or a verdict.
+
+**A run's kind is read at the time of the question and never stored.** It
+is a function of the run *and* of the week the run sits in — the long-run
+rule reads the week's own distance, its longest run and how many runs it
+holds — so a stored kind would be a value as of a week, and the reader
+would not know which week.
 
 ### The heatmap
 

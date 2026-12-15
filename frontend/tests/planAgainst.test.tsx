@@ -44,6 +44,8 @@ function session(over: Partial<AdoptedSession> = {}): AdoptedSession {
     actual: null,
     difference: null,
     pace_comparison: null,
+    run_kind: null,
+    kind_comparison: null,
     status: null,
     ...over,
   }
@@ -232,6 +234,31 @@ describe('the week against the plan', () => {
       "faster than the plan's 5:00–5:32 /km",
     )
     expect(screen.queryByTestId('plan-against-pace-2026-05-13')).toBeNull()
+  })
+
+  it('names the kind of run that happened against the kind the plan prescribed', async () => {
+    vi.spyOn(api, 'planWeek').mockResolvedValue(
+      week(
+        {},
+        [
+          session({
+            date: '2026-05-12',
+            run_kind: 'an easy run',
+            kind_comparison:
+              'an easy run · a different kind from the planned session',
+          }),
+          // A session whose day held no run: there is no kind to say.
+          session({ date: '2026-05-13', run_kind: null, kind_comparison: null }),
+        ],
+      ),
+    )
+    renderApp('/progress')
+
+    await screen.findByTestId('plan-against-sessions')
+    expect(screen.getByTestId('plan-against-kind-2026-05-12').textContent).toContain(
+      'a different kind from the planned session',
+    )
+    expect(screen.queryByTestId('plan-against-kind-2026-05-13')).toBeNull()
   })
 
   it('puts the entry requirement beside the athlete’s own mileage', async () => {

@@ -1130,6 +1130,19 @@ pub struct AdoptedSessionRow {
     /// carries a heart-rate band and no pace, and a run is never compared
     /// against a pace that is not there.
     pub pace_comparison: Option<String>,
+    /// The kind of run that happened on this session's day.
+    ///
+    /// "a long run" — and absent when the day held no run, or when the
+    /// run's kind could not be read.
+    pub run_kind: Option<String>,
+    /// The kind comparison: what happened against what the plan
+    /// prescribed.
+    ///
+    /// **A statement, not a mark.** The run's kind is a fact about the
+    /// run, the plan's kind is a fact about the plan, and the two are
+    /// different axes: the week says how they stand together and never
+    /// which of them was right.
+    pub kind_comparison: Option<String>,
     /// The plain status of the session: `done`, `not_done` or `planned`.
     ///
     /// Absent for a day that is not a run: a rest day is neither done nor
