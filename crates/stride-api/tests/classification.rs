@@ -209,6 +209,38 @@ fn the_laps_are_read_with_the_file_s_own_bounds() {
 }
 
 #[test]
+fn a_workout_the_watch_recorded_is_a_structured_workout() {
+    // The file carries a workout: a lap, and the step the watch recorded
+    // for it. **No file of the frozen corpus carries one**, so the file is
+    // written here, at run time, and read with the rig's own decoder.
+    let harness = common::Harness::empty("classification-workout");
+    harness.write_race(common::race());
+    harness.write_zone_model(common::zone_model());
+    let mut activity = common::run("a-run-with-a-workout", "2026-05-11", 400.0, 100.0);
+    activity.fit_blob = stride_testkit::fit_workout::write(
+        &[stride_testkit::fit_workout::WorkoutStep {
+            text: "Race goal pace.".to_owned(),
+            // Active.
+            intensity: 0,
+            // A speed target.
+            target_type: 0,
+            target_low: 2_700,
+            target_high: 2_900,
+        }],
+        &[stride_testkit::fit_workout::WorkoutLap {
+            step: Some(0),
+            distance_m: 400,
+            duration_s: 100,
+        }],
+    );
+    let id = harness.write_run(activity);
+
+    let body = harness.ok_get(&format!("/activities/{id}/classification"));
+    assert_eq!(body["rule"].as_str(), Some("workout_steps"));
+    assert_eq!(body["role"].as_str(), Some("quality"));
+}
+
+#[test]
 fn a_run_that_is_not_there_is_not_answered() {
     let harness = common::Harness::empty("classification-missing-run");
     let answer = harness

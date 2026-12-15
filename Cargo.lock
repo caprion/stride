@@ -1422,6 +1422,7 @@ dependencies = [
  "stride-core",
  "stride-ingest",
  "stride-store",
+ "stride-testkit",
  "thiserror 1.0.69",
 ]
 
@@ -1478,6 +1479,7 @@ dependencies = [
  "serde",
  "serde_json",
  "stride-core",
+ "stride-testkit",
  "thiserror 1.0.69",
  "zip",
 ]

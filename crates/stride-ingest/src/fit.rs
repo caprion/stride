@@ -22,6 +22,9 @@ pub const MAX_FIT_RECORDS: usize = 250_000;
 /// The largest number of messages of any kind the decoder will read.
 pub const MAX_FIT_MESSAGES: usize = 500_000;
 
+/// The largest number of workout steps the decoder will read.
+const MAX_WORKOUT_STEPS: usize = 10_000;
+
 /// Seconds between the Unix epoch and the FIT epoch (`1989-12-31T00:00:00Z`).
 const FIT_EPOCH_UNIX: i64 = 631_065_600;
 
@@ -30,7 +33,19 @@ const MESG_SESSION_DATA: u16 = 18;
 const MESG_LAP: u16 = 19;
 const MESG_RECORD: u16 = 20;
 const MESG_DEVICE_INFO: u16 = 23;
+const MESG_WORKOUT_STEP: u16 = 27;
 const TIMESTAMP_DEFINITION_NUMBER: u8 = 253;
+
+/// The FIT `wktStepTarget` enumeration's speed target.
+const WKT_TARGET_SPEED: u8 = 0;
+
+/// The FIT speed target's scale: thousandths of a metre per second.
+///
+/// The decoder reads the values as the file writes them and applies the
+/// scale itself, because the scale belongs to the *target type*: the same
+/// field carries a speed in thousandths of a metre per second, a heart
+/// rate in beats per minute, and a cadence in revolutions per minute.
+const SPEED_TARGET_SCALE: f64 = 1_000.0;
 
 /// A time series over the running samples.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -64,6 +79,49 @@ pub struct FitSample {
     pub heart_rate_bpm: Option<f64>,
     /// Altitude, in metres.
     pub altitude_m: Option<f64>,
+}
+
+/// A workout step, as the watch recorded it.
+///
+/// The watch writes the steps of a structured workout: the step's own
+/// text, how hard the step was, and the pace it asked for. A lap that
+/// belongs to a step carries it.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct FitStep {
+    /// The step's own text, when the watch wrote one.
+    pub text: Option<String>,
+    /// How hard the watch recorded the step to be, when it said.
+    pub intensity: Option<FitStepIntensity>,
+    /// The pace the step asked for, in seconds per kilometre, when it
+    /// asked for one.
+    ///
+    /// A step may ask for a **band** of paces. This is the quick end of
+    /// that band — the pace the step asked for at its fastest — because
+    /// that is the end the classifier compares with the threshold
+    /// ceiling.
+    pub target_pace_s_per_km: Option<f64>,
+}
+
+/// How hard the watch recorded a workout step to be.
+///
+/// The FIT `intensity` enumeration, as the file writes it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum FitStepIntensity {
+    /// Ordinary running.
+    Active,
+    /// A rest step.
+    Rest,
+    /// A warm-up step.
+    Warmup,
+    /// A cool-down step.
+    Cooldown,
+    /// A recovery step.
+    Recovery,
+    /// An interval step.
+    Interval,
+    /// A step the watch records as none of the others.
+    Other,
 }
 
 /// A lap, rebuilt over the running samples in the lap's window.
@@ -103,6 +161,8 @@ pub struct FitLap {
     pub running_distance_m: Option<f64>,
     /// Pace over the running samples, in seconds per kilometre.
     pub pace_s_per_km: Option<f64>,
+    /// The workout step the lap belongs to, when the watch recorded one.
+    pub step: Option<FitStep>,
 }
 
 /// The first and last GPS points of a file.
@@ -745,6 +805,75 @@ struct RawLap {
     max_cadence: Option<f64>,
     total_ascent: Option<f64>,
     total_descent: Option<f64>,
+    /// The workout step the lap belongs to, by the step's own index.
+    ///
+    /// The lap does not name the step; it points at it. The index is
+    /// absent when the lap belongs to no step.
+    wkt_step_index: Option<u16>,
+}
+
+/// A workout step, as the file wrote it.
+#[derive(Debug, Clone)]
+struct RawWorkoutStep {
+    /// The step's own text.
+    text: Option<String>,
+    /// The FIT `intensity` code.
+    intensity: Option<u8>,
+    /// The FIT `wktStepTarget` code.
+    target_type: Option<u8>,
+    /// The custom target's low value, as the file writes it.
+    target_value_low: Option<f64>,
+    /// The custom target's high value, as the file writes it.
+    target_value_high: Option<f64>,
+}
+
+impl RawWorkoutStep {
+    /// The step, as the file's own words.
+    fn decode(&self) -> FitStep {
+        FitStep {
+            text: self.text.clone(),
+            intensity: self.intensity.and_then(step_intensity),
+            target_pace_s_per_km: self.target_pace_s_per_km(),
+        }
+    }
+
+    /// The pace the step asked for, at its quickest.
+    ///
+    /// Only a **speed** target is a pace. A heart-rate or a cadence target
+    /// is not a pace, and reading one as a pace would put a number in the
+    /// answer that the file never wrote.
+    ///
+    /// The band the step asked for runs from the slow speed to the fast
+    /// one, and the quick end of the pace band is the *fast* speed: the
+    /// faster the watch runs, the shorter the pace.
+    fn target_pace_s_per_km(&self) -> Option<f64> {
+        if self.target_type != Some(WKT_TARGET_SPEED) {
+            return None;
+        }
+        let low = self.target_value_low?;
+        let high = self.target_value_high?;
+        if low <= 0.0 || high <= 0.0 {
+            return None;
+        }
+        Some(1_000.0 / (high / SPEED_TARGET_SCALE))
+    }
+}
+
+/// The FIT `intensity` enumeration, as the file writes it.
+///
+/// A code the file writes that the rig does not know is **absent**: the
+/// rig does not guess what an unknown code meant.
+fn step_intensity(code: u8) -> Option<FitStepIntensity> {
+    match code {
+        0 => Some(FitStepIntensity::Active),
+        1 => Some(FitStepIntensity::Rest),
+        2 => Some(FitStepIntensity::Warmup),
+        3 => Some(FitStepIntensity::Cooldown),
+        4 => Some(FitStepIntensity::Recovery),
+        5 => Some(FitStepIntensity::Interval),
+        6 => Some(FitStepIntensity::Other),
+        _ => None,
+    }
 }
 
 #[derive(Debug, Clone, Default)]
@@ -782,6 +911,8 @@ struct Importer<'a> {
     records: Vec<RawRecord>,
     geo: Vec<[f64; 2]>,
     laps: Vec<RawLap>,
+    /// The workout steps, by the index a lap points at.
+    workout_steps: BTreeMap<u16, RawWorkoutStep>,
     activity_summary: Option<RawSession>,
     sport: Option<String>,
     device: Option<String>,
@@ -790,6 +921,7 @@ struct Importer<'a> {
     session_count: usize,
     file_id_count: usize,
     device_info_count: usize,
+    workout_step_count: usize,
 }
 
 impl<'a> Importer<'a> {
@@ -803,6 +935,7 @@ impl<'a> Importer<'a> {
             records: Vec::new(),
             geo: Vec::new(),
             laps: Vec::new(),
+            workout_steps: BTreeMap::new(),
             activity_summary: None,
             sport: None,
             device: None,
@@ -811,6 +944,7 @@ impl<'a> Importer<'a> {
             session_count: 0,
             file_id_count: 0,
             device_info_count: 0,
+            workout_step_count: 0,
         }
     }
 }
@@ -863,7 +997,51 @@ impl VisitMessage for Importer<'_> {
                     max_cadence: scaled(&message, 18, 1.0, 0.0),
                     total_ascent: scaled(&message, 21, 1.0, 0.0),
                     total_descent: scaled(&message, 22, 1.0, 0.0),
+                    // The lap points at its step; it does not name it.
+                    wkt_step_index: message
+                        .number(71)
+                        .filter(|value| *value >= 0.0 && *value <= f64::from(u16::MAX))
+                        .map(|value| value as u16),
                 });
+            }
+            MESG_WORKOUT_STEP => {
+                self.workout_step_count += 1;
+                if self.workout_step_count > MAX_WORKOUT_STEPS {
+                    return Err(FitError::TooManyMessages {
+                        kind: "workout step",
+                        limit: MAX_WORKOUT_STEPS,
+                    });
+                }
+                // The step's own index is the key a lap points at. A step
+                // the file does not index cannot be pointed at, and is
+                // dropped: a step nobody points at is not a step of a lap.
+                let message_index = message
+                    .number(254)
+                    .filter(|value| *value >= 0.0 && *value <= f64::from(u16::MAX))
+                    .map(|value| value as u16);
+                if let Some(message_index) = message_index {
+                    let step = RawWorkoutStep {
+                        text: message
+                            .text(8)
+                            .map(str::trim)
+                            .filter(|value| !value.is_empty())
+                            .map(str::to_owned),
+                        intensity: message
+                            .number(7)
+                            .filter(|value| *value >= 0.0 && *value <= f64::from(u8::MAX))
+                            .map(|value| value as u8),
+                        target_type: message
+                            .number(3)
+                            .filter(|value| *value >= 0.0 && *value <= f64::from(u8::MAX))
+                            .map(|value| value as u8),
+                        // The custom target's values are read as the file
+                        // writes them: the scale belongs to the target
+                        // type, and only the speed target has one.
+                        target_value_low: message.number(5),
+                        target_value_high: message.number(6),
+                    };
+                    self.workout_steps.insert(message_index, step);
+                }
             }
             MESG_SESSION_DATA => {
                 self.session_count += 1;
@@ -1126,7 +1304,12 @@ impl Importer<'_> {
             }
         }
 
-        let (laps, lap_bounds) = build_laps(&self.laps, &segmentation.samples, sport.as_deref());
+        let (laps, lap_bounds) = build_laps(
+            &self.laps,
+            &segmentation.samples,
+            sport.as_deref(),
+            &self.workout_steps,
+        );
         let start_time = start_timestamp_s.and_then(fit_timestamp_to_utc);
         let local_date = start_time.map(|value| value.format("%Y-%m-%d").to_string());
         let day_of_week = start_time.map(|value| value.format("%A").to_string());
@@ -1396,6 +1579,7 @@ fn build_laps(
     raw_laps: &[RawLap],
     classified: &[ClassifiedSample],
     sport: Option<&str>,
+    workout_steps: &BTreeMap<u16, RawWorkoutStep>,
 ) -> (Vec<FitLap>, Vec<f64>) {
     let mut laps = Vec::with_capacity(raw_laps.len());
     let mut lap_bounds = Vec::with_capacity(raw_laps.len());
@@ -1442,6 +1626,13 @@ fn build_laps(
             elapsed_s: round_half_even(cumulative_elapsed, 3),
             running_distance_m: None,
             pace_s_per_km: None,
+            // The step the lap points at, when the file carries one. The
+            // steps are read before the laps are built, so the order the
+            // messages came in does not matter.
+            step: raw
+                .wkt_step_index
+                .and_then(|index| workout_steps.get(&index))
+                .map(RawWorkoutStep::decode),
         });
     }
 

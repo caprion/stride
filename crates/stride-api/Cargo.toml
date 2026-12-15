@@ -30,3 +30,7 @@ thiserror = "1"
 # The fixture-parity test seeds a store with the fixture's own primary keys,
 # which the repositories' upserts do not do: it inserts the rows directly.
 rusqlite = { version = "0.31", features = ["bundled-sqlcipher-vendored-openssl"] }
+# The workout fixture: a FIT file with a workout in it, written at run time.
+# The frozen corpus carries no workout, so the rule that reads one has no
+# file of the corpus to be proven against.
+stride-testkit = { path = "../stride-testkit" }

@@ -621,8 +621,11 @@ The ledger answers against the athlete's **own recorded history**.
   carried the source's own zone minutes.
 * **`longest`** — the run in the period that moved for the longest time.
 * **`repeated`** — the runs the watch recorded as workouts with interval
-  steps. **The watch's own workout steps are not read from the file yet**,
-  so the row is a no value with its reason.
+  steps. The rig reads the watch's own workout steps now — a lap carries
+  the step the watch recorded for it, with the step's own text, its grade
+  and the pace it asked for — but **the step's own name is not read yet,
+  and no file of the corpus carries a workout**, so the row is a no value
+  with its reason.
 * **`source_zones`** · **`source_weeks`** — the watch's own zone minutes,
   over the whole run. They are **never rolled up** into the athlete's own
   bands: the app does not know where those zones started.
