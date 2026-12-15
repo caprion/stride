@@ -340,6 +340,21 @@ export interface AdoptedSession {
    */
   pace_comparison: string | null
   /**
+   * The kind of run that happened on this session's day.
+   *
+   * "a long run" — and nothing at all when the day held no run, or when
+   * the run's kind could not be read.
+   */
+  run_kind: string | null
+  /**
+   * The kind comparison: what happened against what the plan prescribed.
+   *
+   * **A statement, not a mark.** The run's kind is a fact about the run
+   * and the plan's kind is a fact about the plan; the two are different
+   * axes, and the week says how they stand together.
+   */
+  kind_comparison: string | null
+  /**
    * The plain status of the session: done, not done or planned.
    *
    * `null` for a day that is not a run: a rest day is neither done nor

@@ -463,6 +463,13 @@ and the rig says done. With the roles it can say what kind of run actually
 happened against what was prescribed, which is the rig's own Progress
 surface and the one place where the vocabulary pays for itself immediately.
 
+**That is built.** The plan's week reads the kind of the run that happened
+on each of its days and sets it against the kind the plan prescribed: the
+comparison sits beside the distance comparison, it is a **statement and not
+a mark** — the adherence stays a count — and the kind is read at the time of
+the question and never stored, because a role is a function of the run and
+of the week it sits in.
+
 ## What has to be built
 
 ### Core (pure, no I/O)

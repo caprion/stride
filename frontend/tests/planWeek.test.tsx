@@ -44,6 +44,8 @@ const ADOPTED: AdoptedWeek = {
       actual: null,
       difference: null,
       pace_comparison: null,
+      run_kind: null,
+      kind_comparison: null,
       status: null,
     },
     {
@@ -63,6 +65,8 @@ const ADOPTED: AdoptedWeek = {
       actual: null,
       difference: null,
       pace_comparison: null,
+      run_kind: null,
+      kind_comparison: null,
       status: null,
     },
   ],

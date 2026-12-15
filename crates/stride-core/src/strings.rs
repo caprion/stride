@@ -181,7 +181,7 @@ pub struct Entry {
 }
 
 /// The catalogue.
-pub const CATALOGUE: [Entry; 381] = [
+pub const CATALOGUE: [Entry; 389] = [
     // The vitals.
     Entry {
         id: "vital.rest.label",
@@ -2158,6 +2158,61 @@ pub const CATALOGUE: [Entry; 381] = [
         kind: StringKind::Statement,
         role: None,
         template: "{pace} \u{00b7} within the plan's {band}",
+    },
+    // The kinds of run, and the comparison with the kind the plan
+    // prescribed. **A statement, not a mark**: the run's role is what
+    // the classifier read, and the comparison says how that stands
+    // against what the plan asked for — never which of the two was
+    // right.
+    Entry {
+        id: "statement.run.easy",
+        kind: StringKind::Statement,
+        role: None,
+        template: "an easy run",
+    },
+    Entry {
+        id: "statement.run.long",
+        kind: StringKind::Statement,
+        role: None,
+        template: "a long run",
+    },
+    Entry {
+        id: "statement.run.quality",
+        kind: StringKind::Statement,
+        role: None,
+        template: "a quality session",
+    },
+    Entry {
+        id: "statement.run.race",
+        kind: StringKind::Statement,
+        role: None,
+        template: "a race",
+    },
+    Entry {
+        id: "statement.plan.week.kind.same",
+        kind: StringKind::Statement,
+        role: None,
+        template: "{run} \u{00b7} the kind the plan prescribed",
+    },
+    Entry {
+        id: "statement.plan.week.kind.different",
+        kind: StringKind::Statement,
+        role: None,
+        template: "{run} \u{00b7} a different kind from the planned session",
+    },
+    // A baseline is not a prescription: it says what the athlete usually
+    // does, and it is compared in its own words.
+    Entry {
+        id: "statement.plan.week.kind.same.usual",
+        kind: StringKind::Statement,
+        role: None,
+        template: "{run} \u{00b7} the kind of the usual session",
+    },
+    Entry {
+        id: "statement.plan.week.kind.different.usual",
+        kind: StringKind::Statement,
+        role: None,
+        template: "{run} \u{00b7} a different kind from the usual session",
     },
     Entry {
         id: "statement.plan.adoption.choose",

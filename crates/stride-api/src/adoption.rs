@@ -32,7 +32,7 @@ use stride_core::plan::{PlanSource, SessionKind};
 use stride_core::plan_bases::{
     self, AdoptedPlan, AdoptedSession, AdoptedWeek, DateWords, Pacing, PacingSource,
 };
-use stride_core::plan_week::{self, WeekComparison, WeekFact};
+use stride_core::plan_week::{self, WeekComparison, WeekContext, WeekFact};
 use stride_core::training_paces::PaceValue;
 use stride_store::{NewAdoptedPlan, NewAdoptedSession};
 
@@ -104,7 +104,40 @@ pub fn comparison(api: &Api, day: Date) -> ApiResult<WeekComparison> {
     let plan = in_force(api)?;
     let facts = facts_of_week(api, day)?;
     let words = plan.as_ref().map(words_of).unwrap_or_default();
-    Ok(plan_week::compare_week(plan.as_ref(), day, &facts, &words))
+    let context = context_of(api, day)?;
+    Ok(plan_week::compare_week(
+        plan.as_ref(),
+        day,
+        &facts,
+        &words,
+        &context,
+    ))
+}
+
+/// The context the week's runs are read against.
+///
+/// The athlete's own facts: the ladder the paces come from and the
+/// maximum heart rate the bands are read against. The week itself is not
+/// here — a run's kind is a function of the week it sits in, and the
+/// week is read from the runs themselves.
+fn context_of(api: &Api, day: Date) -> ApiResult<WeekContext> {
+    let facts = crate::athlete::Facts::read(api, day)?;
+    // The athlete's **declared** race: the one they pointed at. A run is
+    // that race when it is that distance on that day, so a run that merely
+    // looks like a race is not one.
+    let declared_race = facts
+        .race
+        .as_ref()
+        .map(|race| stride_core::classify::DeclaredRace {
+            distance_m: race.distance_m,
+            date: race.date,
+        });
+    Ok(WeekContext {
+        ladder: Some(facts.ladder()),
+        max_heart_rate: facts.max_heart_rate(),
+        declared_race,
+        median_steady_pace_s: None,
+    })
 }
 
 /// The runs of the week that holds a day, as the plan's week reads them.
@@ -112,6 +145,9 @@ pub fn comparison(api: &Api, day: Date) -> ApiResult<WeekComparison> {
 /// **One fact per day that held a run**: the distance of that day's
 /// running and the pace of it. A day with no run is not in the list —
 /// absence is not a zero.
+///
+/// The day's **runs** ride with the day: the classifier reads a run from
+/// its samples and its laps, and those come from the run's own file.
 fn facts_of_week(api: &Api, day: Date) -> ApiResult<Vec<WeekFact>> {
     let start = crate::routes::week_start(day);
     let end = start.add_days(6);
@@ -122,32 +158,96 @@ fn facts_of_week(api: &Api, day: Date) -> ApiResult<Vec<WeekFact>> {
 
     // The days that held a run, in date order: the distance of the day
     // and the pace of it, both from the day's own totals.
-    let mut days: Vec<(Date, f64, f64)> = Vec::new();
+    let mut days: Vec<(Date, f64, f64, Vec<stride_core::classify::RunFacts>)> = Vec::new();
     for run in runs.iter() {
         let date = match Date::parse(&run.local_date) {
             Some(date) => date,
             None => continue,
         };
-        match days.iter_mut().find(|(held, _, _)| *held == date) {
-            Some((_, distance_m, moving_time_s)) => {
+        let one = run_facts(api, run);
+        match days.iter_mut().find(|(held, _, _, _)| *held == date) {
+            Some((_, distance_m, moving_time_s, facts)) => {
                 *distance_m += run.distance_m;
                 *moving_time_s += run.moving_time_s;
+                facts.push(one);
             }
-            None => days.push((date, run.distance_m, run.moving_time_s)),
+            None => days.push((date, run.distance_m, run.moving_time_s, vec![one])),
         }
     }
-    days.sort_by_key(|(date, _, _)| *date);
+    days.sort_by_key(|(date, _, _, _)| *date);
 
     Ok(days
         .into_iter()
-        .map(|(date, distance_m, moving_time_s)| {
+        .map(|(date, distance_m, moving_time_s, facts)| {
             WeekFact::new(
                 date,
                 Some(distance_m),
                 crate::routes::pace_of(distance_m, moving_time_s),
             )
+            .with_runs(facts)
         })
         .collect())
+}
+
+/// One run, as the classifier reads it.
+///
+/// **The file is the source of truth.** The samples and the laps come from
+/// the run's own file when it can be decoded, and a run whose file cannot
+/// be read keeps its own totals and carries no samples — the classifier
+/// then reads the run on what it has, and never on what it does not.
+fn run_facts(api: &Api, run: &stride_store::ActivitySummary) -> stride_core::classify::RunFacts {
+    use stride_core::classify::{Lap, RunFacts, Sample};
+
+    let decoded = crate::routes::series::decoded(api, run.id);
+    let (samples, laps) = match decoded.as_ref() {
+        None => (Vec::new(), Vec::new()),
+        Some(activity) => {
+            let samples: Vec<Sample> = activity
+                .samples
+                .iter()
+                .map(|sample| Sample {
+                    elapsed_s: sample.elapsed_s,
+                    distance_m: sample.distance_m,
+                    speed_ms: sample.speed_ms,
+                    heart_rate_bpm: sample.heart_rate_bpm,
+                })
+                .collect();
+            // The laps are read in order, and each one starts where the
+            // last ended: the file's own lap bound is the end of the lap.
+            let mut laps: Vec<Lap> = Vec::with_capacity(activity.laps.len());
+            let mut start_s = 0.0;
+            let mut start_distance_m = 0.0;
+            for (index, lap) in activity.laps.iter().enumerate() {
+                laps.push(Lap {
+                    index: index + 1,
+                    start_s,
+                    start_distance_m,
+                    duration_s: lap.duration_s,
+                    distance_m: lap.distance_m,
+                    avg_heart_rate_bpm: lap.avg_hr.map(|rate| rate as f64),
+                    // The rig's decoder does not read the watch's own
+                    // workout steps, so a lap carries none.
+                    step: None,
+                });
+                // The file's own lap bound is the **end** of the lap, so
+                // the next lap starts there.
+                start_s = lap.elapsed_s;
+                start_distance_m += lap.distance_m;
+            }
+            (samples, laps)
+        }
+    };
+
+    RunFacts {
+        distance_m: run.distance_m,
+        moving_s: run.moving_time_s,
+        avg_heart_rate_bpm: run.avg_hr,
+        name: run.name.clone(),
+        date: Date::parse(&run.local_date),
+        samples,
+        laps,
+        override_role: None,
+    }
 }
 
 /// The stored plan, as the core reads it.
@@ -578,6 +678,12 @@ fn session_row(
         actual: against.and_then(|entry| crate::render::distance(entry.actual_distance_m)),
         difference: against.and_then(|entry| entry.difference.clone()),
         pace_comparison: against.and_then(|entry| entry.pace.clone()),
+        run_kind: against
+            .and_then(|entry| entry.kind.as_ref())
+            .and_then(|kind| kind.kind.clone()),
+        kind_comparison: against
+            .and_then(|entry| entry.kind.as_ref())
+            .and_then(|kind| kind.comparison.clone()),
         status: against
             .and_then(|entry| entry.status)
             .map(crate::plan::status_name)
