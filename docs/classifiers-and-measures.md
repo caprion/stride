@@ -117,19 +117,56 @@ executable half is `stride-mvp/test/semantics.test.ts` — **one synthetic run
 per rule**, asserting the rule, the role and the evidence. Those cases are
 the fixtures the port is written against.
 
-### What the reference has that the vocabulary does not
+### What the reference has that the vocabulary did not — and what the athlete decided
 
-One kind the lab's roles do not carry: **a faster run**. The reference
-defines it as 45 s/km or more quicker than the window's median steady pace.
-On the athlete's own history that is **three runs** — and today they are
-labelled `easy` or `long run`. Whether the product grows a fifth role for it
-is an open decision, and the number that bears on it is small.
+Two decisions the athlete has made, carried into the lab first and then
+ported here. They are recorded here because the measure engine reads them.
 
-The other gap is the one the reference itself names: **a race is only a race
-when it is marked**. Six runs are called races by the distance-and-effort
-rule and one race is the athlete's own declaration, so the honest answer
-says how many were inferred and how many were declared, and the size of the
-blind spot is stated rather than hidden.
+#### 1. A faster run — a reading, not a fifth role
+
+The reference has a kind the lab's roles do not carry: **a faster run** — a
+run at least **45 s/km quicker than the window's median steady pace**. Before
+the race rule changed, that was **three runs** on the athlete's own history,
+and they were labelled `easy` or `long run`.
+
+**The decision: the role does not change, and the decision carries the
+reading beside it.** "Faster than the usual steady pace" — a fact, with the
+numbers in the evidence ("49 s/km quicker than the median steady pace
+7:10 /km"). A faster run is still an easy run or a long run; the reading says
+what it was in the window it is judged in.
+
+The median steady pace is a **window** statistic, so it is not the
+classifier's to derive: the classifier's context gains it, the way it gains
+the week's facts, and the caller passes it in. It is therefore never stored
+— a reading belongs to the window it was answered in.
+
+Only the runs the steady measure measures carry the reading: the steady
+measure leaves out races and quality sessions, so neither is read against
+the usual steady pace.
+
+#### 2. A race is a race when it was declared
+
+The reference is explicit: *"A race is recognised only when it was marked as
+one. Many older runs were never marked, so a race among them is counted as a
+steady run."*
+
+**The decision: the same.** The race rule reads the athlete's **declared**
+race — its distance and its day — and a run is that race when it is the same
+distance, within three per cent, on the declared day. The rig already holds
+the declaration (`race_observations`), so the classifier's context gains the
+declared race the run is judged against.
+
+An **inferred** race — a standard distance at race pace or race effort that
+was never declared — is **not** a race. It falls through to the rules below
+(a 10K at race pace is usually a threshold session; a slow one is an easy
+run), and the decision says so in its evidence: "looked like a 10K at 5:31
+/km, and no race was declared for that day".
+
+**The blind spot stays visible.** The decision carries it, so the app can
+say how many runs looked like a race and were never declared — the promise
+this document already made. On the athlete's own history the race rule used
+to decide six runs and one of them was the declaration: **five looked like a
+race and were never declared**.
 
 ### `steady` — the measure's definition, not a role
 
@@ -239,6 +276,29 @@ already machine-checked:
 - **Every missing value stays missing.** A run with no heart-rate reading is
   not a run with a heart rate of zero; it is a run that does not count
   towards that measure, and the answer says how many runs that was.
+
+### The kinds a measure groups by
+
+"Cadence by year, split by kind" needs a **kind**, and the kinds are
+**exclusive**: a run is one kind, and the order they are decided in is
+written down where the measure engine reads it —
+`stride_core::classify::KIND_ORDER`:
+
+> **race → long run → quality → faster run → easy**
+
+- a **race** is a race, whatever else it is;
+- a **long run** is a long run — a long run that is also faster than the
+  usual steady pace is a long run, and it still carries the reading;
+- a **quality** session is the hard work: it is neither an easy run nor a
+  faster easy run;
+- a **faster run** is an easy run that carried the reading;
+- the **rest are easy**.
+
+The rig's own `quality` role sits between the long run and the faster run
+because a hard session must not be counted as an easy run; the reference's
+kinds are exclusive too, and it has no quality role of its own. The kinds
+are computed at read time with the role, from the same decision — never
+stored.
 
 ## The measures worth building, and what each needs
 
@@ -411,11 +471,12 @@ surface and the one place where the vocabulary pays for itself immediately.
   classifier**, not a new one. The contract is
   `stride-mvp/docs/classifier-semantics.md`; the fixtures are
   `stride-mvp/test/semantics.test.ts`, one synthetic run per rule. The
-  eight rules, the five things a decision carries (role, sublabel,
+  eight rules, the things a decision carries (role, sublabel, reading,
   confidence, evidence, checks) and the week the long-run rule reads are
   ported as they are. The rig adds what the lab does not have: the
-  **quarter split** and the **faster run** (the one kind the reference has
-  and the roles do not).
+  **quarter split**. The **faster run** is not a fifth role: it is the
+  reading beside the role, and the **kinds** are the exclusive order the
+  measure engine groups by.
 - `crates/stride-core/src/measure.rs` — the engine: metric, filter,
   aggregate, window, comparison, grouping, and the answer's shape (series,
   comparison series, sample size).
@@ -486,12 +547,17 @@ These belong to the athlete, and each one changes what gets built:
 2. ~~**The steady tolerance**~~ — **no longer needed**: the steady rule is
    the lab's, and it is measured against the athlete's own heart-rate band
    rather than against an invented tolerance.
-3. **The faster run** — the one kind the reference has and the roles do not.
-   It touches **three runs** on the athlete's own history. Does the product
-   grow a fifth role, or does the "easy" role carry the reading?
-4. **What counts as a race** — only typed races, as the reference does, or
-   also runs the athlete marked afterwards? Six runs are inferred today and
-   one is declared; the answer should say how big the blind spot is.
+3. ~~**The faster run**~~ — **answered**: the role does not change, and the
+   decision carries the reading "Faster than the usual steady pace" beside
+   it. The window's median steady pace is passed into the classifier's
+   context, the way the week's facts are. The kinds are exclusive and
+   ordered: race → long run → quality → faster run → easy.
+4. ~~**What counts as a race**~~ — **answered**: a race is a race when it was
+   declared. The race rule reads the athlete's declared race — its distance
+   and its day — and an inferred race is not a race: it falls through to the
+   rules below and says so in its evidence. The blind spot rides on the
+   decision, so the app can say how many runs looked like a race and were
+   never declared.
 5. **Pace at your usual heart rate** — the reference's companion measure. It
    needs the (HR, pace) pair per run, and the rig has a standing rule never
    to convert pace↔HR. Is a measure over *observed pairs* a conversion? (The
