@@ -13,8 +13,8 @@ pub mod segment;
 
 pub use fit::{
     decode_fit, manufacturer_name, normalise_sport, parse_fit, running_cadence, sport_name,
-    FitActivity, FitError, FitLap, FitSample, GeoPoints, Stream, MAX_FIT_INPUT_BYTES,
-    MAX_FIT_RECORDS,
+    FitActivity, FitError, FitLap, FitSample, FitStep, FitStepIntensity, GeoPoints, Stream,
+    MAX_FIT_INPUT_BYTES, MAX_FIT_RECORDS,
 };
 pub use garmin::{
     extract_fit, GarminClient, GarminError, HttpMethod, HttpRequest, HttpResponse, HttpTransport,

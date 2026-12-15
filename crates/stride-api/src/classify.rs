@@ -18,9 +18,9 @@
 //! be read keeps its own totals and carries no samples — the classifier
 //! then reads the run on what it has, and never on what it does not.
 
-use stride_core::classify::{Lap, RunFacts, Sample};
+use stride_core::classify::{Lap, RunFacts, Sample, Step, StepIntensity};
 use stride_core::date::Date;
-use stride_ingest::{FitActivity, FitLap};
+use stride_ingest::{FitActivity, FitLap, FitStep, FitStepIntensity};
 
 use crate::state::Api;
 
@@ -92,14 +92,38 @@ fn laps_of(activity: &FitActivity) -> Vec<Lap> {
                 duration_s: lap.duration_s,
                 distance_m,
                 avg_heart_rate_bpm: lap.avg_hr.map(|rate| rate as f64),
-                // The rig's decoder does not read the watch's own workout
-                // steps, so a lap carries none.
-                step: None,
+                // The step the file recorded for this lap, when it
+                // recorded one.
+                step: lap.step.as_ref().map(step_of),
             };
             start_distance_m += distance_m;
             lap
         })
         .collect()
+}
+
+/// The step, as the classifier reads it.
+///
+/// **The classifier's vocabulary has five words and the file has seven.**
+/// The file's *interval* and *other* steps, and a step the file did not
+/// grade at all, are ordinary work to the classifier — which is how the
+/// rules read them: nothing about a step's grade takes it out of the hard
+/// work but a recovery, a warm-up or a cool-down.
+fn step_of(step: &FitStep) -> Step {
+    Step {
+        text: step.text.clone().unwrap_or_default(),
+        intensity: match step.intensity {
+            Some(FitStepIntensity::Rest) => StepIntensity::Rest,
+            Some(FitStepIntensity::Recovery) => StepIntensity::Recovery,
+            Some(FitStepIntensity::Warmup) => StepIntensity::Warmup,
+            Some(FitStepIntensity::Cooldown) => StepIntensity::Cooldown,
+            Some(FitStepIntensity::Active)
+            | Some(FitStepIntensity::Interval)
+            | Some(FitStepIntensity::Other)
+            | None => StepIntensity::Active,
+        },
+        target_pace_s_per_km: step.target_pace_s_per_km,
+    }
 }
 
 /// The lap's own distance.
