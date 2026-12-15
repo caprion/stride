@@ -3126,6 +3126,28 @@ the comparison default, the steady tolerance, what counts as a race, whether
 a pace-at-usual-heart-rate measure is a conversion, and whether the fuel log
 is in or out — are the user's to give, and each one changes what gets built.
 
+### The two decisions given (2026-12-15)
+
+**A faster run is a reading, not a fifth role.** The reference's kind — a run
+at least 45 s/km quicker than the window's median steady pace — rides beside
+the role: the role still says what the run was, and the reading says what it
+was in the window it is judged in. The median steady pace is a window
+statistic, so it is passed into the classifier's context with the week's
+facts and never stored.
+
+**A race is a race when it was declared.** The race rule reads the athlete's
+declared race — its distance and its day — and an inferred race is not a
+race: it falls through to the rules below and says so in its evidence. The
+blind spot — the runs that looked like a race and were never declared — rides
+on the decision, so the app can say how big it is.
+
+The kinds a measure groups by are exclusive and ordered: **race → long run →
+quality → faster run → easy**. A long run that is also faster than the
+usual steady pace is a long run.
+
+The lab is the contract (`stride-mvp/docs/classifier-semantics.md`), and the
+rig's core is the port of it (`crates/stride-core/src/classify.rs`).
+
 ---
 
 ### Amendment — the classifier's route (2026-12-16)

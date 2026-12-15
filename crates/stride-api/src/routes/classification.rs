@@ -78,12 +78,25 @@ pub fn classification(api: &Api, request: &Request) -> ApiResult<Value> {
     // The week the run sits in: the long-run rule reads it.
     let week = week_of(api, &summary.local_date)?;
 
+    // The athlete's **declared** race: a run is a race when it is that
+    // distance on that day, so a run that only looks like one is not one.
+    let declared_race = facts
+        .race
+        .as_ref()
+        .map(|race| stride_core::classify::DeclaredRace {
+            distance_m: race.distance_m,
+            date: race.date,
+        });
     let context = ClassifyContext {
         ladder: Some(ladder.clone()),
         max_heart_rate: facts.max_heart_rate(),
         week_distance_m: week.distance_m,
         week_longest_m: week.longest_m,
         week_runs: week.runs,
+        declared_race,
+        // The window's median steady pace is the measure engine's own
+        // statistic (STR-2); until it exists, a run is not read against it.
+        median_steady_pace_s: None,
     };
     let decision = stride_core::classify::classify(&run_facts, &context);
 

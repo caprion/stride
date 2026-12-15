@@ -181,7 +181,7 @@ pub struct Entry {
 }
 
 /// The catalogue.
-pub const CATALOGUE: [Entry; 388] = [
+pub const CATALOGUE: [Entry; 390] = [
     // The vitals.
     Entry {
         id: "vital.rest.label",
@@ -2511,16 +2511,28 @@ pub const CATALOGUE: [Entry; 388] = [
         template: "no heart rate recorded",
     },
     Entry {
-        id: "statement.classifier.evidence.race.distance",
+        id: "statement.classifier.evidence.race.declared",
         kind: StringKind::Statement,
         role: None,
-        template: "{distance} matches the {race} distance",
+        template: "you declared this race: {distance} on {date}",
     },
     Entry {
-        id: "statement.classifier.evidence.race.pace",
+        id: "statement.classifier.reading.faster",
         kind: StringKind::Statement,
         role: None,
-        template: "pace {pace} vs the {race} equivalent {equivalent}",
+        template: "Faster than the usual steady pace",
+    },
+    Entry {
+        id: "statement.classifier.evidence.faster",
+        kind: StringKind::Statement,
+        role: None,
+        template: "{delta} s/km quicker than the median steady pace {pace}",
+    },
+    Entry {
+        id: "statement.classifier.evidence.undeclared_race",
+        kind: StringKind::Statement,
+        role: None,
+        template: "looked like a {race} at {pace}, and no race was declared for that day",
     },
     Entry {
         id: "statement.classifier.evidence.steps",

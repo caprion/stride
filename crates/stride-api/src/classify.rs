@@ -19,6 +19,7 @@
 //! then reads the run on what it has, and never on what it does not.
 
 use stride_core::classify::{Lap, RunFacts, Sample};
+use stride_core::date::Date;
 use stride_ingest::{FitActivity, FitLap};
 
 use crate::state::Api;
@@ -38,6 +39,8 @@ pub fn run_facts(api: &Api, run: &stride_store::ActivitySummary) -> RunFacts {
         moving_s: run.moving_time_s,
         avg_heart_rate_bpm: run.avg_hr,
         name: run.name.clone(),
+        // The run's own day: the declared race is read against it.
+        date: Date::parse(&run.local_date),
         samples,
         laps,
         // The rig stores no workout type the athlete set by hand, so the

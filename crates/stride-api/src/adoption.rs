@@ -122,9 +122,21 @@ pub fn comparison(api: &Api, day: Date) -> ApiResult<WeekComparison> {
 /// week is read from the runs themselves.
 fn context_of(api: &Api, day: Date) -> ApiResult<WeekContext> {
     let facts = crate::athlete::Facts::read(api, day)?;
+    // The athlete's **declared** race: the one they pointed at. A run is
+    // that race when it is that distance on that day, so a run that merely
+    // looks like a race is not one.
+    let declared_race = facts
+        .race
+        .as_ref()
+        .map(|race| stride_core::classify::DeclaredRace {
+            distance_m: race.distance_m,
+            date: race.date,
+        });
     Ok(WeekContext {
         ladder: Some(facts.ladder()),
         max_heart_rate: facts.max_heart_rate(),
+        declared_race,
+        median_steady_pace_s: None,
     })
 }
 

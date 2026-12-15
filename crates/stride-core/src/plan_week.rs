@@ -35,7 +35,7 @@
 //! There is no clock here: the day is an argument, and the facts of the
 //! week are the caller's.
 
-use crate::classify::{self, ClassifyContext, RunFacts, RunRole};
+use crate::classify::{self, ClassifyContext, DeclaredRace, RunFacts, RunRole};
 use crate::date::Date;
 use crate::plan::{distance_comparison, PlanSource, SessionKind, SessionStatus};
 use crate::plan_bases::{
@@ -130,6 +130,16 @@ pub struct WeekContext {
     pub ladder: Option<Ladder>,
     /// The athlete's maximum heart rate.
     pub max_heart_rate: Option<f64>,
+    /// The race the athlete declared: its distance and its day.
+    ///
+    /// A run is that race when it is that distance, on that day — so a
+    /// declared race is a race, and a run that only looks like one is not.
+    pub declared_race: Option<DeclaredRace>,
+    /// The window's median steady pace, in seconds per kilometre.
+    ///
+    /// The statistic the faster-run reading is read against. It is a
+    /// window's own measure, so it is passed in rather than computed here.
+    pub median_steady_pace_s: Option<f64>,
 }
 
 /// The plan's week: its label and its days.
@@ -419,6 +429,8 @@ fn kinds_of(facts: &[WeekFact], context: &WeekContext) -> Vec<(Date, Option<RunR
         week_distance_m,
         week_longest_m,
         week_runs,
+        median_steady_pace_s: context.median_steady_pace_s,
+        declared_race: context.declared_race,
     };
     facts
         .iter()

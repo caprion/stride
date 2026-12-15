@@ -88,6 +88,8 @@ fn context() -> WeekContext {
     WeekContext {
         ladder: Some(ladder(&input)),
         max_heart_rate: Some(190.0),
+        declared_race: None,
+        median_steady_pace_s: None,
     }
 }
 
@@ -114,6 +116,7 @@ fn run(distance_m: f64, moving_s: f64, laps: Vec<Lap>) -> RunFacts {
         moving_s,
         avg_heart_rate_bpm: Some(150.0),
         name: "a run".to_string(),
+        date: Some(date("2026-10-13")),
         samples: Vec::new(),
         laps,
         override_role: None,
