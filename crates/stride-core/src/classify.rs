@@ -67,7 +67,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::date::Date;
 use crate::strings;
-use crate::training_paces::{HeartRateBand, Ladder, PaceBand, Rule, RungKind};
+use crate::training_paces::{BandBasis, HeartRateBand, Ladder, PaceBand, Rule, RungKind};
 use crate::units;
 use crate::vo2;
 
@@ -1576,18 +1576,36 @@ fn band_edge(band: HeartRateBand, edge: Edge) -> String {
 }
 
 /// The share of the maximum a band's edge stands for.
+///
+/// The band is a share of the athlete's maximum heart rate, so the edge's
+/// share is that edge read against the maximum the band was computed on.
 fn band_share(band: HeartRateBand, edge: Edge) -> String {
-    let (from, to) = match band {
+    let (value, max_hr) = match band {
         HeartRateBand::Range {
-            from_bpm, to_bpm, ..
-        } => (from_bpm, to_bpm),
-        HeartRateBand::Below { below_bpm, .. } => (0.0, below_bpm),
+            from_bpm,
+            to_bpm,
+            basis,
+        } => (
+            match edge {
+                Edge::Low => from_bpm,
+                Edge::High => to_bpm,
+            },
+            basis_max_hr(&basis),
+        ),
+        HeartRateBand::Below { below_bpm, basis } => (below_bpm, basis_max_hr(&basis)),
     };
-    let value = match edge {
-        Edge::Low => from,
-        Edge::High => to,
-    };
-    units::format_decimal(value, 0)
+    match max_hr {
+        Some(max_hr) if max_hr > 0.0 => units::format_decimal(value / max_hr * 100.0, 0),
+        _ => units::format_decimal(value, 0),
+    }
+}
+
+/// The maximum heart rate a band was computed on.
+fn basis_max_hr(basis: &BandBasis) -> Option<f64> {
+    match basis {
+        BandBasis::MaxHeartRate { max_hr } => Some(*max_hr),
+        BandBasis::Reserve { max_hr, .. } => Some(*max_hr),
+    }
 }
 
 /// The ceiling of a band, as the surface prints it.

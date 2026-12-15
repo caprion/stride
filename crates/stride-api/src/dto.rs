@@ -644,6 +644,95 @@ pub struct ZoneModelFloors {
     pub zone5: RenderedValue,
 }
 
+// ------------------------------------------------------------ classification
+
+/// What kind of run a run was.
+///
+/// **A role is a description, not a verdict.** It says what the run was,
+/// and the evidence says why: the numbers the rule was read against, and
+/// the band each one was measured against. There is no score and no
+/// grade, and the role is **computed on read** — it is a function of the
+/// run *and* the week it sits in, so it is never stored.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct RunClassification {
+    /// The run's id.
+    pub activity_id: i64,
+    /// The run's own day, in the athlete's calendar.
+    pub local_date: String,
+    /// The role the run was given: "easy", "long", "quality", "race".
+    ///
+    /// The key is the core's own name for the role, so a role the
+    /// vocabulary grows later travels under its own name.
+    pub role: String,
+    /// The finer reading inside the role, in the core's own words.
+    pub sublabel: Option<String>,
+    /// How much the evidence supports the decision: "high", "medium" or
+    /// "low".
+    pub confidence: String,
+    /// The rule that decided it: the first rule of the cascade that
+    /// matched.
+    pub rule: String,
+    /// The sentences that say why, in the core's own words.
+    pub evidence: Vec<String>,
+    /// The measurements, beside the bands they were read against.
+    pub checks: Vec<ClassificationCheck>,
+    /// The week the run sits in — the context the decision was read in.
+    pub week: ClassificationWeek,
+    /// The line the decision was read against, in the core's own words.
+    pub source: Option<String>,
+    /// The lines behind a click: the race the paces come from and the zone
+    /// model the bands come from.
+    pub sources: Vec<SourceLine>,
+    /// What the ladder could not read, in the core's own words.
+    ///
+    /// **Empty when the ladder reads.** A run with no race and no zone
+    /// model is still classified: the rules that read the ladder say so,
+    /// and nothing is guessed.
+    pub missing: Vec<String>,
+    /// When this answer was produced.
+    pub generated_at: String,
+}
+
+/// One measured value beside the band it was read against.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct ClassificationCheck {
+    /// What was measured, in the core's own words.
+    pub what: String,
+    /// The band it was read against.
+    pub range: String,
+    /// The measurement.
+    pub actual: String,
+    /// Where the measurement sits against the band: "inside", "above",
+    /// "below", "faster" or "slower".
+    pub position: String,
+    /// A note the measurement earned, when it earned one.
+    pub note: Option<String>,
+    /// Where the band comes from.
+    pub cite: String,
+}
+
+/// The week a run sits in.
+///
+/// The long-run rule reads the week, so the week is part of the decision's
+/// context and travels with it. It is a **query over the stored
+/// activities**, never a stored fact: the week a run sits in is the week
+/// the store holds now.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct ClassificationWeek {
+    /// The Monday the week starts on.
+    pub from: String,
+    /// The Sunday the week ends on.
+    pub to: String,
+    /// The week's distance, as the core renders it.
+    pub distance: RenderedValue,
+    /// The distance of the week's longest run, as the core renders it.
+    pub longest: RenderedValue,
+    /// How many runs the week holds.
+    pub runs: i64,
+    /// The week, in the core's own words.
+    pub line: String,
+}
+
 // ---------------------------------------------------------------- the film
 
 /// One sample of a run's film.

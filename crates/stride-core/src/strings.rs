@@ -181,7 +181,7 @@ pub struct Entry {
 }
 
 /// The catalogue.
-pub const CATALOGUE: [Entry; 389] = [
+pub const CATALOGUE: [Entry; 390] = [
     // The vitals.
     Entry {
         id: "vital.rest.label",
@@ -2706,13 +2706,13 @@ pub const CATALOGUE: [Entry; 389] = [
         id: "statement.classifier.check.easy.range",
         kind: StringKind::Statement,
         role: None,
-        template: "{lo}–{hi} bpm ({lo_pct}–{hi_pct} % of max)",
+        template: "{lo}–{hi} ({lo_pct}–{hi_pct} % of max)",
     },
     Entry {
         id: "statement.classifier.check.recovery.range",
         kind: StringKind::Statement,
         role: None,
-        template: "under {hi} bpm (< {hi_pct} % of max)",
+        template: "under {hi} (< {hi_pct} % of max)",
     },
     Entry {
         id: "statement.classifier.check.easy.above",
@@ -2737,6 +2737,14 @@ pub const CATALOGUE: [Entry; 389] = [
         kind: StringKind::Statement,
         role: None,
         template: "within the +5 % threshold tolerance",
+    },
+    // The week the run sits in: the long-run rule reads it, so the answer
+    // names it.
+    Entry {
+        id: "statement.classifier.week",
+        kind: StringKind::Statement,
+        role: None,
+        template: "the week of {day} — {distance}, longest {longest}",
     },
 ];
 
