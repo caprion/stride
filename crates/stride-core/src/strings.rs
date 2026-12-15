@@ -181,7 +181,7 @@ pub struct Entry {
 }
 
 /// The catalogue.
-pub const CATALOGUE: [Entry; 337] = [
+pub const CATALOGUE: [Entry; 379] = [
     // The vitals.
     Entry {
         id: "vital.rest.label",
@@ -2417,6 +2417,259 @@ pub const CATALOGUE: [Entry; 337] = [
         kind: StringKind::Status,
         role: None,
         template: "no workout steps — a run's average pace is not a repetition",
+    },
+    // The classifier: what a run was, and why.
+    Entry {
+        id: "statement.classifier.evidence.marked",
+        kind: StringKind::Statement,
+        role: None,
+        template: "You set this workout type manually.",
+    },
+    Entry {
+        id: "statement.classifier.sublabel.marked",
+        kind: StringKind::Statement,
+        role: None,
+        template: "Marked by you",
+    },
+    Entry {
+        id: "statement.classifier.evidence.facts",
+        kind: StringKind::Statement,
+        role: None,
+        template: "{distance} at {pace}",
+    },
+    Entry {
+        id: "statement.classifier.evidence.facts.hr",
+        kind: StringKind::Statement,
+        role: None,
+        template: "{distance} at {pace}, average HR {hr} ({share} % of max)",
+    },
+    Entry {
+        id: "statement.classifier.evidence.hr",
+        kind: StringKind::Statement,
+        role: None,
+        template: "average HR {hr} ({share} % of max)",
+    },
+    Entry {
+        id: "statement.classifier.evidence.hr.none",
+        kind: StringKind::Statement,
+        role: None,
+        template: "no heart rate recorded",
+    },
+    Entry {
+        id: "statement.classifier.evidence.race.distance",
+        kind: StringKind::Statement,
+        role: None,
+        template: "{distance} matches the {race} distance",
+    },
+    Entry {
+        id: "statement.classifier.evidence.race.pace",
+        kind: StringKind::Statement,
+        role: None,
+        template: "pace {pace} vs the {race} equivalent {equivalent}",
+    },
+    Entry {
+        id: "statement.classifier.evidence.steps",
+        kind: StringKind::Statement,
+        role: None,
+        template: "{count} structured work steps ({distance} in {duration} at {pace})",
+    },
+    Entry {
+        id: "statement.classifier.evidence.steps.source",
+        kind: StringKind::Statement,
+        role: None,
+        template: "found from your watch workout steps",
+    },
+    Entry {
+        id: "statement.classifier.evidence.steps.block",
+        kind: StringKind::Statement,
+        role: None,
+        template: "{distance} of steady work ({duration} at {pace})",
+    },
+    Entry {
+        id: "statement.classifier.evidence.vo2",
+        kind: StringKind::Statement,
+        role: None,
+        template: "{count} fast efforts averaging {pace} (VO2max target {band})",
+    },
+    Entry {
+        id: "statement.classifier.evidence.vo2.laps",
+        kind: StringKind::Statement,
+        role: None,
+        template: "found in your recorded laps",
+    },
+    Entry {
+        id: "statement.classifier.evidence.vo2.rolling",
+        kind: StringKind::Statement,
+        role: None,
+        template: "detected from rolling pace",
+    },
+    Entry {
+        id: "statement.classifier.evidence.lt",
+        kind: StringKind::Statement,
+        role: None,
+        template: "{duration} at {pace} across {count} sustained blocks",
+    },
+    Entry {
+        id: "statement.classifier.evidence.lt.band",
+        kind: StringKind::Statement,
+        role: None,
+        template: "threshold band {band}, up to {tolerance}",
+    },
+    Entry {
+        id: "statement.classifier.evidence.progression",
+        kind: StringKind::Statement,
+        role: None,
+        template: "finished with {distance} at {pace}",
+    },
+    Entry {
+        id: "statement.classifier.evidence.long.time",
+        kind: StringKind::Statement,
+        role: None,
+        template: "{duration} moving (>= 75 min)",
+    },
+    Entry {
+        id: "statement.classifier.evidence.long.week",
+        kind: StringKind::Statement,
+        role: None,
+        template: "longest run of the week ({share} of the week's distance, {duration})",
+    },
+    Entry {
+        id: "statement.classifier.evidence.pace",
+        kind: StringKind::Statement,
+        role: None,
+        template: "pace {pace}",
+    },
+    Entry {
+        id: "statement.classifier.evidence.strides",
+        kind: StringKind::Statement,
+        role: None,
+        template: "{count} short bursts (8-60 s) at fast pace",
+    },
+    Entry {
+        id: "statement.classifier.evidence.strides.overall",
+        kind: StringKind::Statement,
+        role: None,
+        template: "overall average {pace}",
+    },
+    Entry {
+        id: "statement.classifier.sublabel.hills",
+        kind: StringKind::Statement,
+        role: None,
+        template: "Hill repeats",
+    },
+    Entry {
+        id: "statement.classifier.sublabel.time_trial",
+        kind: StringKind::Statement,
+        role: None,
+        template: "Time trial",
+    },
+    Entry {
+        id: "statement.classifier.sublabel.mixed",
+        kind: StringKind::Statement,
+        role: None,
+        template: "Mixed intervals",
+    },
+    Entry {
+        id: "statement.classifier.sublabel.tempo",
+        kind: StringKind::Statement,
+        role: None,
+        template: "Tempo / LT",
+    },
+    Entry {
+        id: "statement.classifier.sublabel.structured",
+        kind: StringKind::Statement,
+        role: None,
+        template: "Structured workout",
+    },
+    Entry {
+        id: "statement.classifier.sublabel.steady_block",
+        kind: StringKind::Statement,
+        role: None,
+        template: "With steady/tempo block",
+    },
+    Entry {
+        id: "statement.classifier.sublabel.progression",
+        kind: StringKind::Statement,
+        role: None,
+        template: "Progression finish",
+    },
+    Entry {
+        id: "statement.classifier.sublabel.vo2",
+        kind: StringKind::Statement,
+        role: None,
+        template: "Intervals / VO2max",
+    },
+    Entry {
+        id: "statement.classifier.sublabel.lt",
+        kind: StringKind::Statement,
+        role: None,
+        template: "Tempo / Threshold",
+    },
+    Entry {
+        id: "statement.classifier.sublabel.strides",
+        kind: StringKind::Statement,
+        role: None,
+        template: "With strides",
+    },
+    Entry {
+        id: "statement.classifier.sublabel.recovery",
+        kind: StringKind::Statement,
+        role: None,
+        template: "Recovery effort",
+    },
+    Entry {
+        id: "statement.classifier.check.easy",
+        kind: StringKind::Statement,
+        role: None,
+        template: "Easy average HR",
+    },
+    Entry {
+        id: "statement.classifier.check.recovery",
+        kind: StringKind::Statement,
+        role: None,
+        template: "Recovery average HR",
+    },
+    Entry {
+        id: "statement.classifier.check.long",
+        kind: StringKind::Statement,
+        role: None,
+        template: "Long run average HR",
+    },
+    Entry {
+        id: "statement.classifier.check.easy.range",
+        kind: StringKind::Statement,
+        role: None,
+        template: "{lo}–{hi} bpm ({lo_pct}–{hi_pct} % of max)",
+    },
+    Entry {
+        id: "statement.classifier.check.recovery.range",
+        kind: StringKind::Statement,
+        role: None,
+        template: "under {hi} bpm (< {hi_pct} % of max)",
+    },
+    Entry {
+        id: "statement.classifier.check.easy.above",
+        kind: StringKind::Statement,
+        role: None,
+        template: "{share} % of the moving time spent above {hi}",
+    },
+    Entry {
+        id: "statement.classifier.check.vo2",
+        kind: StringKind::Statement,
+        role: None,
+        template: "Intervals pace ({count} reps)",
+    },
+    Entry {
+        id: "statement.classifier.check.lt",
+        kind: StringKind::Statement,
+        role: None,
+        template: "Tempo pace ({count} blocks)",
+    },
+    Entry {
+        id: "statement.classifier.check.lt.tolerance",
+        kind: StringKind::Statement,
+        role: None,
+        template: "within the +5 % threshold tolerance",
     },
 ];
 

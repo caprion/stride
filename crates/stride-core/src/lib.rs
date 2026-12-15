@@ -9,6 +9,7 @@
 pub mod band;
 
 pub mod challenges;
+pub mod classify;
 pub mod date;
 pub mod direction;
 pub mod eddington;
