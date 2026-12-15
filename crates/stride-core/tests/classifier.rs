@@ -12,8 +12,8 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 use stride_core::classify::{
-    classify, ClassifyContext, Confidence, Lap, Position, RuleId, RunFacts, RunRole, Sample, Step,
-    StepIntensity,
+    classify, ClassifyContext, DeclaredRace, Lap, Position, Reading, RuleId, RunFacts, RunKind,
+    RunRole, Sample, Step, StepIntensity,
 };
 use stride_core::date::Date;
 use stride_core::training_paces::{self, Ladder, LadderInput, LongRunKind, Race, RungKind};
@@ -45,6 +45,16 @@ fn context() -> ClassifyContext {
         week_distance_m: 16_000.0,
         week_longest_m: 8_000.0,
         week_runs: 2,
+        median_steady_pace_s: None,
+        declared_race: None,
+    }
+}
+
+/// The race the athlete declared: a ten kilometres on the first of March.
+fn declared_race() -> DeclaredRace {
+    DeclaredRace {
+        distance_m: 10_000.0,
+        date: Date::parse("2026-03-01").expect("a date"),
     }
 }
 
@@ -67,10 +77,18 @@ fn make_run(pace_s: f64, hr: f64, km: f64) -> RunFacts {
         moving_s: duration_s,
         avg_heart_rate_bpm: Some(hr),
         name: "Morning Run".to_string(),
+        date: None,
         samples,
         laps: Vec::new(),
         override_role: None,
     }
+}
+
+/// A run of one steady pace on a given day.
+fn make_run_on(pace_s: f64, hr: f64, km: f64, date: &str) -> RunFacts {
+    let mut facts = make_run(pace_s, hr, km);
+    facts.date = Date::parse(date);
+    facts
 }
 
 /// Laps of one pace, one trigger each.
@@ -122,14 +140,42 @@ fn the_marked_rule_comes_first_and_nothing_else_is_consulted() {
 }
 
 #[test]
-fn the_race_rule_a_standard_distance_at_race_pace() {
-    let facts = make_run(331.5, 164.0, 10.07);
-    let cls = classify(&facts, &context());
+fn the_race_rule_the_race_the_athlete_declared() {
+    let facts = make_run_on(331.5, 164.0, 10.07, "2026-03-01");
+    let mut ctx = context();
+    ctx.declared_race = Some(declared_race());
+    let cls = classify(&facts, &ctx);
     assert_eq!(cls.rule, RuleId::Race);
     assert_eq!(cls.role, RunRole::Race);
     assert_eq!(cls.sublabel.as_deref(), Some("10K"));
-    assert!(cls.evidence[0].contains("matches the 10K distance"));
-    assert_eq!(cls.confidence, Confidence::Medium);
+    assert!(cls.evidence[0].contains("you declared this race"));
+    assert!(cls.undeclared_race.is_none());
+}
+
+#[test]
+fn a_run_that_only_looks_like_a_race_is_not_a_race() {
+    // The same ten kilometres, on a day the athlete declared no race.
+    let facts = make_run_on(331.5, 164.0, 10.07, "2026-11-29");
+    let cls = classify(&facts, &context());
+    assert_ne!(cls.rule, RuleId::Race);
+    assert_ne!(cls.role, RunRole::Race);
+    let look = cls.undeclared_race.expect("the blind spot is carried");
+    assert_eq!(look.distance_m, 10_000.0);
+    assert!(
+        cls.evidence
+            .iter()
+            .any(|line| line.contains("no race was declared for that day")),
+        "the decision says the run looked like a race: {:?}",
+        cls.evidence
+    );
+}
+
+#[test]
+fn with_no_declared_race_no_run_is_a_race() {
+    let facts = make_run_on(331.5, 164.0, 10.07, "2026-11-29");
+    let cls = classify(&facts, &context());
+    assert_ne!(cls.role, RunRole::Race);
+    assert!(cls.undeclared_race.is_some());
 }
 
 #[test]
@@ -230,6 +276,7 @@ fn the_strides_rule_short_fast_bursts_inside_an_easy_run() {
         moving_s: duration_s,
         avg_heart_rate_bpm: Some(148.0),
         name: "Morning Run".to_string(),
+        date: None,
         samples,
         laps: Vec::new(),
         override_role: None,
@@ -286,10 +333,82 @@ fn a_run_without_a_ladder_is_read_without_one() {
         week_distance_m: 16_000.0,
         week_longest_m: 8_000.0,
         week_runs: 2,
+        median_steady_pace_s: None,
+        declared_race: None,
     };
     let cls = classify(&facts, &ctx);
     assert_eq!(cls.role, RunRole::Easy);
     assert!(cls.evidence[0].contains("pace"));
+}
+
+#[test]
+fn the_faster_run_reading_quicker_than_the_windows_median_steady_pace() {
+    // A pace slower than the threshold cap, so the run is an easy run, and
+    // fifty seconds per kilometre quicker than the window's median steady
+    // pace.
+    let pace = threshold_slow_pace() * 1.05 + 20.0;
+    let facts = make_run(pace, 155.0, 8.0);
+    let mut ctx = context();
+    ctx.median_steady_pace_s = Some(pace + 50.0);
+    let cls = classify(&facts, &ctx);
+    assert_eq!(cls.role, RunRole::Easy);
+    match cls.reading {
+        Some(Reading::Faster {
+            delta_s,
+            median_steady_pace_s,
+            ..
+        }) => {
+            assert!(delta_s >= 45.0, "the reading is 45 s/km or more");
+            assert_eq!(median_steady_pace_s, pace + 50.0);
+        }
+        None => panic!("the run was quicker than the usual steady pace"),
+    }
+    assert!(
+        cls.evidence
+            .iter()
+            .any(|line| line.contains("quicker than the median steady pace")),
+        "the reading is in the evidence, with the numbers: {:?}",
+        cls.evidence
+    );
+}
+
+#[test]
+fn a_run_at_the_usual_steady_pace_carries_no_reading() {
+    let pace = threshold_slow_pace() * 1.05 + 20.0;
+    let facts = make_run(pace, 150.0, 8.0);
+    let mut ctx = context();
+    ctx.median_steady_pace_s = Some(pace + 10.0);
+    let cls = classify(&facts, &ctx);
+    assert!(cls.reading.is_none());
+    assert_eq!(RunKind::of(&cls), RunKind::Easy);
+}
+
+#[test]
+fn the_kinds_are_exclusive_in_the_order_they_are_decided() {
+    // A race is a race.
+    let race = make_run_on(331.5, 164.0, 10.07, "2026-03-01");
+    let mut ctx = context();
+    ctx.declared_race = Some(declared_race());
+    assert_eq!(RunKind::of(&classify(&race, &ctx)), RunKind::Race);
+
+    // An easy run that was quicker than the usual steady pace is a faster run.
+    let pace = threshold_slow_pace() * 1.05 + 20.0;
+    let easy = make_run(pace, 155.0, 8.0);
+    let mut fast = context();
+    fast.median_steady_pace_s = Some(pace + 50.0);
+    assert_eq!(RunKind::of(&classify(&easy, &fast)), RunKind::FasterRun);
+
+    // A long run that is also faster than the usual steady pace is a long run.
+    let long = make_run(pace, 155.0, 13.6);
+    let cls = classify(&long, &fast);
+    assert_eq!(cls.role, RunRole::Long);
+    assert!(cls.reading.is_some(), "the reading rides beside the role");
+    assert_eq!(RunKind::of(&cls), RunKind::LongRun);
+
+    // The rest are easy.
+    let mut usual = context();
+    usual.median_steady_pace_s = Some(pace + 10.0);
+    assert_eq!(RunKind::of(&classify(&easy, &usual)), RunKind::Easy);
 }
 
 #[test]

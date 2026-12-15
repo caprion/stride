@@ -16,11 +16,33 @@
 //! | [`rule`] | which rule decided it — the first rule of the cascade that matched |
 //! | [`role`] | the vocabulary: easy, long, quality, race |
 //! | [`sublabel`] | the finer reading inside the role |
+//! | [`reading`] | the reading **beside** the role: a faster run is still an easy run |
 //! | [`confidence`] | how much the evidence supports it |
 //! | [`evidence`] | the sentences that say why, in numbers |
 //! | [`checks`] | the measured value beside the band it is read against |
 //! | [`marks`] | the stretches inside the run that carry the hard work |
 //!
+//! ## The two facts the caller passes in
+//!
+//! * **The declared race** — the athlete's own race, with its distance and
+//!   its day. A run is that race when it is that distance, within three per
+//!   cent, on that day. A run that only *looks* like a race — a standard
+//!   distance at race pace or race effort — is not a race: it falls through
+//!   to the rules below, and the decision says so. That is the blind spot
+//!   the reference names, and it is carried on the decision so the app can
+//!   say how big it is.
+//! * **The window's median steady pace** — the statistic the faster-run
+//!   reading is read against. A run at least 45 s/km quicker than it is an
+//!   easy run or a long run that was faster than the usual steady pace, and
+//!   it carries that reading beside its role.
+//!
+//! ## The kinds
+//!
+//! A measure that groups by kind needs one kind per run, and the kinds are
+//! exclusive: **race → long run → quality → faster run → easy**. The order
+//! is [`KIND_ORDER`], and a long run that is also faster than the usual
+//! steady pace is a long run.
+
 //! ## The two properties that matter to the product
 //!
 //! * **A classifier is a function of a run *and a context*.** The long-run
@@ -43,10 +65,24 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::date::Date;
 use crate::strings;
 use crate::training_paces::{HeartRateBand, Ladder, PaceBand, Rule, RungKind};
 use crate::units;
 use crate::vo2;
+
+/// The seconds per kilometre quicker than the window's median steady pace
+/// that make a run a faster run.
+///
+/// The reference's own number. It is read against the window's median
+/// steady pace and against nothing else.
+pub const FASTER_DELTA_S: f64 = 45.0;
+
+/// The share a run's distance may differ by and still be the declared race.
+///
+/// A watch measures a race a little differently every time — a kilometre
+/// either way is the watch, not the race.
+pub const DECLARED_RACE_TOLERANCE: f64 = 0.03;
 
 /// The three kilometres: the fast end of the VO2max band.
 const THREE_K: f64 = 3_000.0;
@@ -107,7 +143,7 @@ impl RunRole {
 pub enum RuleId {
     /// The athlete set the type themselves.
     Marked,
-    /// A standard race distance, and race pace or race effort.
+    /// The race the athlete declared.
     Race,
     /// A hard step in the watch's own workout.
     WorkoutSteps,
@@ -161,6 +197,126 @@ pub enum MarkKind {
     Lt,
     /// A short burst.
     Stride,
+}
+
+/// The kind a run is, for a measure that groups by kind.
+///
+/// The kinds are **exclusive**: a run is one kind. The order they are
+/// decided in is [`KIND_ORDER`] — **race → long run → quality → faster run
+/// → easy** — and it is written down here because that is where a measure
+/// reads it.
+///
+/// A long run that is also faster than the usual steady pace is a **long
+/// run**: the reading rides beside the role, it does not take the role's
+/// place. The rig's own `quality` role sits between the long run and the
+/// faster run, because a hard session is the hard work and is neither an
+/// easy run nor a faster easy run.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum RunKind {
+    /// A race.
+    Race,
+    /// The week's long run.
+    LongRun,
+    /// The hard work.
+    Quality,
+    /// An easy run that was quicker than the window's usual steady pace.
+    FasterRun,
+    /// The rest of the week.
+    Easy,
+}
+
+/// The kinds, in the order they are decided.
+pub const KIND_ORDER: [RunKind; 5] = [
+    RunKind::Race,
+    RunKind::LongRun,
+    RunKind::Quality,
+    RunKind::FasterRun,
+    RunKind::Easy,
+];
+
+impl RunKind {
+    /// The kind's name, as the surface prints it.
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Race => "Race",
+            Self::LongRun => "Long run",
+            Self::Quality => "Quality",
+            Self::FasterRun => "Faster run",
+            Self::Easy => "Easy",
+        }
+    }
+
+    /// The kind a decision is grouped by.
+    pub fn of(classification: &Classification) -> Self {
+        match classification.role {
+            RunRole::Race => Self::Race,
+            RunRole::Long => Self::LongRun,
+            RunRole::Quality => Self::Quality,
+            RunRole::Easy => {
+                if classification.reading.is_some() {
+                    Self::FasterRun
+                } else {
+                    Self::Easy
+                }
+            }
+        }
+    }
+}
+
+/// A race the athlete declared: its distance and the day it was run.
+///
+/// The declaration is the athlete's own. A run is that race when it is that
+/// distance, within a small tolerance, on that day.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct DeclaredRace {
+    /// The declared race's distance, in metres.
+    pub distance_m: f64,
+    /// The day the race was run.
+    pub date: Date,
+}
+
+/// A reading beside the role.
+///
+/// The role says what the run **was** — easy, long, quality, race. A reading
+/// says what it was **in the window it is judged in**: a run that was
+/// quicker than the window's usual steady pace is still an easy run, and the
+/// reading says so beside the role.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Reading {
+    /// The run was quicker than the window's usual steady pace.
+    Faster {
+        /// The run's pace, in seconds per kilometre.
+        pace_s: f64,
+        /// The window's median steady pace, in seconds per kilometre.
+        median_steady_pace_s: f64,
+        /// The seconds per kilometre quicker than the window's median steady
+        /// pace.
+        delta_s: f64,
+    },
+}
+
+impl Reading {
+    /// The reading's name, as the surface prints it beside the role.
+    pub fn label(&self) -> String {
+        match self {
+            Self::Faster { .. } => say("statement.classifier.reading.faster", &[]),
+        }
+    }
+}
+
+/// A run that looked like a race and was not declared as one.
+///
+/// This is the blind spot the reference names: many older runs were never
+/// marked, so a race among them is counted as a steady run. The run is
+/// decided by the rules below the race rule, and this says what it looked
+/// like — so the count of them can be stated rather than hidden.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct UndeclaredRace {
+    /// The standard distance the run looked like.
+    pub distance_m: f64,
+    /// The run's pace, in seconds per kilometre.
+    pub pace_s: f64,
 }
 
 /// Where a measured value sits against the band it is read against.
@@ -253,6 +409,8 @@ pub struct RunFacts {
     pub avg_heart_rate_bpm: Option<f64>,
     /// The run's name, as the athlete's watch recorded it.
     pub name: String,
+    /// The day the run was run. `None` = no date.
+    pub date: Option<Date>,
     /// The run's samples, in order.
     pub samples: Vec<Sample>,
     /// The run's laps, in order.
@@ -264,7 +422,10 @@ pub struct RunFacts {
 /// The context a run is judged in.
 ///
 /// The week is part of it: the long-run rule reads the week, so the same
-/// run can be a long run in one week and an easy run in another.
+/// run can be a long run in one week and an easy run in another. So are the
+/// two facts the athlete's own history has to supply: the **declared race**
+/// and the **window's median steady pace**. Both are window-relative, so
+/// both are computed at read time and passed in — never stored.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ClassifyContext {
     /// The athlete's ladder: their race, the equivalents and the rungs.
@@ -277,6 +438,10 @@ pub struct ClassifyContext {
     pub week_longest_m: f64,
     /// How many runs the week holds.
     pub week_runs: usize,
+    /// The window's median steady pace, in seconds per kilometre.
+    pub median_steady_pace_s: Option<f64>,
+    /// The race the athlete declared, when there is one.
+    pub declared_race: Option<DeclaredRace>,
 }
 
 /// One stretch inside a run that carries the hard work.
@@ -320,6 +485,8 @@ pub struct Classification {
     pub role: RunRole,
     /// The finer reading inside the role.
     pub sublabel: Option<String>,
+    /// The reading beside the role, when the run carries one.
+    pub reading: Option<Reading>,
     /// How much the evidence supports it.
     pub confidence: Confidence,
     /// The sentences that say why.
@@ -328,13 +495,45 @@ pub struct Classification {
     pub marks: Vec<Mark>,
     /// The measurements, beside their bands.
     pub checks: Vec<Check>,
+    /// The run looked like a race and was not declared as one.
+    pub undeclared_race: Option<UndeclaredRace>,
 }
 
 /// Decide what a run was.
 ///
 /// The cascade is tried in order and the first rule that matches decides.
 /// The order is the contract: a rule that is moved changes what a run is.
+///
+/// Around the cascade sit the two facts the caller passes in: the
+/// **declared race** and the **window's median steady pace**. A race is a
+/// race when it was declared; a run that only looks like one falls through
+/// to the rules below and says so. A run that was at least 45 s/km quicker
+/// than the window's median steady pace carries that reading beside its
+/// role.
 pub fn classify(facts: &RunFacts, context: &ClassifyContext) -> Classification {
+    let declared = is_declared_race(facts, context);
+    // A run the athlete marked by hand was declared by the athlete, so it is
+    // never part of the blind spot.
+    let look = if declared || facts.override_role.is_some() {
+        None
+    } else {
+        looks_like_race(facts, context)
+    };
+    let mut classification = decide(facts, context, declared);
+
+    if let Some(reading) = faster_reading(facts, classification.role, context) {
+        classification.evidence.push(faster_line(reading));
+        classification.reading = Some(reading);
+    }
+    if let Some(look) = look {
+        classification.evidence.push(undeclared_race_line(look));
+        classification.undeclared_race = Some(look);
+    }
+    classification
+}
+
+/// The cascade: the first rule that matches decides.
+fn decide(facts: &RunFacts, context: &ClassifyContext, declared: bool) -> Classification {
     // 1. The athlete's own marking. Nothing else is consulted.
     if let Some(role) = facts.override_role {
         let mut evidence = vec![say("statement.classifier.evidence.marked", &[])];
@@ -347,60 +546,54 @@ pub fn classify(facts: &RunFacts, context: &ClassifyContext) -> Classification {
             rule: RuleId::Marked,
             role,
             sublabel: Some(say("statement.classifier.sublabel.marked", &[])),
+            reading: None,
             confidence: Confidence::High,
             evidence,
             marks: Vec::new(),
             checks,
+            undeclared_race: None,
         };
     }
 
     let pace = pace_of(facts);
     let share = heart_rate_share(facts, context);
 
-    // 2. A race: a standard distance, and race pace or race effort.
-    if let Some(distance) = standard_distance(facts.distance_m) {
-        if let Some(equivalent) = equivalent_pace(context, distance) {
-            let fast_enough = pace <= equivalent * 1.05;
-            let hard_enough = share >= Some(0.85);
-            if fast_enough || hard_enough {
-                let name = distance_name(distance);
-                let mut evidence = vec![say(
-                    "statement.classifier.evidence.race.distance",
-                    &[
-                        (
-                            "distance",
-                            &units::render_distance(Some(facts.distance_m)).unwrap_or_default(),
-                        ),
-                        ("race", name),
-                    ],
-                )];
-                evidence.push(say(
-                    "statement.classifier.evidence.race.pace",
-                    &[
-                        ("pace", &units::render_pace(Some(pace)).unwrap_or_default()),
-                        ("race", name),
-                        (
-                            "equivalent",
-                            &units::render_pace(Some(equivalent)).unwrap_or_default(),
-                        ),
-                    ],
-                ));
-                evidence.push(heart_rate_line(facts, context));
-                let confidence = if fast_enough && hard_enough {
-                    Confidence::High
-                } else {
-                    Confidence::Medium
-                };
-                return Classification {
-                    rule: RuleId::Race,
-                    role: RunRole::Race,
-                    sublabel: Some(name.to_string()),
-                    confidence,
-                    evidence,
-                    marks: Vec::new(),
-                    checks: Vec::new(),
-                };
-            }
+    // 2. A race: the race the athlete declared.
+    //
+    // A race is a race when it was declared. A run that only looks like one
+    // — a standard distance at race pace or race effort — is not a race: it
+    // falls through to the rules below, and the decision says so.
+    if declared {
+        if let Some(declared_race) = context.declared_race {
+            let name = standard_distance(facts.distance_m)
+                .map(distance_name)
+                .map(str::to_string)
+                .unwrap_or_else(|| {
+                    units::render_distance(Some(declared_race.distance_m)).unwrap_or_default()
+                });
+            let mut evidence = vec![say(
+                "statement.classifier.evidence.race.declared",
+                &[
+                    (
+                        "distance",
+                        &units::render_distance(Some(declared_race.distance_m)).unwrap_or_default(),
+                    ),
+                    ("date", &declared_race.date.to_iso()),
+                ],
+            )];
+            evidence.push(facts_line(facts, context));
+            evidence.push(heart_rate_line(facts, context));
+            return Classification {
+                rule: RuleId::Race,
+                role: RunRole::Race,
+                sublabel: Some(name),
+                reading: None,
+                confidence: Confidence::High,
+                evidence,
+                marks: Vec::new(),
+                checks: Vec::new(),
+                undeclared_race: None,
+            };
         }
     }
 
@@ -482,10 +675,12 @@ pub fn classify(facts: &RunFacts, context: &ClassifyContext) -> Classification {
                 rule: RuleId::WorkoutSteps,
                 role: RunRole::Long,
                 sublabel: Some(say("statement.classifier.sublabel.steady_block", &[])),
+                reading: None,
                 confidence: Confidence::High,
                 evidence,
                 marks,
                 checks: Vec::new(),
+                undeclared_race: None,
             };
         }
 
@@ -524,10 +719,12 @@ pub fn classify(facts: &RunFacts, context: &ClassifyContext) -> Classification {
             rule: RuleId::WorkoutSteps,
             role: RunRole::Quality,
             sublabel: Some(say(sublabel, &[])),
+            reading: None,
             confidence: Confidence::High,
             evidence,
             marks,
             checks: Vec::new(),
+            undeclared_race: None,
         };
     }
 
@@ -621,6 +818,7 @@ pub fn classify(facts: &RunFacts, context: &ClassifyContext) -> Classification {
                 rule: RuleId::Vo2,
                 role: RunRole::Quality,
                 sublabel: Some(say("statement.classifier.sublabel.vo2", &[])),
+                reading: None,
                 confidence: if via_laps {
                     Confidence::High
                 } else {
@@ -638,6 +836,7 @@ pub fn classify(facts: &RunFacts, context: &ClassifyContext) -> Classification {
                     })
                     .collect(),
                 checks,
+                undeclared_race: None,
             };
         }
 
@@ -709,6 +908,7 @@ pub fn classify(facts: &RunFacts, context: &ClassifyContext) -> Classification {
                     rule: RuleId::Lt,
                     role: RunRole::Long,
                     sublabel: Some(say("statement.classifier.sublabel.progression", &[])),
+                    reading: None,
                     confidence: Confidence::Medium,
                     evidence,
                     marks: late
@@ -722,6 +922,7 @@ pub fn classify(facts: &RunFacts, context: &ClassifyContext) -> Classification {
                         })
                         .collect(),
                     checks: Vec::new(),
+                    undeclared_race: None,
                 };
             }
         }
@@ -787,6 +988,7 @@ pub fn classify(facts: &RunFacts, context: &ClassifyContext) -> Classification {
                 rule: RuleId::Lt,
                 role: RunRole::Quality,
                 sublabel: Some(say("statement.classifier.sublabel.lt", &[])),
+                reading: None,
                 confidence: Confidence::High,
                 evidence,
                 marks: threshold_segments
@@ -800,6 +1002,7 @@ pub fn classify(facts: &RunFacts, context: &ClassifyContext) -> Classification {
                     })
                     .collect(),
                 checks,
+                undeclared_race: None,
             };
         }
     }
@@ -816,10 +1019,12 @@ pub fn classify(facts: &RunFacts, context: &ClassifyContext) -> Classification {
             rule: RuleId::Long,
             role: RunRole::Long,
             sublabel: None,
+            reading: None,
             confidence: Confidence::High,
             evidence,
             marks: Vec::new(),
             checks: long_checks(facts, context),
+            undeclared_race: None,
         };
     }
 
@@ -846,6 +1051,7 @@ pub fn classify(facts: &RunFacts, context: &ClassifyContext) -> Classification {
                 rule: RuleId::Strides,
                 role: RunRole::Easy,
                 sublabel: Some(say("statement.classifier.sublabel.strides", &[])),
+                reading: None,
                 confidence: Confidence::Medium,
                 evidence,
                 marks: bursts
@@ -859,6 +1065,7 @@ pub fn classify(facts: &RunFacts, context: &ClassifyContext) -> Classification {
                     })
                     .collect(),
                 checks: easy_checks(facts, context, false),
+                undeclared_race: None,
             };
         }
     }
@@ -874,6 +1081,7 @@ pub fn classify(facts: &RunFacts, context: &ClassifyContext) -> Classification {
         rule: RuleId::Easy,
         role: RunRole::Easy,
         sublabel: recovery.then(|| say("statement.classifier.sublabel.recovery", &[])),
+        reading: None,
         confidence: if share.is_none() {
             Confidence::Low
         } else {
@@ -882,7 +1090,115 @@ pub fn classify(facts: &RunFacts, context: &ClassifyContext) -> Classification {
         evidence,
         marks: Vec::new(),
         checks: easy_checks(facts, context, recovery),
+        undeclared_race: None,
     }
+}
+
+/// Whether the run is the race the athlete declared.
+///
+/// A race is a race when it was declared: the same distance, within a small
+/// tolerance, on the declared day.
+fn is_declared_race(facts: &RunFacts, context: &ClassifyContext) -> bool {
+    let Some(declared) = context.declared_race else {
+        return false;
+    };
+    if declared.distance_m <= 0.0 {
+        return false;
+    }
+    let Some(date) = facts.date else {
+        return false;
+    };
+    if date != declared.date {
+        return false;
+    }
+    (facts.distance_m - declared.distance_m).abs() / declared.distance_m <= DECLARED_RACE_TOLERANCE
+}
+
+/// Whether the run looks like a race: a standard distance at race pace or race effort.
+///
+/// This is the blind spot the reference names: many older runs were never
+/// marked, so a race among them is counted as a steady run.
+fn looks_like_race(facts: &RunFacts, context: &ClassifyContext) -> Option<UndeclaredRace> {
+    let distance = standard_distance(facts.distance_m)?;
+    let equivalent = equivalent_pace(context, distance)?;
+    let pace = pace_of(facts);
+    if !pace.is_finite() {
+        return None;
+    }
+    let fast_enough = pace <= equivalent * 1.05;
+    let hard_enough = heart_rate_share(facts, context) >= Some(0.85);
+    if !(fast_enough || hard_enough) {
+        return None;
+    }
+    Some(UndeclaredRace {
+        distance_m: distance,
+        pace_s: pace,
+    })
+}
+
+/// The faster-run reading.
+///
+/// The reading is read against the window's median steady pace, and only the
+/// runs the steady measure measures carry it: the steady measure leaves out
+/// races and quality sessions, so neither is read against the usual steady
+/// pace.
+fn faster_reading(facts: &RunFacts, role: RunRole, context: &ClassifyContext) -> Option<Reading> {
+    let median = context.median_steady_pace_s?;
+    if !median.is_finite() || median <= 0.0 {
+        return None;
+    }
+    if matches!(role, RunRole::Race | RunRole::Quality) {
+        return None;
+    }
+    if facts.distance_m <= 0.0 || facts.moving_s <= 0.0 {
+        return None;
+    }
+    let pace = pace_of(facts);
+    if !pace.is_finite() {
+        return None;
+    }
+    let delta = median - pace;
+    if delta < FASTER_DELTA_S {
+        return None;
+    }
+    Some(Reading::Faster {
+        pace_s: pace,
+        median_steady_pace_s: median,
+        delta_s: delta,
+    })
+}
+
+/// The sentence the faster-run reading says.
+fn faster_line(reading: Reading) -> String {
+    let Reading::Faster {
+        pace_s: _,
+        median_steady_pace_s,
+        delta_s,
+    } = reading;
+    say(
+        "statement.classifier.evidence.faster",
+        &[
+            ("delta", &units::format_decimal(delta_s, 0)),
+            (
+                "pace",
+                &units::render_pace(Some(median_steady_pace_s)).unwrap_or_default(),
+            ),
+        ],
+    )
+}
+
+/// The sentence that says a run looked like a race and was not declared as one.
+fn undeclared_race_line(look: UndeclaredRace) -> String {
+    say(
+        "statement.classifier.evidence.undeclared_race",
+        &[
+            ("race", distance_name(look.distance_m)),
+            (
+                "pace",
+                &units::render_pace(Some(look.pace_s)).unwrap_or_default(),
+            ),
+        ],
+    )
 }
 
 /// Whether the run is the week's long run.
