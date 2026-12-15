@@ -3056,6 +3056,73 @@ the same list.
 
 ---
 
+### Proposed amendment — the classifiers and the measures (2026-12-15)
+
+**Proposal, not approved.** The approvals below are the user's to give. This
+section records the change and the rule it serves; it is not permission to
+ship, publish, migrate or sync production data.
+
+The rig has thirty surfaces and no generalisation: `rolling.rs`, `year.rs`,
+`fingerprint.rs`, `pacing_curve.rs`, `load.rs` and `norwegian.rs` each answer
+one question, each in its own module, and none of them can answer a question
+that is one parameter away from the one it answers. The reference products
+that prompted this — a training-analytics screen, a race-debrief card, a
+"cadence by year" chart — look like ten features and are one: a **measure**
+is a metric, a filter, an aggregation, a window and a comparison, and the
+only thing missing is the vocabulary for what a run **is**.
+
+The rule this serves: **one classifier vocabulary and one measure engine, so
+that a new question is a parameter set and not a module.** Under it, two
+things are fixed:
+
+- **A classifier is a function of a run *and a context*.** "A faster run",
+  "a long run" and "steady" are relative to the window they are judged in —
+  the median steady pace moves, and a run's kind moves with it. So a kind is
+  computed at read time, inside the window being answered, and **never
+  stored**: a stored kind would be a value *as of a window*, and the reader
+  would not know which one.
+- **A measure answers with a series, a comparison series and a sample
+  size.** The sample size is not decoration: a mean over two runs and a mean
+  over ninety are not the same fact, and the `pattern` string type already
+  exists to state what usually happened *with* its sample size. The
+  comparison is always named — the previous equal span, or the same period
+  last year — so the reader always knows what they are looking against.
+
+**The boundaries, and they are the voice's.** A measure carries no score, no
+grade and no verdict: "Racecraft 94", "quality 54/100" and "on track" are
+grades, and the lint already bans the words, so this layer does not add a way
+around them. A measure infers no band, makes no physiological claim — the
+rig has no lactate and never converts pace↔HR, so "zone compression" and
+"LT2" are not shippable, and what is shippable is the arithmetic (seconds,
+s/km, the percentage of maximum each race held, the VDOT drop) — and keeps
+every missing value missing: a run with no heart-rate reading does not count
+towards a heart-rate measure, and the answer says how many runs that was.
+
+**The cost, stated up front.** The derived series are recomputed on read and
+never stored, and the decode cache holds sixty-four runs — a twelve-week
+window, not a decade. A long-range measure over two thousand runs would
+decode the world on every read. The sanctioned pattern for that is the one
+`activity_samples` already is: a **cache**, prunable at any time, always
+re-derivable from the file, never a second source of truth. And the cache
+holds **facts, not classifications** — cadence, the quarter paces, their
+variation, the median steady pace — because a cached "steady" verdict would
+depend on a tolerance and on a window, and would be neither.
+
+**The files it touches.** `crates/stride-core/src/classify.rs` and
+`crates/stride-core/src/measure.rs` — the two new pure modules ·
+`crates/stride-store/src/schema.rs` — the schema, for the facts cache ·
+`crates/stride-api/src/router.rs` and `docs/contract/api-paths.md` — one
+route for a named measure · `crates/stride-core/strings.json` and
+`frontend/src/i18n/catalogue.ts` — the sentences the measures produce.
+
+**The full design, the measures worth building and the open decisions are
+in `docs/classifiers-and-measures.md`.** The decisions left open there —
+the comparison default, the steady tolerance, what counts as a race, whether
+a pace-at-usual-heart-rate measure is a conversion, and whether the fuel log
+is in or out — are the user's to give, and each one changes what gets built.
+
+---
+
 ## 0. The voice — vitals, direction, options; no verdicts
 
 Not a data dump, and not a set of orders. The app shows the vitals, says which way each has moved against the

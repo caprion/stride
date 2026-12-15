@@ -1,0 +1,347 @@
+# Classifiers and measures — the rig's next platform layer
+
+**Status: proposal, not approved.** The decisions this document leaves open
+belong to the athlete; nothing here is permission to ship, migrate or sync
+production data.
+
+Verified against the tree at `5475642` (branch `feat/strava-connector`).
+Every claim about what the rig holds today was read out of the code or the
+schema, not assumed.
+
+## Why this document exists
+
+A set of reference products — RunStrong's training analytics, a race-debrief
+card, a "cadence by year" chart — look like ten features. They are one
+feature with a parameter set, and the rig cannot express that parameter set
+today. The rig has many hand-built surfaces (`rolling.rs`, `year.rs`,
+`fingerprint.rs`, `pacing_curve.rs`, `load.rs`, `norwegian.rs`) and **no
+vocabulary for what a run *is***.
+
+The two missing pieces are:
+
+1. a **classifier** — a named, testable vocabulary over stored runs
+   (steady? a race? a long run? a faster run?), computed against a context
+   window rather than in isolation; and
+2. a **measure engine** — one function that takes a metric, a filter, an
+   aggregation, a window and a comparison, and answers with a series, a
+   comparison series and a sample size.
+
+With those two, every screen in the reference set is a parameter set. Without
+them, each one is a new core module, a new route, a new page and a new set
+of typed strings — which is why the rig has thirty surfaces and not a
+generalisation.
+
+## What the rig holds today
+
+Measured, not assumed. The `activities` row carries: `source`, `external_id`,
+`name`, `sport_type`, `start_time`, `local_date`, `distance_m`,
+`moving_time_s`, `elapsed_time_s`, `elevation_gain_m`, `avg_hr`, `max_hr`,
+`fit_blob` (the source of truth, byte for byte) and `fit_sha256`.
+
+Per run, **inside the FIT** and readable on demand: laps (index, distance,
+duration, average and maximum speed, average and maximum heart rate, average
+and maximum cadence, elevation gain and loss), samples (index, elapsed
+seconds, **kind** — run, walk or stand — cumulative distance, speed, stored
+and corrected cadence, heart rate, altitude), session-level `avg_cadence`,
+`max_cadence`, `calories` and `avg_speed`.
+
+Beside the runs: `wellness_daily` (sleep and its stages, `hrv_ms`,
+`resting_hr`, `stress_avg`) and `wellness_observations` (one row per day,
+source, field and item, with the day it was read and the day it was about).
+`activity_observations` holds the source's own facts about a run — the watch's
+zone minutes among them — one row per activity, source, field and item.
+Typed races live in `race_observations` with the athlete's race settings.
+The plan has its own vocabulary already: `plan_sessions.session_type` is
+`easy | tempo | long | interval | race | rest | strength | unclassified`,
+with a target distance and a pace band.
+
+Two costs shape everything below:
+
+- **The derived series are recomputed on read, never stored.** That is a
+  stated architectural rule, and `activity_samples` is the sanctioned
+  exception: a *cache* of what the FIT derives, prunable at any time, with
+  the file always able to re-derive it.
+- **The decode cache holds 64 runs** (`decode_cache_capacity`). A twelve-week
+  window is about sixty runs, so the existing windows fit. A ten-year chart
+  over two thousand runs does not: it would decode every file on every read
+  and the cache would never help.
+
+## The classifier vocabulary
+
+Every classifier is a pure function of **one run plus a context** — the window
+it is being judged in. That is not a detail; it is what makes "a faster run"
+and "a long run" mean anything.
+
+### `kind` — what kind of run was this?
+
+The reference vocabulary, and the rules it states:
+
+| kind | rule |
+|---|---|
+| race | only a run **marked** as a race; an unmarked run that happened to be a race is not one |
+| long run | the **longest run of its week**, and at least 14 km |
+| faster run | 45 s/km or more quicker than the **median steady pace** for the window |
+| easy | everything else |
+
+The rig can compute all of it from what it holds: the longest run of a week
+is already how `challenges.rs` measures the "longest run" challenge; a race
+is a typed race in `race_observations`; the median steady pace needs the
+`steady` classifier below; and the week is the calendar week the rest of the
+product already uses.
+
+Two consequences to write down rather than discover later:
+
+- **The rules are relative to the window.** A run's kind can change when the
+  window changes, because the median steady pace moves. So `kind` is not a
+  property of the run alone, and any stored value of it is a value *as of a
+  window*. The engine therefore classifies at read time, inside the window it
+  is answering for, and never stores a kind.
+- **The reference's own caveat must be carried**: many older runs were never
+  marked as races, so a race among them is counted as a steady run. The rig
+  has the same gap — typed races are the athlete's own declarations — and the
+  honest answer says how many runs in the window carry a race mark, so the
+  reader can see the size of the blind spot.
+
+### `steady` — was this run steady?
+
+"Steady" is used by the reference in three places and never defined in one
+public place: a run is steady when its split variation is small (a race
+debrief reads "steady" beside a coefficient of variation of a few per cent),
+and a "steady run" is the unit that the usual-pace measure is computed
+over.
+
+The rig already owns the arithmetic: `fingerprint.rs` computes the
+**coefficient of variation** of a run's lap paces. What it does not have is a
+rule that turns that number into a word — and a word needs a threshold, which
+the voice rules are careful about.
+
+The proposal: **a run is steady when the variation of its quarter paces is at
+or under a stated tolerance**, and the answer always carries the tolerance it
+used and the number it measured. The tolerance is a stated rule, not a
+judgement about the athlete, and it is a parameter of the measure rather than
+a constant of the product. A run with too few splits to measure is *not
+steady* — it is **unmeasured**, and the answer says how many runs that was.
+
+This is deliberately *not* a zone claim. The rig has no lactate, never
+converts pace↔HR, and its bands are the athlete's own declared bands
+(`zones.rs`). "Steady" here is a statement about the shape of one run.
+
+### `split` — how was the run divided?
+
+The reference reads quarters: "Q1 4:38, Q2 4:36, Q3 4:44 +6 s, Q4 4:35 −4 s",
+with the variation of the quarter paces as the evenness line, and the
+elevation change per quarter. (Those are the reference's own published
+splits; the rig's fixtures use their own.)
+
+The rig has laps, not quarters, and a lap is whatever the watch chose. So a
+**quarter split by distance** is a derived read: cut the run at 25 %, 50 %
+and 75 % of its distance, and report each quarter's distance, time, pace,
+elevation change and average heart rate. The evenness of the quarters is the
+coefficient of variation of their paces — the same arithmetic the fingerprint
+already owns, applied to a division the athlete did not choose.
+
+### `evenness` — already there
+
+`fingerprint.rs` computes the coefficient of variation over a run's laps.
+Nothing to build; it is a per-run fact that the measure engine can aggregate
+over a window.
+
+## The measure engine
+
+One shape, five parts:
+
+```
+Measure {
+    metric      : what is measured      — avg HR, cadence, pace, split CV, load, distance, elevation
+    filter      : which runs count      — kind is X, steady, marked as a race, in this window
+    aggregate   : how they are folded   — mean, median, p90, sum, count, max, min, trend
+    window      : which days            — the last N days, a calendar year, a custom range
+    comparison  : what it is read against — the previous span, the same period last year, none
+    grouping    : optional buckets      — week, month, year, kind
+}
+```
+
+The answer is a **series** (one value per bucket), the **comparison series**,
+and the **sample size** for every bucket. The sample size is not decoration:
+the rig's `pattern` string type exists to state what usually happened *with
+its sample size*, and a mean over two runs and a mean over ninety are not the
+same fact.
+
+### The comparison, and the one decision it needs
+
+The reference compares "these dates" against the previous equal span — the
+grey bars behind the coloured ones. The rig has the other comparison
+already: the year film diffs 2026 against 2025, and `rolling.rs` diffs
+windows.
+
+They answer different questions, and both are defensible:
+
+| comparison | the question it answers |
+|---|---|
+| previous equal span | "is this getting better lately?" |
+| same period last year | "is this better than it was at this time of year?" |
+
+Seasonality makes the second one the wrong default for a running metric —
+training volume in December is not comparable with July — and the first one
+the right default for a fitness trend. The proposal is that **the previous
+equal span is the default and the other is available**, and that the
+comparison is named in the answer either way, so the reader always knows
+which span they are looking against.
+
+### What the engine must refuse
+
+The voice contract (`docs/contract/voice.md`) is the boundary, and it is
+already machine-checked:
+
+- **No scores.** "Racecraft 94", "quality 54/100" and "on track" are grades.
+  The rig has no grades; a measure is a number with a sample size, and the
+  direction word comes from the closed set (`better than usual`, `about
+  usual`, `could be better`) or is absent.
+- **No verdicts about the athlete.** "Your aerobic base is weak" is a
+  judgement. "Median steady pace 5:12/km, 3 s/km quicker than the previous
+  twelve months, over 41 runs" is a fact.
+- **No zone claims from a measure.** A measure may count minutes in the
+  athlete's own bands (`zones.rs`), and may not infer a band.
+- **No physiological labels.** "Zone compression", "LT2", "vVO₂max" are
+  claims the rig cannot support: there is no lactate, and no age anywhere in
+  the load arithmetic. What *can* be said is the arithmetic itself — the
+  seconds, the s/km, the percentage of maximum each race held, the VDOT drop
+  — and the sub-thread's own verdict stands: ship the drop, not the band.
+- **Every missing value stays missing.** A run with no heart-rate reading is
+  not a run with a heart rate of zero; it is a run that does not count
+  towards that measure, and the answer says how many runs that was.
+
+## The measures worth building, and what each needs
+
+Every entry below is an instance of the engine, not a new module. The
+"needs" column is the honest part: what has to exist before the measure can
+answer.
+
+| measure | metric · filter · aggregate | needs | status |
+|---|---|---|---|
+| **HR at your usual pace** | avg HR · steady runs within a tolerance of the window's median steady pace · mean | the `steady` classifier, the median-steady-pace statistic, a window-relative pace tolerance | the flagship; the one in the reference |
+| **Cadence by year, split by kind** | cadence · `kind` · mean, grouped by year and by kind | per-run cadence **from the FIT** (not in the `activities` row), the `kind` classifier | needs the per-run facts cache |
+| **Split evenness over time** | quarter-pace CV · runs with four quarters · mean, grouped by month | the quarter split, the CV arithmetic (the fingerprint already has the CV) | needs the per-run facts cache |
+| **Long run progression** | distance · the week's longest run · max, grouped by week | nothing new — `challenges.rs` already measures the week's longest run | **ready** |
+| **Fitness and form** | zone-weighted load · all runs · exponential, 42 d and 7 d | nothing new — `load.rs` owns acute, chronic, form and the ratio | **ready** |
+| **Pace at your usual heart rate** | pace · runs whose average HR is within a tolerance of the window's median HR at that pace · mean | the (HR, pace) pairs per run — **the rig never converts pace↔HR today**, so this needs an explicit decision | open question |
+| **Race debrief** | finish, pace, evenness, quarters, HR, elevation · one run · — | assembling from the fingerprint, the pacing curve and the row | mostly ready; no score |
+| **The compression reading** | the VDOT drop and the per-race cost · typed races · — | `vo2.rs` and `training_paces.rs`, already the engine the sub-thread verified | a **statement**, not a measure |
+
+## The surfaces
+
+The rig's information architecture is fixed: **Today · Runs · Progress · Body**,
+at every width, and a screen that cannot exist on the phone does not exist.
+So a measure is a **contextual** surface — reached from Progress, from a run,
+or from the cockpit — and never a fifth tab.
+
+The reference set has one surface that does not fit and should not be
+rebuilt: the **race calendar** with a countdown per race and a "tune-up" tag.
+The rig has races and has a rule about them (`the Norwegian lens resolves
+there`), and a countdown is a fact about a date. A calendar of upcoming races
+with the days remaining is a legitimate reading of what the rig holds — but it
+belongs on the cockpit or in the run's own context, not on a new tab.
+
+The one domain in the reference set the rig has **nothing** for is the fuel
+log and its "quality" score. Nutrition is a new domain (a new input, a new
+storage, a new set of questions about the athlete's relationship with food),
+and its headline is a score. It is out of scope for this layer, and the
+decision to keep it out should be written down rather than left implied.
+
+## What has to be built
+
+### Core (pure, no I/O)
+
+- `crates/stride-core/src/classify.rs` — the taxonomy: `kind`, `steady`,
+  `quarter splits`, and the context they are judged in. Pure functions over
+  facts passed in, so it is testable without a database and without a FIT
+  decoder.
+- `crates/stride-core/src/measure.rs` — the engine: metric, filter,
+  aggregate, window, comparison, grouping, and the answer's shape (series,
+  comparison series, sample size).
+
+### Store (schema version 9)
+
+The **per-run facts cache**, which is the real cost of this layer:
+
+- Today, a long-range measure would decode every FIT file on every read,
+  and the 64-run decode cache would never help. The sanctioned pattern for
+  that is the one `activity_samples` already uses: a **cache**, prunable at
+  any time, always re-derivable from the file, never a second source of
+  truth.
+- The facts it would hold are the ones no stored column carries and every
+  long-range measure needs: the run's average cadence, the coefficient of
+  variation of its quarter paces, its quarter paces, its median steady pace,
+  and whether it was steady under the tolerance in force.
+- **A caveat that must be answered before it is built**: a cached "steady"
+  verdict depends on a tolerance and on the window it was judged in, so it
+  does not belong in a per-run cache at all. The cache should hold the
+  *facts* — cadence, quarter paces, quarter CV, median steady pace — and the
+  *classification* should be computed at read time from them. That keeps the
+  cache window-independent and re-derivable.
+
+### API
+
+- One route for a named measure: `/measures/{measure}` with the window and
+  the comparison as parameters, plus the contract entry
+  (`docs/contract/api-paths.md` is frozen and route parity is enforced).
+- The measure ids and their parameters are the product's, so they belong in
+  the core's string catalogue alongside the sentences, and the frontend
+  catalogue with them.
+
+### Frontend
+
+- One measure component that renders a series with an optional comparison
+  series, a sample size, and the vocabulary the core exports. Every measure
+  screen is that component with different parameters.
+- New typed strings for every sentence the measures produce, in
+  `crates/stride-core/strings.json` and `frontend/src/i18n/catalogue.ts`,
+  passing the voice lint.
+
+## The order
+
+1. **`classify.rs`** — `kind` and `steady`, with synthetic fixtures. Nothing
+   else can be right until the vocabulary is.
+2. **`measure.rs`** and one route — the engine and the first measure
+   (HR at your usual pace) over a twelve-week window, which fits the decode
+   cache as it stands.
+3. **The per-run facts cache** (schema v9) — so a long-range measure does not
+   decode the world. With it, "cadence by year" and "evenness over time"
+   become possible.
+4. **The surfaces** — the measure component, and the contextual entries
+   (Progress, the run detail, the cockpit).
+5. **The compression reading** — the sub-thread's honest form, as a
+   *statement* about typed races, reusing `vo2.rs`.
+
+## Open decisions
+
+These belong to the athlete, and each one changes what gets built:
+
+1. **The comparison default** — previous equal span (proposed) or the same
+   period last year, or both with the screen choosing.
+2. **The steady tolerance** — a stated rule the engine publishes with every
+   answer. What value, and should it be the athlete's to set?
+3. **What counts as a race** — only typed races, as the reference does, or
+   also runs the athlete marked afterwards? The blind spot is real either way,
+   and the answer should say how big it is.
+4. **Pace at your usual heart rate** — the reference's companion measure. It
+   needs the (HR, pace) pair per run, and the rig has a standing rule never
+   to convert pace↔HR. Is a measure over *observed pairs* a conversion? (The
+   rig's rule, as written, is about zone conversion; this measure does not
+   convert anything. It still deserves an explicit answer.)
+5. **The fuel log** — in or out. The recommendation is out: a new domain, and
+   its headline is a score.
+
+## What is deliberately not here
+
+- **Strava.** The rig's Garmin path is complete, and Strava's activity data
+  is a copy of what the FIT already holds. The connector work that exists
+  (branch `feat/strava-connector`) is a client, a session and a command, and
+  it stays out of the store, out of the model path and out of this layer.
+- **Sleep, HRV, resting heart rate, stress.** The watch reports them and the
+  rig keeps them; no measure here needs anything Strava could add.
+- **Weather.** The race debrief shows a temperature. The rig has no weather
+  source, and inventing one is a separate question.
+- **Scores of any kind.** Not the Racecraft number, not a readiness score,
+  not a quality score. The lint already bans the words; this layer does not
+  add a way around them.
