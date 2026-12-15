@@ -532,6 +532,68 @@ fn the_plan_s_week_is_compared_with_the_week_that_happened() {
     );
 }
 
+/// The kind of the run that happened, read against the kind the plan
+/// prescribed. **A statement, not a mark.**
+#[test]
+fn the_week_says_what_kind_of_run_happened_against_what_the_plan_prescribed() {
+    let harness = Harness::empty("adopt-kinds");
+    athlete(&harness);
+    let (status, answer) = post(&harness, "/plan/adopt", &body());
+    assert_eq!(status, 200, "the adoption was refused: {answer}");
+
+    // The Tuesday was prescribed as an easy run, and a long run was run:
+    // seventy-nine minutes of moving time.
+    harness.write_run(common::run(
+        "a-long-run-on-the-tuesday",
+        "2026-12-29",
+        14_500.0,
+        4_785.0,
+    ));
+    // The Wednesday was prescribed as a long run, and a long run was run.
+    harness.write_run(common::run(
+        "a-long-run-on-the-wednesday",
+        "2026-12-30",
+        15_000.0,
+        5_025.0,
+    ));
+
+    let answer = harness.ok_get("/plan/week?date=2027-01-01");
+    let sessions = week_three(&answer);
+
+    // The Tuesday: the kind that happened, and how it stands against the
+    // kind the plan prescribed.
+    assert_eq!(sessions[1]["run_kind"], "a long run");
+    assert_eq!(
+        sessions[1]["kind_comparison"],
+        "a long run \u{00b7} a different kind from the planned session"
+    );
+
+    // The Wednesday: the same kind the plan prescribed.
+    assert_eq!(sessions[2]["run_kind"], "a long run");
+    assert_eq!(
+        sessions[2]["kind_comparison"],
+        "a long run \u{00b7} the kind the plan prescribed"
+    );
+
+    // The distance comparison stays: it is the neutral one.
+    assert_eq!(sessions[1]["actual"]["text"], "14.5 km");
+
+    // The rest day held no run, and the day that was not run has no
+    // kind.
+    assert!(sessions[0]["run_kind"].is_null(), "{:?}", sessions[0]);
+    assert!(sessions[3]["run_kind"].is_null(), "{:?}", sessions[3]);
+    assert!(
+        sessions[3]["kind_comparison"].is_null(),
+        "{:?}",
+        sessions[3]
+    );
+
+    // And the status is the plan engine's own: done, not done or
+    // planned. Nothing here is a grade.
+    assert_eq!(sessions[1]["status"], "done");
+    assert_eq!(sessions[3]["status"], "not_done");
+}
+
 /// The four states: **each one says its own thing**.
 #[test]
 fn the_card_says_which_state_the_week_is_in() {

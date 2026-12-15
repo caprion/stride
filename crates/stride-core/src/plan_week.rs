@@ -3,8 +3,10 @@
 //! **The plan is the intent; the week is the fact.** This module reads
 //! the two against each other and says what it finds — and it says it
 //! as plain fact: a session is *done* or *not done*, a distance is
-//! compared with the distance that was planned, and a pace is compared
-//! with the plan's pace **only when both of them exist**.
+//! compared with the distance that was planned, a pace is compared
+//! with the plan's pace **only when both of them exist**, and the kind
+//! of run that actually happened is read against the kind the plan
+//! prescribed.
 //!
 //! ## The rules this module holds
 //!
@@ -15,6 +17,13 @@
 //!   aerobic day carries a heart-rate band and no pace, and a run
 //!   without a pace is compared on its distance or on nothing — never
 //!   against a pace that is not there.
+//! * **The kind comparison is a statement, not a mark.** A run's role is
+//!   a function of the run *and* of the week it sits in, so it is read
+//!   at the time of the question and never stored; and the plan's own
+//!   kinds and the run's roles are **different axes** — one is what the
+//!   plan prescribed and the other is what the run was. A session that
+//!   prescribed a long run and got an easy run is a fact the week can
+//!   state, and it is never a score: the adherence stays a count.
 //! * **The comparison is like for like.** The days that have passed are
 //!   compared with the days that have passed: the plan's first three
 //!   days against the athlete's first three days, never the plan's
@@ -26,14 +35,15 @@
 //! There is no clock here: the day is an argument, and the facts of the
 //! week are the caller's.
 
+use crate::classify::{self, ClassifyContext, RunFacts, RunRole};
 use crate::date::Date;
-use crate::plan::{distance_comparison, SessionStatus};
+use crate::plan::{distance_comparison, PlanSource, SessionKind, SessionStatus};
 use crate::plan_bases::{
     read_entry, read_pacing, read_source, AdoptedPlan, AdoptedWeek, DateWords, EntryReading,
     PacingReading, PlanReading,
 };
 use crate::strings;
-use crate::training_paces::PaceValue;
+use crate::training_paces::{Ladder, PaceValue};
 use crate::units;
 
 /// Where the week stands against the plan.
@@ -69,7 +79,11 @@ impl WeekState {
 ///
 /// A day with no run is **absent from the list**: a fact of no value is
 /// not a zero, and a run with no distance keeps the distance absent.
-#[derive(Clone, Copy, Debug, PartialEq)]
+///
+/// The day's **runs** ride with it: the classifier reads a run from its
+/// samples and its laps, and those are the run's own facts and not a
+/// number the week carries.
+#[derive(Clone, Debug, PartialEq)]
 pub struct WeekFact {
     /// The day.
     pub date: Date,
@@ -77,6 +91,10 @@ pub struct WeekFact {
     pub distance_m: Option<f64>,
     /// The pace of that day's running, in seconds per kilometre.
     pub pace_s_per_km: Option<f64>,
+    /// The runs of that day, as the classifier reads them.
+    ///
+    /// Empty for a day with no run.
+    pub runs: Vec<RunFacts>,
 }
 
 impl WeekFact {
@@ -86,8 +104,32 @@ impl WeekFact {
             date,
             distance_m,
             pace_s_per_km,
+            runs: Vec::new(),
         }
     }
+
+    /// The day, with the runs it held.
+    pub fn with_runs(mut self, runs: Vec<RunFacts>) -> Self {
+        self.runs = runs;
+        self
+    }
+}
+
+/// What the week's runs are read against.
+///
+/// The ladder and the maximum heart rate are the athlete's own facts, and
+/// they are what the classifier's bands come from.
+///
+/// **The week itself is not here.** A run's role is a function of the run
+/// *and* of the week it sits in — the long-run rule reads the week's
+/// distance, its longest run and how many runs it holds — so the week is
+/// read from the facts that come with it, at the time of the question.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct WeekContext {
+    /// The athlete's ladder: their race, the equivalents and the rungs.
+    pub ladder: Option<Ladder>,
+    /// The athlete's maximum heart rate.
+    pub max_heart_rate: Option<f64>,
 }
 
 /// The plan's week: its label and its days.
@@ -118,6 +160,30 @@ pub struct WeekTotals {
     pub line: Option<String>,
 }
 
+/// What kind of run happened on a session's day.
+///
+/// **A fact, not a mark.** The role is what the classifier read from the
+/// run and the week; the comparison says how that stands against the
+/// kind the plan prescribed. Nothing here is a score, and the week never
+/// says which of the two was right.
+#[derive(Clone, Debug, PartialEq)]
+pub struct KindReading {
+    /// The role the classifier gave the day's run.
+    ///
+    /// `None` when the day held more than one run and they did not agree
+    /// on a kind: a day with an easy run and a tempo run has no single
+    /// kind, and the week does not invent one.
+    pub role: Option<RunRole>,
+    /// The phrase that names the kind: "a long run".
+    pub kind: Option<String>,
+    /// The kind comparison: what happened against what the plan
+    /// prescribed.
+    ///
+    /// Absent when the plan's session prescribed no kind to compare
+    /// against — a rest day, or a kind the vocabulary does not name.
+    pub comparison: Option<String>,
+}
+
 /// One planned session and what happened on its day.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SessionComparison {
@@ -137,6 +203,11 @@ pub struct SessionComparison {
     /// `None` for a day that is not a run: a rest day is not done and
     /// not not done — it is a rest day.
     pub status: Option<SessionStatus>,
+    /// The kind of run that happened on the session's day, and how it
+    /// stands against the kind the plan prescribed.
+    ///
+    /// Absent when the day held no run.
+    pub kind: Option<KindReading>,
 }
 
 /// The plan's week against the week that happened.
@@ -176,6 +247,11 @@ pub fn choose_line() -> Option<String> {
 /// and the answer then says so. The day is the athlete's own day, and
 /// the facts are the runs of the week that holds it.
 ///
+/// The **context** is what the week's runs are read against: the
+/// athlete's own ladder and maximum heart rate. The week itself is read
+/// from the facts, because a run's kind is a function of the week it
+/// sits in.
+///
 /// **Nothing here compares two plans**, and nothing here says which
 /// plan is better: the plan in force is the athlete's own, and it is
 /// compared with the week that happened.
@@ -184,6 +260,7 @@ pub fn compare_week(
     day: Date,
     facts: &[WeekFact],
     words: &DateWords,
+    context: &WeekContext,
 ) -> WeekComparison {
     let plan = match plan {
         Some(plan) => plan,
@@ -234,7 +311,7 @@ pub fn compare_week(
 
     match week {
         Some(week) => {
-            let sessions = sessions_of(week, day, facts);
+            let sessions = sessions_of(week, day, facts, context, plan.source);
             let totals = totals_of(week, day, facts);
             WeekComparison {
                 state,
@@ -265,7 +342,14 @@ pub fn compare_week(
 }
 
 /// The sessions of the plan's week, each with what happened on its day.
-fn sessions_of(week: &AdoptedWeek, day: Date, facts: &[WeekFact]) -> Vec<SessionComparison> {
+fn sessions_of(
+    week: &AdoptedWeek,
+    day: Date,
+    facts: &[WeekFact],
+    context: &WeekContext,
+    source: PlanSource,
+) -> Vec<SessionComparison> {
+    let kinds = kinds_of(facts, context);
     week.sessions
         .iter()
         .map(|session| {
@@ -285,15 +369,149 @@ fn sessions_of(week: &AdoptedWeek, day: Date, facts: &[WeekFact]) -> Vec<Session
             } else {
                 Some(SessionStatus::Planned)
             };
+            // The kind of the run that happened on the day, read against
+            // the kind the plan prescribed. A day with no run has no kind.
+            let role = kinds
+                .iter()
+                .find(|(date, _)| *date == session.date)
+                .and_then(|(_, role)| *role);
+            let kind = role.and_then(|role| kind_of(&session.kind, role, source));
             SessionComparison {
                 date: session.date,
                 actual_distance_m,
                 difference,
                 pace,
                 status,
+                kind,
             }
         })
         .collect()
+}
+
+/// The kinds of the runs the week held, one per day.
+///
+/// **Read at the time of the question.** A role is a function of the run
+/// and of the week it sits in — the long-run rule reads the week's own
+/// distance, its longest run and how many runs it holds — so the kind is
+/// computed here and **never stored**: a stored kind would be a value as
+/// of a week, and the reader would not know which week.
+///
+/// A day with one run has that run's kind. A day with several has one
+/// only when they agree on it: a day with an easy run and a tempo run has
+/// no single kind, and the week says nothing rather than picking one.
+fn kinds_of(facts: &[WeekFact], context: &WeekContext) -> Vec<(Date, Option<RunRole>)> {
+    let week_distance_m: f64 = facts
+        .iter()
+        .flat_map(|fact| fact.runs.iter())
+        .map(|run| run.distance_m)
+        .filter(|distance| distance.is_finite() && *distance > 0.0)
+        .sum();
+    let week_longest_m = facts
+        .iter()
+        .flat_map(|fact| fact.runs.iter())
+        .map(|run| run.distance_m)
+        .filter(|distance| distance.is_finite() && *distance > 0.0)
+        .fold(0.0_f64, f64::max);
+    let week_runs = facts.iter().map(|fact| fact.runs.len()).sum();
+    let context = ClassifyContext {
+        ladder: context.ladder.clone(),
+        max_heart_rate: context.max_heart_rate,
+        week_distance_m,
+        week_longest_m,
+        week_runs,
+    };
+    facts
+        .iter()
+        .map(|fact| {
+            let mut roles = fact
+                .runs
+                .iter()
+                .map(|run| classify::classify(run, &context).role);
+            let first = roles.next();
+            let role = first.filter(|first| roles.all(|role| role == *first));
+            (fact.date, role)
+        })
+        .collect()
+}
+
+/// The kind of a run, against the kind the plan prescribed.
+///
+/// The plan's own kinds and the classifier's roles are **different axes**:
+/// one is what the plan prescribed and the other is what the run was. So
+/// the plan's kind is read into the vocabulary the run is read in — the
+/// method's "tempo" is a quality session, its "endurance" run is a long
+/// run — and the two are compared there.
+///
+/// A kind the vocabulary does not name prescribes nothing to compare
+/// against: the rest day, and the kind the athlete named themselves. The
+/// comparison is then absent, and it is never a guess.
+fn kind_of(planned: &SessionKind, role: RunRole, source: PlanSource) -> Option<KindReading> {
+    let phrase_id = role_phrase(role)?;
+    let phrase = strings::text(phrase_id)?.to_string();
+    let prescribed = prescribed_role(planned);
+    let comparison = match prescribed {
+        None => None,
+        Some(prescribed) => {
+            let id = match (prescribed == role, source) {
+                (true, PlanSource::Baseline) => "statement.plan.week.kind.same.usual",
+                (true, _) => "statement.plan.week.kind.same",
+                (false, PlanSource::Baseline) => "statement.plan.week.kind.different.usual",
+                (false, _) => "statement.plan.week.kind.different",
+            };
+            strings::render(id, &[("run", &phrase)])
+        }
+    };
+    Some(KindReading {
+        role: Some(role),
+        kind: Some(phrase),
+        comparison,
+    })
+}
+
+/// The role a planned session prescribed.
+///
+/// The plan's kind is read into the classifier's vocabulary, so that the
+/// two can be compared. A rest day and a cross-training day prescribe no
+/// kind at all, and a kind the athlete named themselves is not a kind the
+/// vocabulary knows.
+fn prescribed_role(kind: &SessionKind) -> Option<RunRole> {
+    match kind {
+        SessionKind::Easy
+        | SessionKind::GeneralAerobic
+        | SessionKind::GeneralAerobicSpeed
+        | SessionKind::Recovery => Some(RunRole::Easy),
+        SessionKind::Long | SessionKind::Endurance | SessionKind::ProgressionLongRun => {
+            Some(RunRole::Long)
+        }
+        SessionKind::Quality
+        | SessionKind::Threshold
+        | SessionKind::Vo2Max
+        | SessionKind::SpeedRepetitions
+        | SessionKind::RacePace
+        | SessionKind::RacePaceSpeed => Some(RunRole::Quality),
+        SessionKind::TuneUpRace | SessionKind::GoalRace => Some(RunRole::Race),
+        SessionKind::Rest | SessionKind::RestCross | SessionKind::Other(_) => None,
+    }
+}
+
+/// The catalogue entry that names a role, when this table names it.
+///
+/// **The role's own variants are compared, not matched exhaustively.** The
+/// classifier's vocabulary is growing, and a role this table does not name
+/// has no phrase here: the week says nothing about that run rather than
+/// guessing at a word for it.
+fn role_phrase(role: RunRole) -> Option<&'static str> {
+    if role == RunRole::Easy {
+        Some("statement.run.easy")
+    } else if role == RunRole::Long {
+        Some("statement.run.long")
+    } else if role == RunRole::Quality {
+        Some("statement.run.quality")
+    } else if role == RunRole::Race {
+        Some("statement.run.race")
+    } else {
+        None
+    }
 }
 
 /// The week's totals, against the plan's.
