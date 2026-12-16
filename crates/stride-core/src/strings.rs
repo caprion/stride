@@ -181,7 +181,11 @@ pub struct Entry {
 }
 
 /// The catalogue.
-pub const CATALOGUE: [Entry; 391] = [
+///
+/// **A static, not a const**: the catalogue has grown past the size at
+/// which a const array is copied wherever it is named, and a static is
+/// named in place.
+pub static CATALOGUE: [Entry; 421] = [
     // The vitals.
     Entry {
         id: "vital.rest.label",
@@ -2751,6 +2755,198 @@ pub const CATALOGUE: [Entry; 391] = [
         kind: StringKind::Statement,
         role: None,
         template: "the week of {day} — {distance}, longest {longest}",
+    },
+    // The measures: the vocabulary the engine reads, and the sentences the
+    // answers carry. The measure ids are the product's own, so they are
+    // typed here beside the sentences.
+    Entry {
+        id: "measure.steady.label",
+        kind: StringKind::Statement,
+        role: None,
+        template: "Steady pace and heart rate",
+    },
+    Entry {
+        id: "measure.metric.steady",
+        kind: StringKind::Statement,
+        role: None,
+        template: "Steady pace and heart rate",
+    },
+    Entry {
+        id: "measure.metric.avg_heart_rate",
+        kind: StringKind::Statement,
+        role: None,
+        template: "Average heart rate",
+    },
+    Entry {
+        id: "measure.metric.cadence",
+        kind: StringKind::Statement,
+        role: None,
+        template: "Average cadence",
+    },
+    Entry {
+        id: "measure.metric.pace",
+        kind: StringKind::Statement,
+        role: None,
+        template: "Pace",
+    },
+    Entry {
+        id: "measure.metric.split_cv",
+        kind: StringKind::Statement,
+        role: None,
+        template: "Variation of the quarter paces",
+    },
+    Entry {
+        id: "measure.metric.load",
+        kind: StringKind::Statement,
+        role: None,
+        template: "Training load",
+    },
+    Entry {
+        id: "measure.metric.distance",
+        kind: StringKind::Statement,
+        role: None,
+        template: "Distance",
+    },
+    Entry {
+        id: "measure.metric.elevation",
+        kind: StringKind::Statement,
+        role: None,
+        template: "Elevation gain",
+    },
+    // The window a measure covers, and the span it is read against. The
+    // comparison is always named, so the reader knows which span they are
+    // looking at.
+    Entry {
+        id: "measure.window.days",
+        kind: StringKind::Statement,
+        role: None,
+        template: "Last {n} days",
+    },
+    Entry {
+        id: "measure.window.weeks",
+        kind: StringKind::Statement,
+        role: None,
+        template: "Last {n} weeks",
+    },
+    Entry {
+        id: "measure.window.year",
+        kind: StringKind::Statement,
+        role: None,
+        template: "The year {year}",
+    },
+    Entry {
+        id: "measure.window.range",
+        kind: StringKind::Statement,
+        role: None,
+        template: "{from} – {to}",
+    },
+    Entry {
+        id: "measure.comparison.previous.weeks",
+        kind: StringKind::Statement,
+        role: None,
+        template: "the {n} weeks before",
+    },
+    Entry {
+        id: "measure.comparison.previous.days",
+        kind: StringKind::Statement,
+        role: None,
+        template: "the {n} days before",
+    },
+    Entry {
+        id: "measure.comparison.previous.year",
+        kind: StringKind::Statement,
+        role: None,
+        template: "the year before",
+    },
+    Entry {
+        id: "measure.comparison.last_year",
+        kind: StringKind::Statement,
+        role: None,
+        template: "the same period last year",
+    },
+    Entry {
+        id: "measure.comparison.none",
+        kind: StringKind::Statement,
+        role: None,
+        template: "nothing",
+    },
+    // The steady measure's sentence: the window, the median pace and heart
+    // rate, and the difference against the named comparison.
+    Entry {
+        id: "measure.steady",
+        kind: StringKind::Statement,
+        role: None,
+        template: "{window}: median {pace} at {hr} ({difference})",
+    },
+    Entry {
+        id: "measure.steady.alone",
+        kind: StringKind::Statement,
+        role: None,
+        template: "{window}: median {pace} at {hr}",
+    },
+    Entry {
+        id: "measure.steady.faster",
+        kind: StringKind::Statement,
+        role: None,
+        template: "{delta} s/km faster vs. {comparison}: {pace} at {hr}",
+    },
+    Entry {
+        id: "measure.steady.slower",
+        kind: StringKind::Statement,
+        role: None,
+        template: "{delta} s/km slower vs. {comparison}: {pace} at {hr}",
+    },
+    Entry {
+        id: "measure.steady.same",
+        kind: StringKind::Statement,
+        role: None,
+        template: "about the same as {comparison}: {pace} at {hr}",
+    },
+    // The buckets a series is folded into.
+    Entry {
+        id: "measure.bucket.week",
+        kind: StringKind::Statement,
+        role: None,
+        template: "the week of {day}",
+    },
+    Entry {
+        id: "measure.bucket.month",
+        kind: StringKind::Statement,
+        role: None,
+        template: "{month}",
+    },
+    Entry {
+        id: "measure.bucket.year",
+        kind: StringKind::Statement,
+        role: None,
+        template: "{year}",
+    },
+    // The numbers a bucket carries, named.
+    Entry {
+        id: "measure.value.pace",
+        kind: StringKind::Statement,
+        role: None,
+        template: "Pace",
+    },
+    Entry {
+        id: "measure.value.heart_rate",
+        kind: StringKind::Statement,
+        role: None,
+        template: "Heart rate",
+    },
+    // Why a measure has no number. A window that cannot be measured says
+    // so; it is never a zero.
+    Entry {
+        id: "measure.not_enough_runs",
+        kind: StringKind::Statement,
+        role: None,
+        template: "Not enough qualifying runs in this window.",
+    },
+    Entry {
+        id: "measure.no_band",
+        kind: StringKind::Statement,
+        role: None,
+        template: "The easy heart-rate band has not been read from the athlete's own facts.",
     },
 ];
 

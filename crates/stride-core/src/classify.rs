@@ -247,6 +247,34 @@ impl RunKind {
         }
     }
 
+    /// The kind's key, as the core's own name for it.
+    ///
+    /// The key is the `serde` spelling of the kind, so a kind the
+    /// vocabulary grows later travels under its own name and every reader
+    /// of it — a measure that groups by kind, a surface that draws one —
+    /// never has to learn about it.
+    pub fn key(self) -> &'static str {
+        match self {
+            Self::Race => "race",
+            Self::LongRun => "long_run",
+            Self::Quality => "quality",
+            Self::FasterRun => "faster_run",
+            Self::Easy => "easy",
+        }
+    }
+
+    /// The kind a key names.
+    pub fn from_key(key: &str) -> Option<Self> {
+        match key {
+            "race" => Some(Self::Race),
+            "long_run" => Some(Self::LongRun),
+            "quality" => Some(Self::Quality),
+            "faster_run" => Some(Self::FasterRun),
+            "easy" => Some(Self::Easy),
+            _ => None,
+        }
+    }
+
     /// The kind a decision is grouped by.
     pub fn of(classification: &Classification) -> Self {
         match classification.role {
@@ -1678,33 +1706,33 @@ fn position(
 
 /// One point of a rolling pace.
 #[derive(Clone, Copy, Debug, PartialEq)]
-struct Point {
+pub struct Point {
     /// Seconds from the start of the run.
-    elapsed_s: f64,
+    pub elapsed_s: f64,
     /// The cumulative distance, in metres.
-    distance_m: f64,
+    pub distance_m: f64,
     /// The pace over the window, in seconds per kilometre. `NaN` when the
     /// window was too short or the athlete was not moving.
-    pace: f64,
+    pub pace: f64,
     /// The heart rate. `None` = no reading.
-    heart_rate_bpm: Option<f64>,
+    pub heart_rate_bpm: Option<f64>,
     /// The seconds this point owns.
-    weight_s: f64,
+    pub weight_s: f64,
 }
 
 /// One stretch of a run.
 #[derive(Clone, Copy, Debug, PartialEq)]
-struct Segment {
+pub struct Segment {
     /// Seconds from the start of the run.
-    start_s: f64,
+    pub start_s: f64,
     /// Seconds from the start of the run, at the end of the stretch.
-    end_s: f64,
+    pub end_s: f64,
     /// The stretch's duration, in seconds.
-    duration_s: f64,
+    pub duration_s: f64,
     /// The stretch's distance, in metres.
-    distance_m: f64,
+    pub distance_m: f64,
     /// The distance at the start of the stretch, in metres.
-    start_distance_m: f64,
+    pub start_distance_m: f64,
 }
 
 /// The rolling pace over a window, in seconds per kilometre.
@@ -1712,7 +1740,11 @@ struct Segment {
 /// A window that is too short, or a stretch the athlete was not moving
 /// through, has no pace: the point carries `NaN`, and the measures that
 /// read pace skip it.
-fn rolling_pace(samples: &[Sample], window_s: f64) -> Vec<Point> {
+///
+/// **This is the rig's own rolling pace**, and it is shared: the
+/// classifier's rules read it, and the measure engine's steady rule reads
+/// the same points, so the two cannot disagree about where a stretch was.
+pub fn rolling_pace(samples: &[Sample], window_s: f64) -> Vec<Point> {
     let kept: Vec<&Sample> = samples
         .iter()
         .filter(|sample| sample.distance_m.is_some())
@@ -1751,7 +1783,12 @@ fn rolling_pace(samples: &[Sample], window_s: f64) -> Vec<Point> {
 ///
 /// A stretch is closed when the condition stops holding for longer than the
 /// gap, and a stretch longer than `max_duration_s` is not a stretch at all.
-fn segments(
+///
+/// **This is the rig's own reading of a stretch**, and it is shared: the
+/// classifier's rules read it, and the measure engine's steady rule reads
+/// the same stretches, so the two cannot disagree about where a stretch
+/// was.
+pub fn segments(
     points: &[Point],
     inside: impl Fn(&Point) -> bool,
     min_duration_s: f64,

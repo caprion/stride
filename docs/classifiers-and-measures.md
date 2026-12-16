@@ -213,6 +213,12 @@ over a window.
 
 ## The measure engine
 
+**Built (2026-12-16).** `crates/stride-core/src/measure.rs` is the engine and
+`crates/stride-core/src/steady.rs` is the steady rule — the lab's own, ported.
+The route is `/measures/{measure}`, and the first measure it serves is the
+steady one: the median pace and the median heart rate of the steady
+stretches, against the previous equal span.
+
 One shape, five parts:
 
 ```

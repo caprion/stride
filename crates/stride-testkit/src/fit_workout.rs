@@ -78,6 +78,36 @@ pub struct WorkoutLap {
 /// The file holds one session, one record every ten seconds, one lap for
 /// each lap given, and one workout-step message for each step given.
 pub fn write(steps: &[WorkoutStep], laps: &[WorkoutLap]) -> Vec<u8> {
+    write_with_heart_rate(steps, laps, 150)
+}
+
+/// Write a FIT file of a steady run: the measure's own fixture.
+///
+/// The run holds no workout: it is one stretch of running at one heart
+/// rate, which is what the steady rule reads. The records carry the heart
+/// rate for the whole run, and the lap carries the distance and the time.
+///
+/// **The file is synthetic**, like every file this crate writes: round
+/// numbers, nowhere in particular, and never a real route or a real name.
+pub fn write_steady(distance_m: u32, duration_s: u32, heart_rate_bpm: u8) -> Vec<u8> {
+    write_with_heart_rate(
+        &[],
+        &[WorkoutLap {
+            step: None,
+            distance_m,
+            duration_s,
+        }],
+        heart_rate_bpm,
+    )
+}
+
+/// Write a FIT file that carries the workout, with one heart rate for the
+/// whole run.
+fn write_with_heart_rate(
+    steps: &[WorkoutStep],
+    laps: &[WorkoutLap],
+    heart_rate_bpm: u8,
+) -> Vec<u8> {
     let total_distance_m: u32 = laps.iter().map(|lap| lap.distance_m).sum();
     let total_duration_s: u32 = laps.iter().map(|lap| lap.duration_s).sum();
 
@@ -103,15 +133,16 @@ pub fn write(steps: &[WorkoutStep], laps: &[WorkoutLap]) -> Vec<u8> {
             let distance_m = cumulative_m + lap.distance_m * done / lap.duration_s.max(1);
             records.push((START_TIMESTAMP_S + elapsed_s + done, distance_m, speed_mm_s));
         }
-        lap_messages.push(lap_fields(
-            START_TIMESTAMP_S + elapsed_s,
-            elapsed_s + lap.duration_s,
-            lap.duration_s,
-            lap.distance_m,
+        lap_messages.push(lap_fields(&LapFields {
+            start_s: START_TIMESTAMP_S + elapsed_s,
+            elapsed_s: elapsed_s + lap.duration_s,
+            duration_s: lap.duration_s,
+            distance_m: lap.distance_m,
             speed_mm_s,
-            lap.step.and_then(|step| u16::try_from(step).ok()),
-            u16::try_from(index).unwrap_or(u16::MAX),
-        ));
+            step_index: lap.step.and_then(|step| u16::try_from(step).ok()),
+            message_index: u16::try_from(index).unwrap_or(u16::MAX),
+            heart_rate_bpm,
+        }));
         elapsed_s += lap.duration_s;
         cumulative_m += lap.distance_m;
     }
@@ -129,13 +160,22 @@ pub fn write(steps: &[WorkoutStep], laps: &[WorkoutLap]) -> Vec<u8> {
         &mut data,
         LOCAL_RECORD,
         MESG_RECORD,
-        &record_fields(0, 0, 0),
+        &record_fields(0, 0, 0, heart_rate_bpm),
     );
     definition(
         &mut data,
         LOCAL_LAP,
         MESG_LAP,
-        &lap_fields(0, 0, 0, 0, 0, None, 0),
+        &lap_fields(&LapFields {
+            start_s: 0,
+            elapsed_s: 0,
+            duration_s: 0,
+            distance_m: 0,
+            speed_mm_s: 0,
+            step_index: None,
+            message_index: 0,
+            heart_rate_bpm,
+        }),
     );
     definition(
         &mut data,
@@ -156,7 +196,7 @@ pub fn write(steps: &[WorkoutStep], laps: &[WorkoutLap]) -> Vec<u8> {
         data_message(
             &mut data,
             LOCAL_RECORD,
-            &record_fields(*timestamp_s, *distance_m, *speed_mm_s),
+            &record_fields(*timestamp_s, *distance_m, *speed_mm_s, heart_rate_bpm),
         );
     }
 
@@ -321,25 +361,52 @@ fn session_fields(distance_m: u32, duration_s: u32) -> Vec<Field> {
 }
 
 /// One record's fields.
-fn record_fields(timestamp_s: u32, distance_m: u32, speed_mm_s: u16) -> Vec<Field> {
+fn record_fields(
+    timestamp_s: u32,
+    distance_m: u32,
+    speed_mm_s: u16,
+    heart_rate_bpm: u8,
+) -> Vec<Field> {
     vec![
         field(253, BASE_UINT32, Value::Long(timestamp_s)),
-        field(3, BASE_UINT8, Value::Byte(150)),
+        field(3, BASE_UINT8, Value::Byte(heart_rate_bpm)),
         field(5, BASE_UINT32, Value::Long(distance_m * 100)),
         field(6, BASE_UINT16, Value::Word(speed_mm_s)),
     ]
 }
 
-/// One lap's fields.
-fn lap_fields(
+/// One lap, as the file writes it.
+struct LapFields {
+    /// The time the lap began, in seconds from the start of the run.
     start_s: u32,
+    /// The time the lap ended, in seconds from the start of the run.
     elapsed_s: u32,
+    /// The lap's own duration, in seconds.
     duration_s: u32,
+    /// The lap's distance, in metres.
     distance_m: u32,
+    /// The lap's speed, in millimetres per second.
     speed_mm_s: u16,
+    /// The step the lap points at, when it points at one.
     step_index: Option<u16>,
+    /// The lap's own index.
     message_index: u16,
-) -> Vec<Field> {
+    /// The heart rate the lap holds, in beats per minute.
+    heart_rate_bpm: u8,
+}
+
+/// One lap's fields.
+fn lap_fields(lap: &LapFields) -> Vec<Field> {
+    let LapFields {
+        start_s,
+        elapsed_s,
+        duration_s,
+        distance_m,
+        speed_mm_s,
+        step_index,
+        message_index,
+        heart_rate_bpm,
+    } = *lap;
     vec![
         field(2, BASE_UINT32, Value::Long(start_s)),
         field(7, BASE_UINT32, Value::Long(elapsed_s * 1_000)),
@@ -347,8 +414,12 @@ fn lap_fields(
         field(9, BASE_UINT32, Value::Long(distance_m * 100)),
         field(13, BASE_UINT16, Value::Word(speed_mm_s)),
         field(14, BASE_UINT16, Value::Word(speed_mm_s)),
-        field(15, BASE_UINT8, Value::Byte(150)),
-        field(16, BASE_UINT8, Value::Byte(155)),
+        field(15, BASE_UINT8, Value::Byte(heart_rate_bpm)),
+        field(
+            16,
+            BASE_UINT8,
+            Value::Byte(heart_rate_bpm.saturating_add(5)),
+        ),
         field(17, BASE_UINT8, Value::Byte(0)),
         field(18, BASE_UINT8, Value::Byte(0)),
         field(21, BASE_UINT16, Value::Word(0)),

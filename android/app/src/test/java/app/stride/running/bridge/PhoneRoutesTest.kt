@@ -107,6 +107,18 @@ class PhoneRoutesTest {
     )
 
     /**
+     * The measure route.
+     *
+     * A route the router serves and the bridge does not name is refused
+     * with a 404 before anything is sent, so the phone could not reach the
+     * measure at all. The bridge's table is a copy of the frozen route
+     * table, and it names every route the router serves.
+     */
+    private val measures = listOf(
+        "/measures/{measure}",
+    )
+
+    /**
      * The four insight routes.
      *
      * A route the router serves and the bridge does not name is refused
@@ -214,6 +226,27 @@ class PhoneRoutesTest {
             assertTrue("$route carries no data", write.carriesData)
             assertEquals("$route was classified wrongly", PhoneRoutes.Kind.Write, write.kind)
         }
+    }
+
+    /**
+     * The measure route is known, and it carries the athlete's own data.
+     *
+     * The measure is a read of the athlete's own history, so the bridge's
+     * lock applies to it like to any other read.
+     */
+    @Test
+    fun `the measure route is known and carries the athlete's data`() {
+        for (route in measures) {
+            val read = PhoneRoutes.decide("GET", route)
+            assertTrue("$route is not known", read.known)
+            assertTrue("$route carries no data", read.carriesData)
+            assertEquals("$route was classified wrongly", PhoneRoutes.Kind.Data, read.kind)
+        }
+        // The route the app asks for: the placeholder stands for the
+        // measure's own name.
+        val asked = PhoneRoutes.decide("GET", "/measures/steady")
+        assertTrue("/measures/steady is not known", asked.known)
+        assertTrue("/measures/steady carries no data", asked.carriesData)
     }
 
     @Test

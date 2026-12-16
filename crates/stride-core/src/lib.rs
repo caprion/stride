@@ -18,6 +18,7 @@ pub mod fingerprint;
 pub mod heart_rates;
 pub mod heatmap;
 pub mod load;
+pub mod measure;
 pub mod movement;
 pub mod norwegian;
 pub mod pace;
@@ -29,6 +30,7 @@ pub mod profile;
 pub mod rest;
 pub mod rolling;
 pub mod statement;
+pub mod steady;
 pub mod stimulus;
 pub mod story;
 pub mod streaks;
@@ -68,6 +70,9 @@ pub use load::{
     LoadInputs, LoadReport, LoadState, LoadZoneModel, NoLoadReason, ProjectedDay, RecoveryScenario,
     RestingHrReading, WeekLoad, BANISTER_K,
 };
+pub use measure::{
+    measure, Aggregate, Answer, Bucket, Filter, Grouping, Measure, Metric, Span, Value,
+};
 pub use norwegian::{
     easy_ceiling_bpm, quality_minutes, rep_bands, session_minutes, RepBand, RepTemplate,
     REP_TEMPLATES,
@@ -101,6 +106,7 @@ pub use statement::{
     compare_basis, distance_comparison_line, progress_headline, CompareBasis, PaceAtHr,
     ProgressHeadline,
 };
+pub use steady::SteadyStretch;
 pub use story::{story, RunFacts, Split};
 pub use streaks::{streaks, Streak, Streaks};
 pub use strings::StringKind;

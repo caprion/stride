@@ -52,6 +52,7 @@ fn the_classification_carries_the_five_things_a_decision_carries() {
             "generated_at",
             "local_date",
             "missing",
+            "reading",
             "role",
             "rule",
             "source",

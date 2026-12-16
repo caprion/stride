@@ -331,6 +331,12 @@ pub const ROUTES: &[Route] = &[
         handler: crate::routes::classification::classification,
     },
     Route {
+        // A named measure: the number, the series and the sample size.
+        pattern: "/measures/{measure}",
+        method: Method::Get,
+        handler: crate::routes::measures::measure,
+    },
+    Route {
         pattern: "/physiology/daily",
         method: Method::Get,
         handler: crate::routes::data::physiology_daily,

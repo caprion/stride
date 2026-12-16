@@ -55,6 +55,7 @@ reference only).
 | `/settings/import` | read an export back into the database (the rig's own) |
 | `/activities/{id}/note` | the athlete's note on a run — the only free text the product stores |
 | `/activities/{id}/classification` | the run's **classification**: what kind of run it was — the role, the sublabel, the confidence, the evidence and the checks — read at request time against the run's own file and the week the run sits in (see "The run's classification" below) |
+| `/measures/{measure}` | a **named measure** over a window, against a comparison: the series, the comparison series and the sample size of every bucket (see "The measure" below) |
 | `/activities/{id}/update` | the run's **update**: the model's own reading of the run, attributed to the writer and the reviewer, with the checks it passed and the hash of the payload it was written from (see "The run update" below) |
 | `/activities/{id}/update/payload` | the **payload** of a run: the facts a model may read, and nothing else (see "The run update" below) |
 | `/activities/{id}/update/request` | the **prompt** the rig sends to a model — the writer, the reviewer or the repair — with the payload it carries |
@@ -162,7 +163,8 @@ Two rules hold for every shape below.
 | `/settings/delete` | `deleted: boolean`, `generated_at` |
 | `/settings/import` | `activities`, `wellness`, `plan_blocks`, `plan_sessions`, `notes`, `rows`, `generated_at` |
 | `/activities/{id}/note` | `note: string \| null`, `generated_at` |
-| `/activities/{id}/classification` | `activity_id`, `local_date`, `role`, `sublabel: string \| null`, `confidence`, `rule`, `evidence: string[]`, `checks: {what, range, actual, position, note, cite}[]`, `week: {from, to, distance, longest, runs, line}`, `source: string \| null`, `sources: {kind, line, date, date_label}[]`, `missing: string[]`, `generated_at` |
+| `/activities/{id}/classification` | `activity_id`, `local_date`, `role`, `sublabel: string \| null`, `reading: string \| null`, `confidence`, `rule`, `evidence: string[]`, `checks: {what, range, actual, position, note, cite}[]`, `week: {from, to, distance, longest, runs, line}`, `source: string \| null`, `sources: {kind, line, date, date_label}[]`, `missing: string[]`, `generated_at` |
+| `/measures/{measure}` | `measure`, `label`, `metric`, `filter`, `aggregate`, `grouping`, `window: {from, to, label, days}`, `comparison: {kind, label, window: {from, to, label, days} \| null}`, `buckets: {key, label, values: {label, value: RenderedValue \| null}[], sample_size}[]`, `comparison_buckets: {key, label, values: {label, value: RenderedValue \| null}[], sample_size}[]`, `sample_size`, `comparison_sample_size`, `headline: string \| null`, `unavailable: string \| null`, `source: string \| null`, `sources: {kind, line, date, date_label}[]`, `generated_at` |
 | `/insights/today` | `generated_at`, `date`, `planned`, `options`, `last_run`, `distance_comparison: string \| null`, `week: {distance, sessions, days: {date, sessions}[], previous: {from, to, distance, sessions}, difference: RenderedValue \| null}` |
 
 | `/activities/{id}/update` | `activity_id`, `update: RunUpdate \| null` (each: `writer`, `reviewer`, `payload_hash`, `draft`, `checks: {check, findings: string[]}[]`, `verdict`, `created_at`), `generated_at` |
@@ -1634,3 +1636,86 @@ The api writes none of its own.
 A run with no typed race and no zone model is still classified: the rules
 that read the ladder say so, and nothing is guessed. The answer names what
 could not be read in `missing`, and the run's own facts are still answered.
+
+### The measure
+
+`/measures/{measure}` answers one question about a **window**: a named
+measure, over a window, against a comparison. It is a **shape**, and every
+measure the product grows is an instance of it — a new question is a
+parameter set, not a new route.
+
+#### The shape of a measure
+
+| | |
+|---|---|
+| **metric** | what is measured |
+| **filter** | which runs count |
+| **aggregate** | how they are folded |
+| **window** | which days |
+| **comparison** | what the answer is read against |
+| **grouping** | the buckets |
+
+The answer is a **series**, a **comparison series** and the **sample size**
+of every bucket. The sample size is not decoration: a median over two runs
+and a median over ninety are not the same fact.
+
+**Nothing is stored.** Every measure is computed on read, inside the window
+being answered, and the runs' own files are read through the router's one
+decode path. A window that holds more runs than the decode cache holds is
+still answered in full: the cache is a cache, never a bound on the answer.
+
+#### The window and the comparison are parameters
+
+| parameter | what it is |
+|---|---|
+| `weeks` | the window's length in weeks — N spans of seven days, ending on the day the answer is about. One to 104, four by default |
+| `days` | the window's length in days — one to 728. **The days win when both are given**, as they do on the rolling route |
+| `comparison` | `previous` (the default), `last_year` or `none` |
+
+**The comparison is the previous equal span** — the lab's precedent, and the
+answer to "is this getting better lately?". The same period last year
+answers a different question, and it is available. **The comparison is
+always named in the answer**, so the reader always knows which span they
+are looking against.
+
+#### The first measure: the steady one
+
+`/measures/steady` is the lab's own steady measure, ported: the **median
+pace and the median heart rate** of the steady stretches over the window,
+against the previous equal span.
+
+A run qualifies when it holds **one continuous stretch of at least twelve
+minutes inside the athlete's own easy heart-rate band**, after the
+warm-up; the measure uses the **longest** such stretch, so every run is
+measured the same way. Races, quality sessions, long runs that carry a
+tempo or progression block, runs under twenty minutes and runs with no
+heart rate are left out.
+
+**The band is the athlete's own**: the general-aerobic rung of their
+ladder, and never a number typed in. **The pace is read where the pace was
+measured** — from the file's own samples — and the heart rate from the same
+samples; neither is ever converted into the other.
+
+#### No value
+
+A window that cannot be measured says so, and it is **never a zero**:
+
+- fewer than two qualifying runs → `unavailable` says so, and `headline` is
+  `null`. The median of one run is not a median;
+- no band in the athlete's own facts → `unavailable` says so, and the
+  measure never falls back on a band typed in.
+
+#### The reading the classifier is read against
+
+The **window's median steady pace** is the statistic the classifier's
+faster-run reading is read against. It is a window statistic, so it is
+**passed into the classifier's context** and never stored, and it is the
+same window — the last four weeks — wherever the reading is read. The
+classification route computes it and hands it over.
+
+#### The cost, stated
+
+A twelve-week window is about sixty runs, and the decode cache holds
+sixty-four. A window of a decade does not: it would decode every file on
+every read. That is the per-run facts cache's work, and it is a separate
+slice.

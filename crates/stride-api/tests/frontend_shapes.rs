@@ -768,3 +768,21 @@ fn the_update_settings_carry_the_shape_the_app_declares() {
     let body = harness.ok_get("/update/settings");
     assert_declared(&declarations, "UpdateSettings", &body);
 }
+
+/// A measure carries the shape the app declares.
+#[test]
+fn the_measure_carries_the_shape_the_app_declares() {
+    let declarations = declarations();
+    let harness = common::Harness::seeded("frontend-measure");
+    let body = harness.ok_get("/measures/steady");
+    assert_declared(&declarations, "MeasureInsight", &body);
+    if let Some(window) = at(&body, &["window"]) {
+        assert_declared(&declarations, "MeasureWindow", window);
+    }
+    if let Some(comparison) = at(&body, &["comparison"]) {
+        assert_declared(&declarations, "MeasureComparison", comparison);
+    }
+    if let Some(bucket) = first_at(&body, &["buckets"]) {
+        assert_declared(&declarations, "MeasureBucket", bucket);
+    }
+}
