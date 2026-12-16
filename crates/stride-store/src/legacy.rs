@@ -538,6 +538,9 @@ pub fn map_plan_session(old: &OldPlanSession, block_id: i64) -> Result<NewPlanSe
         target_distance_m: old.target_distance_m,
         pace_low_s_km: old.pace_low_s_km,
         pace_high_s_km: old.pace_high_s_km,
+        // The old app's sessions carry no shape: the prose is all they
+        // hold, and the rig invents nothing for them.
+        shape: None,
     })
 }
 

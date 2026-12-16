@@ -3281,6 +3281,58 @@ the sentences the reading carries ·
 `frontend/src/lib/types.ts` — the app's copy of the shape, and no screen ·
 `android/.../PhoneRoutes.kt` — the phone's copy of the frozen route table.
 
+### Amendment — the plan session carries its shape (2026-12-16)
+
+The frozen schema gains **five columns** on `plan_sessions`, and **the
+schema version moves from 8 to 9**.
+
+A plan session carries a **shape** beside its words: the **repetitions**,
+the **length of each**, the **recovery** between them, and the **anchor**
+they were run at — and, for a strength session, the **slots** and their
+exercise counts. The shape is **additional**: the athlete's own words stay
+exactly as they were written, and the shape never replaces them.
+
+**The anchor is a distance.** "half-marathon effort" is the half marathon's
+pace and "10K effort" the 10K's, so the anchor is read as a distance and
+resolved through the rig's own chain — the athlete's own race, the
+equivalent time at that distance, the pace. The vocabulary is closed: the
+rig names the 10K and the half marathon, and **an anchor the vocabulary does
+not name is no anchor** — the session keeps its words and carries no pace.
+A session with no anchor has no pace, and the rig never invents one.
+
+**The resolution is the method's own table.** The Norwegian Singles rep
+table (`norwegian.rs`) is a duration, an anchor race and a recovery; the
+rig reads a session's repetitions against it and says what that session's
+pace would be **for this athlete**. When the session's duration and anchor
+do not agree with the table's row — a ten-minute repetition anchored at the
+half-marathon pace, where the table anchors ten minutes at the 25–30k race
+pace — **the table's row and what the session asked for sit side by side**.
+It is **not a verdict**: no "too hard", no "wrong", no score. The app
+informs; it does not judge, and it does not tell the athlete what to do.
+
+**A shape the reader cannot read is no shape.** The plan-file reader parses
+the shape out of the prose by a **stated rule**, written beside the reader
+the way its other rules are: a count, an "x" and a length is the
+repetitions; the length beside the word "recovery" is the recovery; a race
+pace the vocabulary names is the anchor; a name and a count in brackets is
+a strength slot. A session whose words carry none of these keeps its words
+and gets nothing invented for it.
+
+**The files it touches.** `crates/stride-core/src/plan.rs` — the shape, the
+anchor's vocabulary and the reading ·
+`crates/stride-core/src/norwegian.rs` — the table's row beside the
+session's ask ·
+`crates/stride-core/src/strings.rs` and `crates/stride-core/strings.json` —
+the sentences the reading carries ·
+`crates/stride-store/src/schema.rs`, `crates/stride-store/src/model.rs` and
+`crates/stride-store/src/repos/plan.rs` — the columns, the row and the
+write ·
+`crates/stride-api/src/planfile.rs` — the reader's rules ·
+`crates/stride-api/src/plan.rs` and `crates/stride-api/src/dto.rs` — the
+seam and the shape ·
+`docs/contract/schema.sql` — the columns and the version ·
+`frontend/src/lib/types.ts` — the app's copy of the shape, and no screen.
+
 ---
 
 ## 0. The voice — vitals, direction, options; no verdicts

@@ -37,6 +37,9 @@ pub fn today(api: &Api, request: &Request) -> ApiResult<Value> {
     let facts = crate::plan::run_facts(api, "0000-01-01", &current.to_iso())?;
     let week_start = super::week_start(current);
     let week_end = week_start.add_days(6);
+    // The athlete's own race: what resolves the paces of a session's
+    // shape for this athlete.
+    let race = super::plan::race_of(api)?;
 
     let mut planned = None;
     let mut options = Vec::new();
@@ -47,7 +50,7 @@ pub fn today(api: &Api, request: &Request) -> ApiResult<Value> {
         if result.session.date < week_start || result.session.date > week_end {
             continue;
         }
-        let rendered = crate::plan::session_of(&active, result, current);
+        let rendered = crate::plan::session_of(&active, result, current, race.as_ref());
         if result.session.date == current {
             if planned.is_none() {
                 planned = Some(rendered);

@@ -33,6 +33,7 @@ fn planned(block_id: i64, date: &str, kind: &str) -> NewPlanSession {
         target_distance_m: Some(10_000.0),
         pace_low_s_km: Some(300.0),
         pace_high_s_km: Some(330.0),
+        shape: None,
     }
 }
 
@@ -239,6 +240,87 @@ fn a_session_of_an_archived_block_stays_with_its_block() -> Result<()> {
     assert_eq!(store.plan_sessions_for_block(first)?.len(), 1);
     assert_eq!(store.plan_sessions_for_block(second)?.len(), 1);
     assert_eq!(store.count_plan_sessions()?, 2);
+    drop(dir);
+    Ok(())
+}
+
+/// The invariant a failed assertion raises.
+fn invariant(message: &str) -> stride_store::StoreError {
+    stride_store::StoreError::Invariant(message.to_string())
+}
+
+#[test]
+fn a_session_s_shape_is_written_and_read_back() -> Result<()> {
+    use stride_core::plan::{RepShape, SessionAnchor, SessionShape, StrengthSlot};
+
+    let (dir, store) = common::store("plan-shape-round-trip")?;
+    let id = store.upsert_plan_block(&block("a block", "prescribed", "active"))?;
+
+    // The repetitions: the count, the length, the recovery and the anchor.
+    let mut row = planned(id, "2026-05-12", "quality");
+    row.shape = Some(SessionShape::Reps(RepShape {
+        reps: 2,
+        duration_s: 600,
+        recovery_s: Some(120),
+        anchor: Some(SessionAnchor::HalfMarathon),
+    }));
+    store.upsert_plan_session(&row)?;
+
+    let sessions = store.plan_sessions_for_block(id)?;
+    let quality = sessions
+        .iter()
+        .find(|session| session.session_type == "quality")
+        .ok_or_else(|| invariant("the session was not written"))?;
+    match quality.shape.as_ref() {
+        Some(SessionShape::Reps(reps)) => {
+            assert_eq!(reps.reps, 2);
+            assert_eq!(reps.duration_s, 600);
+            assert_eq!(reps.recovery_s, Some(120));
+            assert_eq!(reps.anchor, Some(SessionAnchor::HalfMarathon));
+        }
+        other => return Err(invariant(&format!("the shape was {other:?}"))),
+    }
+
+    // The strength block's slots: the names are the plan's own words.
+    let mut row = planned(id, "2026-05-14", "strength");
+    row.shape = Some(SessionShape::Strength {
+        slots: vec![
+            StrengthSlot {
+                name: "Primer".to_string(),
+                exercises: 1,
+            },
+            StrengthSlot {
+                name: "Main Hip Hinge".to_string(),
+                exercises: 3,
+            },
+        ],
+    });
+    store.upsert_plan_session(&row)?;
+
+    let sessions = store.plan_sessions_for_block(id)?;
+    let strength = sessions
+        .iter()
+        .find(|session| session.session_type == "strength")
+        .ok_or_else(|| invariant("the strength session was not written"))?;
+    match strength.shape.as_ref() {
+        Some(SessionShape::Strength { slots }) => {
+            assert_eq!(slots.len(), 2);
+            assert_eq!(slots[0].name, "Primer");
+            assert_eq!(slots[1].exercises, 3);
+        }
+        other => return Err(invariant(&format!("the shape was {other:?}"))),
+    }
+
+    // A session with no shape has no shape: never a zero repetition.
+    let row = planned(id, "2026-05-16", "easy");
+    store.upsert_plan_session(&row)?;
+    let sessions = store.plan_sessions_for_block(id)?;
+    let easy = sessions
+        .iter()
+        .find(|session| session.session_type == "easy")
+        .ok_or_else(|| invariant("the easy session was not written"))?;
+    assert!(easy.shape.is_none());
+
     drop(dir);
     Ok(())
 }

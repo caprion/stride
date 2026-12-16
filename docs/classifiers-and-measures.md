@@ -431,7 +431,10 @@ of the three things are now read, and the third is the next slice:
    already has those types — the rep table and the resolved band — so an
    imported session can carry the same fields its own sessions carry, and
    the plan engine can then *pace* the plan instead of only counting its
-   distance. **This is the next slice (STR-8):** the slots are still words.
+   distance. **Built (2026-12-16):** the session carries the shape as data
+   (`plan::SessionShape`), the anchor is read as a **distance** and resolved
+   through the rig's own chain, and the guide's own row sits beside what the
+   session asked for.
 3. **the distance from the file's own column**, never from the number in the
    prose, because the prose rounds.
 
@@ -488,9 +491,11 @@ Reading the shape as data is its own slice (the session's repetitions, its
 duration, its recovery and its anchor), because the rig's own method already
 answers in those terms: the Norwegian rep table gives a repetition's length,
 its anchor race and its recovery, and the plan's quality sessions are paced
-by exactly that. Until the session can carry the shape, the strength block
-is imported faithfully as **the athlete's own words** — which is right, and
-is not yet a plan the rig can pace.
+by exactly that. **Built (2026-12-16):** the slots are read as data —
+`plan::StrengthSlot`, the name and the exercise count — and stored with the
+session; the athlete's own words stay exactly as the file wrote them, and
+the guide's table has nothing to say about a strength session, so it says
+nothing.
 
 ### The plan is measured against the athlete's own mileage, never against a rule
 
@@ -555,7 +560,13 @@ of the week it sits in.
   aggregate, window, comparison, grouping, and the answer's shape (series,
   comparison series, sample size).
 
-### Store (schema version 9)
+### Store (schema version 9 — taken by the plan session's shape)
+
+**Version 9 is the plan session's shape** (2026-12-16): the five columns
+`plan_sessions` gains — the repetitions, the length of each, the recovery,
+the anchor and the strength slots — and the migration that adds them. The
+per-run facts cache below was going to be version 9 as well: **whoever lands
+second moves to version 10**, and the version is the store's own.
 
 The **per-run facts cache**, which is the real cost of this layer:
 
@@ -617,8 +628,11 @@ The **per-run facts cache**, which is the real cost of this layer:
    **Partly done (2026-12-16):** the columns are matched by their shape,
    the kind is read from the prose by a stated rule, the distance comes
    from the file's own column, the week's long run is found, and the block
-   is shifted onto the athlete's own calendar. The rep shape as data is the
-   next slice (STR-8).
+   is shifted onto the athlete's own calendar. **The rep shape as data is
+   built (2026-12-16):** the session carries the repetitions, the length of
+   each, the recovery, the anchor and the strength slots; the anchor is read
+   as a distance and resolved for the athlete; and the guide's own row sits
+   beside what the session asked for, with no verdict on either.
 
 ## Open decisions
 

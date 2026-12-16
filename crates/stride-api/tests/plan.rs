@@ -526,3 +526,111 @@ fn an_imported_block_without_a_declared_race_starts_on_the_day_it_was_imported()
     assert_eq!(blocks.len(), 1);
     assert_eq!(blocks[0]["start_date"].as_str(), Some(common::TODAY));
 }
+
+// -------------------------------------------------------------- the shape
+
+#[test]
+fn an_imported_session_carries_the_shape_the_reader_took_from_it() {
+    let harness = common::Harness::empty("plan-import-shape");
+    // The athlete's own race: it is what resolves the paces for this
+    // athlete.
+    harness.write_race(common::race());
+    import(&harness, RUN_BLOCK);
+
+    // The block landed on the athlete's own calendar: its race is on the
+    // day the athlete races.
+    let week = harness.ok_get("/plan/week?date=2026-10-10");
+    let sessions = sessions(&week, "sessions");
+    let shaped = sessions
+        .iter()
+        .find(|planned| {
+            planned["title"]
+                .as_str()
+                .unwrap_or_default()
+                .contains("2x10 min")
+        })
+        .expect("the session with the repetitions");
+    let shape = &shaped["shape"];
+
+    // The shape: the repetitions, the recovery and the anchor.
+    assert_eq!(shape["reps"].as_str(), Some("2 x 10 min"));
+    assert_eq!(shape["recovery"].as_str(), Some("2 min recovery"));
+    assert_eq!(shape["anchor"].as_str(), Some("half marathon pace"));
+
+    // The guide's own row and what the session asked for: two facts, side
+    // by side, and neither of them a verdict.
+    let table = shape["table"].as_str().unwrap_or_default();
+    assert!(table.contains("25-30k race pace"), "the line was {table}");
+    let asked = shape["asked"].as_str().unwrap_or_default();
+    assert!(asked.contains("half marathon pace"), "the line was {asked}");
+
+    // And the athlete's own words are still the session's own title.
+    let title = shaped["title"].as_str().unwrap_or_default();
+    assert!(
+        title.contains("half-marathon effort"),
+        "the title was {title}"
+    );
+}
+
+#[test]
+fn a_session_without_a_race_of_its_own_carries_its_shape_and_no_pace() {
+    let harness = common::Harness::empty("plan-import-shape-no-race");
+    import(&harness, RUN_BLOCK);
+
+    let week = harness.ok_get("/plan/week");
+    let sessions = sessions(&week, "sessions");
+    let shaped = sessions
+        .iter()
+        .find(|planned| {
+            planned["title"]
+                .as_str()
+                .unwrap_or_default()
+                .contains("2x10 min")
+        })
+        .expect("the session with the repetitions");
+    let shape = &shaped["shape"];
+    // The shape is there — the reader read it out of the words.
+    assert_eq!(shape["reps"].as_str(), Some("2 x 10 min"));
+    // And the pace has no value, with the core's own reason.
+    let asked = shape["asked"].as_str().unwrap_or_default();
+    assert!(asked.contains("no race time"), "the line was {asked}");
+}
+
+#[test]
+fn a_strength_session_carries_its_slots() {
+    let harness = common::Harness::empty("plan-import-slots");
+    import(&harness, STRENGTH_BLOCK);
+
+    let week = harness.ok_get("/plan/week");
+    let sessions = sessions(&week, "sessions");
+    let shape = &sessions[0]["shape"];
+    let slots = shape["slots"].as_array().expect("the slots");
+    assert_eq!(slots.len(), 5);
+    // The names are the plan's own words.
+    assert_eq!(slots[0]["name"].as_str(), Some("Primer"));
+    assert_eq!(slots[0]["exercises"].as_u64(), Some(1));
+    assert_eq!(slots[1]["name"].as_str(), Some("Main Hip Hinge"));
+    assert_eq!(slots[1]["exercises"].as_u64(), Some(3));
+    assert_eq!(slots[3]["name"].as_str(), Some("Accessory (Quad)"));
+    assert_eq!(slots[4]["name"].as_str(), Some("Calf Isometrics"));
+    // The guide's table has nothing to say about a strength session.
+    assert!(shape["table"].is_null());
+    assert!(shape["asked"].is_null());
+}
+
+#[test]
+fn a_session_the_reader_cannot_read_a_shape_for_carries_no_shape() {
+    let harness = common::Harness::empty("plan-import-no-shape");
+    import(&harness, RUN_BLOCK);
+
+    let week = harness.ok_get("/plan/week");
+    let sessions = sessions(&week, "sessions");
+    // "Run 5 km easy" carries no repetitions and no slots: it keeps its
+    // own words and nothing is invented for it.
+    let plain = sessions
+        .iter()
+        .find(|planned| planned["title"].as_str() == Some("Run 5 km easy"))
+        .expect("the easy session");
+    assert!(plain["shape"].is_null());
+    assert_eq!(plain["title"].as_str(), Some("Run 5 km easy"));
+}

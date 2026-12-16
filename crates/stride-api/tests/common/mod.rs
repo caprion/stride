@@ -184,6 +184,7 @@ impl Harness {
                 target_distance_m: *target,
                 pace_low_s_km: None,
                 pace_high_s_km: None,
+                shape: None,
             };
             if let Err(error) = self.store.upsert_plan_session(&planned) {
                 panic!("the plan session could not be written: {error}");

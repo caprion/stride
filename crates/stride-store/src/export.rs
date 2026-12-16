@@ -478,11 +478,14 @@ const PLAN_BLOCKS: FrozenTable = FrozenTable {
 const PLAN_SESSIONS: FrozenTable = FrozenTable {
     name: "plan_sessions",
     select: "SELECT id, block_id, date, session_type, title, details, target_distance_m, \
-             pace_low_s_km, pace_high_s_km FROM plan_sessions",
+             pace_low_s_km, pace_high_s_km, reps, duration_s, recovery_s, anchor_m, slots \
+             FROM plan_sessions",
     insert: "INSERT INTO plan_sessions (id, block_id, date, session_type, title, details, \
-              target_distance_m, pace_low_s_km, pace_high_s_km) \
+              target_distance_m, pace_low_s_km, pace_high_s_km, reps, duration_s, \
+              recovery_s, anchor_m, slots) \
               VALUES (:id, :block_id, :date, :session_type, :title, :details, \
-              :target_distance_m, :pace_low_s_km, :pace_high_s_km)",
+              :target_distance_m, :pace_low_s_km, :pace_high_s_km, :reps, :duration_s, \
+              :recovery_s, :anchor_m, :slots)",
     columns: "PRAGMA main.table_info(\"plan_sessions\")",
 };
 
@@ -1785,11 +1788,14 @@ fn update_session(
     id: i64,
     row: &BTreeMap<String, Value>,
 ) -> Result<()> {
+    let shape = shape_of_row(row);
     transaction
         .execute(
             "UPDATE plan_sessions
              SET title = ?2, details = ?3, target_distance_m = ?4,
-                 pace_low_s_km = ?5, pace_high_s_km = ?6
+                 pace_low_s_km = ?5, pace_high_s_km = ?6,
+                 reps = ?7, duration_s = ?8, recovery_s = ?9,
+                 anchor_m = ?10, slots = ?11
              WHERE id = ?1",
             rusqlite::params![
                 id,
@@ -1799,6 +1805,11 @@ fn update_session(
                     .and_then(|value| value.as_f64()),
                 row.get("pace_low_s_km").and_then(|value| value.as_f64()),
                 row.get("pace_high_s_km").and_then(|value| value.as_f64()),
+                shape.0,
+                shape.1,
+                shape.2,
+                shape.3,
+                shape.4,
             ],
         )
         .map_err(|error| StoreError::query("update the plan session", error))?;
@@ -1811,12 +1822,14 @@ fn insert_session(
     block_id: i64,
     row: &BTreeMap<String, Value>,
 ) -> Result<i64> {
+    let shape = shape_of_row(row);
     transaction
         .query_row(
             "INSERT INTO plan_sessions (
                 block_id, date, session_type, title, details,
-                target_distance_m, pace_low_s_km, pace_high_s_km
-             ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
+                target_distance_m, pace_low_s_km, pace_high_s_km,
+                reps, duration_s, recovery_s, anchor_m, slots
+             ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)
              RETURNING id",
             rusqlite::params![
                 block_id,
@@ -1828,10 +1841,41 @@ fn insert_session(
                     .and_then(|value| value.as_f64()),
                 row.get("pace_low_s_km").and_then(|value| value.as_f64()),
                 row.get("pace_high_s_km").and_then(|value| value.as_f64()),
+                shape.0,
+                shape.1,
+                shape.2,
+                shape.3,
+                shape.4,
             ],
             |row| row.get::<_, i64>(0),
         )
         .map_err(|error| StoreError::query("insert the plan session", error))
+}
+
+/// The shape's columns, as they are read and written.
+///
+/// The repetitions, the length of one repetition, the recovery, the anchor
+/// as a distance, and the slots as JSON.
+type ShapeColumns = (
+    Option<i64>,
+    Option<i64>,
+    Option<i64>,
+    Option<f64>,
+    Option<String>,
+);
+
+/// The shape's columns of a row.
+///
+/// A missing column is **absent**, never a zero: a session with no shape
+/// keeps no shape.
+fn shape_of_row(row: &BTreeMap<String, Value>) -> ShapeColumns {
+    (
+        row.get("reps").and_then(|value| value.as_i64()),
+        row.get("duration_s").and_then(|value| value.as_i64()),
+        row.get("recovery_s").and_then(|value| value.as_i64()),
+        row.get("anchor_m").and_then(|value| value.as_f64()),
+        optional_text(row, "slots"),
+    )
 }
 
 /// Find the note of this kind, run, text and dates.

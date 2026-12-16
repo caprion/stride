@@ -485,6 +485,7 @@ fn the_plan_routes_carry_their_shapes() {
                 "run_kind",
                 "sentence",
                 "session_type",
+                "shape",
                 "source",
                 "status",
                 "target",

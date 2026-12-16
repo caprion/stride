@@ -102,6 +102,10 @@ CREATE TABLE plan_blocks (
 -- the block's source), never stored — a baseline never yields "not done", and a
 -- stored verdict would be a judgement the plan forbids. The source lives on the
 -- block; the session inherits it.
+--
+-- v9: the session carries its **shape** beside its words — the repetitions, the
+-- length of each, the recovery, the anchor, and the strength slots. The shape's
+-- columns are added at the end of this file, by the version 9 step.
 CREATE TABLE plan_sessions (
     id                INTEGER NOT NULL PRIMARY KEY,
     block_id          INTEGER NOT NULL,
@@ -464,3 +468,24 @@ CREATE INDEX ix_adopted_plans_start_date ON adopted_plans (start_date);
 CREATE INDEX ix_adopted_plans_race_date ON adopted_plans (race_date);
 CREATE INDEX ix_adopted_sessions_plan_date ON adopted_sessions (plan_id, date);
 CREATE INDEX ix_heart_rate_declarations_entered_on ON heart_rate_declarations (entered_on);
+
+-- Old: (nothing - the old app never held a plan session's shape). v9: the
+-- **shape** of a plan session, beside the words the athlete wrote.
+--
+-- A session's shape is what makes a session a plan rather than a note: the
+-- repetitions, the length of each, the recovery between them, the anchor they
+-- were run at, and — for a strength session — the slots and their exercise
+-- counts.
+--
+-- The shape is **additional**: the athlete's own description stays exactly as
+-- it was written, and the shape never replaces it. A session with no shape is
+-- a session with no shape — never a zero repetition and never an empty string.
+--
+-- The anchor is stored as a **distance**, because an anchor is a race pace:
+-- "half-marathon effort" is the half marathon's pace, and the rig resolves the
+-- distance through its own ladder.
+ALTER TABLE plan_sessions ADD COLUMN reps INTEGER;
+ALTER TABLE plan_sessions ADD COLUMN duration_s INTEGER;
+ALTER TABLE plan_sessions ADD COLUMN recovery_s INTEGER;
+ALTER TABLE plan_sessions ADD COLUMN anchor_m REAL;
+ALTER TABLE plan_sessions ADD COLUMN slots TEXT;

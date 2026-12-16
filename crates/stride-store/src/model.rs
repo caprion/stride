@@ -19,6 +19,8 @@
 
 use chrono::{DateTime, Utc};
 
+use stride_core::plan::SessionShape;
+
 /// Where a row came from.
 pub mod source {
     /// Synced from the Garmin Connect Personal API.
@@ -604,6 +606,11 @@ pub struct PlanSession {
     pub pace_low_s_km: Option<f64>,
     /// The upper bound of the pace band, in seconds per kilometre.
     pub pace_high_s_km: Option<f64>,
+    /// The shape of the session: its repetitions, or its strength slots.
+    ///
+    /// `None` when the session carries no shape. The shape is **additional**:
+    /// the athlete's own words stay exactly as they were written.
+    pub shape: Option<SessionShape>,
 }
 
 /// A planned session to write.
@@ -625,6 +632,8 @@ pub struct NewPlanSession {
     pub pace_low_s_km: Option<f64>,
     /// The upper bound of the pace band, in seconds per kilometre.
     pub pace_high_s_km: Option<f64>,
+    /// The shape of the session: its repetitions, or its strength slots.
+    pub shape: Option<SessionShape>,
 }
 
 /// One note.

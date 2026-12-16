@@ -25,7 +25,9 @@ use serde::{Deserialize, Serialize};
 use crate::band;
 use crate::date::Date;
 use crate::strings;
+use crate::training_paces;
 use crate::units;
+use crate::vo2;
 
 /// The fewest weeks of history a usual week may be inferred from.
 ///
@@ -272,6 +274,160 @@ impl SessionKind {
     }
 }
 
+/// The anchor a session was run at: a race pace.
+///
+/// An anchor is **a distance**: "half-marathon effort" is the half
+/// marathon's pace, and "10K effort" the 10K's. The rig names two
+/// anchors — the two race paces its own ladder hangs on — and an anchor
+/// the vocabulary does not name is **no anchor**: the session keeps its
+/// words, and it carries no pace.
+///
+/// The vocabulary is closed on purpose. A plan file names anchors in its
+/// own words, and a word the rig does not know names nothing — the rig
+/// never guesses what an anchor was.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SessionAnchor {
+    /// The 10K's race pace.
+    TenK,
+    /// The half marathon's race pace.
+    HalfMarathon,
+}
+
+impl SessionAnchor {
+    /// The anchors the vocabulary names, in the order the rig names them.
+    pub const ALL: [SessionAnchor; 2] = [SessionAnchor::TenK, SessionAnchor::HalfMarathon];
+
+    /// The words that say a distance is a pace rather than a race.
+    const PACE_WORDS: [&'static str; 3] = ["pace", "effort", "efforts"];
+
+    /// The anchor's distance, in metres.
+    pub fn distance_m(self) -> f64 {
+        match self {
+            SessionAnchor::TenK => vo2::TEN_K,
+            SessionAnchor::HalfMarathon => vo2::HALF_MARATHON,
+        }
+    }
+
+    /// The anchor's own name, in the rig's vocabulary: "10K", "half marathon".
+    ///
+    /// The name is the ladder's own — the rig prints a distance under one
+    /// name everywhere it prints it at all.
+    pub fn label(self) -> &'static str {
+        training_paces::race_label(self.distance_m())
+    }
+
+    /// The anchor at this distance, when the vocabulary names it.
+    pub fn at_distance_m(distance_m: f64) -> Option<SessionAnchor> {
+        SessionAnchor::ALL
+            .into_iter()
+            .find(|anchor| (anchor.distance_m() - distance_m).abs() < 1.0)
+    }
+
+    /// The anchor the words name, when they name one.
+    ///
+    /// An anchor is a **race pace**, so the words must name a distance the
+    /// vocabulary knows *and* say that the distance is a pace — "effort",
+    /// "pace". A session that names a distance and nothing else has named
+    /// a race, not an anchor.
+    pub fn of_words(text: &str) -> Option<SessionAnchor> {
+        if !SessionAnchor::PACE_WORDS
+            .iter()
+            .any(|word| carries_word(text, word))
+        {
+            return None;
+        }
+        SessionAnchor::ALL.into_iter().find(|anchor| {
+            anchor_words(*anchor)
+                .iter()
+                .all(|word| carries_word(text, word))
+        })
+    }
+}
+
+/// The words an anchor is named by.
+fn anchor_words(anchor: SessionAnchor) -> Vec<&'static str> {
+    match anchor {
+        SessionAnchor::TenK => vec!["10k"],
+        SessionAnchor::HalfMarathon => vec!["half", "marathon"],
+    }
+}
+
+/// Whether the text carries the word, on word boundaries.
+///
+/// "10k" is not "10km", and "pacing" is not "pace": the words are read as
+/// words, the way a plan writes them.
+fn carries_word(text: &str, word: &str) -> bool {
+    text.split(|character: char| !character.is_alphanumeric())
+        .any(|piece| piece.eq_ignore_ascii_case(word))
+}
+
+/// The repetitions of a session: how many, how long each, the recovery
+/// between them, and the anchor they were run at.
+///
+/// The shape is **additional**: the athlete's own words stay exactly as
+/// they were written, and this is what the rig reads beside them.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct RepShape {
+    /// How many repetitions the session holds.
+    pub reps: u32,
+    /// The length of one repetition, in seconds.
+    pub duration_s: u32,
+    /// The recovery between the repetitions, in seconds.
+    ///
+    /// `None` when the session named no recovery: a session with no
+    /// recovery is not a session with a zero recovery.
+    pub recovery_s: Option<u32>,
+    /// The anchor the repetitions were run at, when the session named one.
+    pub anchor: Option<SessionAnchor>,
+}
+
+/// One slot of a strength session: a name, and the exercises it holds.
+///
+/// The name is the plan's own: the rig keeps the words it wrote.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct StrengthSlot {
+    /// The slot's own name, in the words the plan used.
+    pub name: String,
+    /// How many exercises the slot holds.
+    pub exercises: u32,
+}
+
+/// What a session carries beside its words: the shape of the work.
+///
+/// A session has **one** shape, and it is either repetitions or the
+/// strength block's slots. A shape the rig could not read is **no shape**
+/// at all — the session keeps its words and nothing is invented for it.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum SessionShape {
+    /// The repetitions: a count, a length, a recovery and an anchor.
+    Reps(RepShape),
+    /// The strength block's slots, in the order the plan wrote them.
+    Strength {
+        /// The slots.
+        slots: Vec<StrengthSlot>,
+    },
+}
+
+impl SessionShape {
+    /// The repetitions, when the shape is repetitions.
+    pub fn reps(&self) -> Option<&RepShape> {
+        match self {
+            SessionShape::Reps(shape) => Some(shape),
+            SessionShape::Strength { .. } => None,
+        }
+    }
+
+    /// The slots, when the shape is a strength block's slots.
+    pub fn slots(&self) -> Option<&[StrengthSlot]> {
+        match self {
+            SessionShape::Strength { slots } => Some(slots),
+            SessionShape::Reps(_) => None,
+        }
+    }
+}
+
 /// One dated intent.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct PlanSession {
@@ -284,6 +440,11 @@ pub struct PlanSession {
     pub target_distance_m: Option<f64>,
     /// The label as the app reads it: "10 km · easy".
     pub label: String,
+    /// The shape of the session: its repetitions, or its strength slots.
+    ///
+    /// `None` when the session carries no shape — the words it was written
+    /// in are all it has, and that is enough.
+    pub shape: Option<SessionShape>,
 }
 
 impl PlanSession {
@@ -296,10 +457,122 @@ impl PlanSession {
             kind,
             target_distance_m,
             label: String::new(),
+            shape: None,
         };
         planned.label = session_label(&planned);
         planned
     }
+
+    /// A dated intent that carries a shape.
+    ///
+    /// The label is rendered by the core, exactly as it is for a session
+    /// without a shape: the shape is additional, and it never replaces the
+    /// session's own words.
+    pub fn with_shape(
+        date: Date,
+        kind: SessionKind,
+        target_distance_m: Option<f64>,
+        shape: Option<SessionShape>,
+    ) -> Self {
+        let mut planned = Self::new(date, kind, target_distance_m);
+        planned.shape = shape;
+        planned
+    }
+}
+
+/// The repetitions of a session, as the rig states them: "2 x 10 min".
+pub fn shape_reps_line(shape: &RepShape) -> Option<String> {
+    let reps = shape.reps.to_string();
+    let duration = render_duration_s(shape.duration_s);
+    strings::render(
+        "plan.shape.reps",
+        &[("reps", &reps), ("duration", &duration)],
+    )
+}
+
+/// The recovery of a session, as the rig states it: "2 min recovery".
+pub fn shape_recovery_line(shape: &RepShape) -> Option<String> {
+    let recovery = shape.recovery_s?;
+    let recovery = render_duration_s(recovery);
+    strings::render("plan.shape.recovery", &[("recovery", &recovery)])
+}
+
+/// The anchor of a session, as the rig states it: "half marathon pace".
+pub fn shape_anchor_line(shape: &RepShape) -> Option<String> {
+    let anchor = shape.anchor?;
+    let anchor = anchor.label();
+    strings::render("plan.shape.anchor", &[("anchor", anchor)])
+}
+
+/// A length of time, as the rig states it: "10 min", or "30 s".
+///
+/// The guide's own table counts in minutes, and a plan writes minutes;
+/// the seconds are there for the repetition that is not a whole minute.
+pub fn render_duration_s(seconds: u32) -> String {
+    if seconds % 60 == 0 {
+        format!("{} min", seconds / 60)
+    } else {
+        format!("{seconds} s")
+    }
+}
+
+/// The shape of a session, as the rig states it.
+///
+/// The session's own lines — the repetitions, the recovery, the anchor,
+/// the strength slots — and, for a session with repetitions, **the guide's
+/// own row** for the repetition's length beside **what the session asked
+/// for**.
+///
+/// The two facts sit side by side and neither is a verdict: a ten-minute
+/// repetition anchored at the half-marathon pace is a fact about two
+/// tables, and the rig states it and stops there.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct ShapeReading {
+    /// The repetitions, as the rig states them: "2 x 10 min".
+    pub reps: Option<String>,
+    /// The recovery between them, as the rig states it: "2 min recovery".
+    pub recovery: Option<String>,
+    /// The anchor they were run at, as the rig states it: "half marathon pace".
+    pub anchor: Option<String>,
+    /// The strength slots, in the plan's own words.
+    pub slots: Option<Vec<StrengthSlot>>,
+    /// The guide's own row for the repetition's length, with the band it
+    /// resolves to for this athlete.
+    pub table: Option<String>,
+    /// What the session asked for, with the band it resolves to for this
+    /// athlete.
+    pub asked: Option<String>,
+}
+
+/// The reading of a session's shape, for one athlete.
+///
+/// The athlete's own race is what resolves the paces: with no race there
+/// is no band, and the reason is the core's own.
+pub fn shape_reading(shape: &SessionShape, race: Option<&training_paces::Race>) -> ShapeReading {
+    let mut reading = ShapeReading {
+        reps: None,
+        recovery: None,
+        anchor: None,
+        slots: None,
+        table: None,
+        asked: None,
+    };
+    match shape {
+        SessionShape::Reps(reps) => {
+            reading.reps = shape_reps_line(reps);
+            reading.recovery = shape_recovery_line(reps);
+            reading.anchor = shape_anchor_line(reps);
+            // The guide's own table, and what the session asked for.
+            let rep_reading = crate::norwegian::rep_reading(reps, race);
+            reading.table = crate::norwegian::table_line(&rep_reading)
+                .or_else(|| crate::norwegian::no_row_line(&rep_reading));
+            reading.asked = crate::norwegian::asked_line(&rep_reading);
+        }
+        SessionShape::Strength { slots } => {
+            reading.slots = Some(slots.clone());
+        }
+    }
+    reading
 }
 
 /// A block of sessions: one source and one date range.
