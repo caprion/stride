@@ -348,18 +348,26 @@ decision to keep it out should be written down rather than left implied.
 The measures read what happened. A **plan** says what was meant to happen,
 and the rig's plan engine reads the rig's own programmes. A third-party
 plan — a file the athlete exported from another product — is a different
-thing, and the rig's importer does not read it.
+thing, and the rig's importer reads it now (2026-12-16).
 
-### What the importer does today, measured
+### What the importer does, measured
 
-A plan file is read by column name: the **day**, the **kind**, the
-**distance**, the **title** and the **notes**. The names are matched
-exactly, and the kind is read **only** from the kind column — the title and
-the notes never decide a kind, and a workout the vocabulary does not know is
-`unclassified` and keeps the athlete's own words.
+A plan file is read by the **shape** of its columns, not by their spelling:
+the name is put in lower case, its underscores and hyphens become spaces,
+and a unit in brackets is taken out of the name and kept as the unit. So
+`Distance (km)` is a distance column measured in kilometres, and
+`Workout Type` is a kind column. A column the file does not have is still
+absent: the shape matching never invents one.
+
+The kind is read from the words the file carries — the kind column when the
+file has one and it names a kind, and otherwise the session's own words —
+by a rule that is written down beside the reader, in the reader's own
+module. The **distance** comes from the file's own column and never from the
+number in the prose, because the prose rounds: "Run 8 km" is a session the
+file measures at 8.3 km.
 
 Read against two real exports (a run block and a strength block, both from
-another product, both read through the importer's own code), the result was:
+another product), the importer used to make of them:
 
 | | the file carries | the importer made of it |
 |---|---|---|
@@ -384,6 +392,17 @@ is unclassified.** The fix is not to guess — it is to grow the vocabulary
 deliberately and to match column names by their shape rather than by their
 spelling.
 
+### The shift: a plan file carries the dates it was written for
+
+A block written for January and imported in December carries January's
+dates, and it must not sit in the past or in the future: the rig already
+shifts a plan so its **race week lands on the day the athlete races**
+(`plan_bases::race_week_shift`), and the importer now reads the same way.
+The block's race falls on the day of the athlete's declared race of the same
+distance, and the whole block moves with it — the plan's weeks, its days of
+rest and its race stay where the file put them. A block with no declared
+race, or with no race of its own, starts on the day it was imported.
+
 ### What a third-party plan has to carry
 
 The rig's own catalogue already answers this, because the rig's own
@@ -396,23 +415,23 @@ carries:
 - a **distance**;
 - a **detail** in prose for the structure ("3 × 8 min, jog 3").
 
-So the shape a third-party plan needs is the shape the rig already has, and
-the importer needs three things it does not have:
+So the shape a third-party plan needs is the shape the rig already has. Two
+of the three things are now read, and the third is the next slice:
 
-1. **a kind from prose, by the catalogue's own vocabulary.** The rule has to
-   be explicit and stated, because a guess in a plan is a plan that says
-   something false: "easy" and "very easy" are `ga`; "very easy with
-   strides" is `ga_speed`; a session with a warm-up, repetitions and a
-   recovery is a **quality** session; "race day" is a race; "strength" is
-   strength; "rest" is rest. Anything the rules do not name stays
-   `unclassified`.
+1. **a kind from prose, by a stated rule.** The rule has to be explicit and
+   stated, because a guess in a plan is a plan that says something false:
+   "easy" and "very easy" are easy; "very easy with strides" is an easy run
+   with strides; a session with repetitions and a pace or a recovery is a
+   **quality** session; "race day" is a race; "strength" is strength; "rest"
+   is rest. Anything the rules do not name stays `unclassified`, and it
+   keeps the athlete's own words.
 2. **the structure, read as data rather than kept as prose.** A session that
    says "2 × 10 min at subthreshold pace with 2 min recovery" has a shape:
    repetitions, a duration, a recovery and an anchor. The rig's own core
    already has those types — the rep table and the resolved band — so an
    imported session can carry the same fields its own sessions carry, and
    the plan engine can then *pace* the plan instead of only counting its
-   distance.
+   distance. **This is the next slice (STR-8):** the slots are still words.
 3. **the distance from the file's own column**, never from the number in the
    prose, because the prose rounds.
 
@@ -424,12 +443,16 @@ that day `endurance`, and the rig's long-run machinery (the challenge, the
 Norwegian lens) reads that kind. So the importer cannot get it from the
 file's words.
 
-It can get it from the **classifier**: the long run is the week's longest
-run, and at least 14 km — the same rule the measure layer uses, and the same
-rule the rig's challenges already measure. **One classifier, two consumers:**
-the measure layer classifies the runs that happened, the importer classifies
-the days that were planned. If the classifier is written once, both are
-right by construction.
+It can get it from the **week**: the longest of the week's easy runs is the
+week's long run, and the importer reads that day `long`. A day the file
+called something else keeps what the file said — the file knows more about
+that day than the week's distance does — and a race is never a long run.
+**Fourteen kilometres** is the rig's own floor for a long run: a week whose
+longest run reaches it has that day read `long`, and a block that holds no
+run of fourteen kilometres is a **short block**, whose weeks' longest days
+are its long days. **One classifier, two consumers:** the measure layer
+classifies the runs that happened, the importer classifies the days that
+were planned.
 
 ### The plan is measured against the athlete's own mileage, never against a rule
 
@@ -550,6 +573,11 @@ The **per-run facts cache**, which is the real cost of this layer:
 6. **A third-party plan, read** — the importer's vocabulary, the rep shape
    as data, and the long run inferred by the classifier (see "The plan
    side"); it rides on STR-1 and STR-2 rather than replacing them.
+   **Partly done (2026-12-16):** the columns are matched by their shape,
+   the kind is read from the prose by a stated rule, the distance comes
+   from the file's own column, the week's long run is found, and the block
+   is shifted onto the athlete's own calendar. The rep shape as data is the
+   next slice (STR-8).
 
 ## Open decisions
 

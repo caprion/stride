@@ -26,6 +26,7 @@
 use std::collections::BTreeMap;
 
 use serde_json::Value;
+use stride_core::date::Date;
 use stride_core::plan::PlanBlock as CoreBlock;
 use stride_core::plan_week;
 use stride_store::model::{plan_source, plan_status};
@@ -487,6 +488,17 @@ fn read_plan(
                 },
             };
             let plan = planfile::read(format, &content)?;
+            let mut sessions = plan.sessions;
+
+            // The shift: a plan file carries the dates it was written for,
+            // and the athlete imports it weeks or months later. The block
+            // lands on the athlete's own calendar — its race on the day of
+            // a declared race of the same distance, and its first day on
+            // the day it was imported when there is no such race.
+            let races = declared_races(api)?;
+            let anchor = planfile::anchor_for(&sessions, &races, today);
+            let shifted = planfile::shift(&mut sessions, anchor);
+
             let name = body
                 .get("name")
                 .and_then(|value| value.as_str())
@@ -500,42 +512,43 @@ fn read_plan(
                         .filter(|text| !text.is_empty())
                 })
                 .unwrap_or_else(|| "Imported plan".to_string());
-            let start = plan
-                .start_date
-                .or_else(|| {
-                    body.get("start_date")
+            let first = sessions.iter().map(|session| session.date).min();
+            let last = sessions.iter().map(|session| session.date).max();
+            let start = match shifted {
+                // The block moved: its dates are the moved ones.
+                Some(_) => first
+                    .map(|date| date.to_iso())
+                    .unwrap_or_else(|| today.to_iso()),
+                None => plan
+                    .start_date
+                    .or_else(|| {
+                        body.get("start_date")
+                            .and_then(|value| value.as_str())
+                            .map(|text| text.trim().to_string())
+                            .filter(|text| !text.is_empty())
+                    })
+                    .unwrap_or_else(|| {
+                        first
+                            .map(|date| date.to_iso())
+                            .unwrap_or_else(|| today.to_iso())
+                    }),
+            };
+            let end = match shifted {
+                Some(_) => last.map(|date| date.to_iso()),
+                None => plan.end_date.or_else(|| {
+                    body.get("end_date")
                         .and_then(|value| value.as_str())
                         .map(|text| text.trim().to_string())
                         .filter(|text| !text.is_empty())
-                })
-                .unwrap_or_else(|| {
-                    plan.sessions
-                        .iter()
-                        .map(|session| session.date)
-                        .min()
-                        .map(|date| date.to_iso())
-                        .unwrap_or_else(|| today.to_iso())
-                });
-            let end = plan.end_date.or_else(|| {
-                body.get("end_date")
-                    .and_then(|value| value.as_str())
-                    .map(|text| text.trim().to_string())
-                    .filter(|text| !text.is_empty())
-            });
+                }),
+            };
             let goal = plan.goal.or_else(|| {
                 body.get("goal")
                     .and_then(|value| value.as_str())
                     .map(|text| text.trim().to_string())
                     .filter(|text| !text.is_empty())
             });
-            Ok((
-                plan.sessions,
-                plan_source::PRESCRIBED,
-                name,
-                start,
-                end,
-                goal,
-            ))
+            Ok((sessions, plan_source::PRESCRIBED, name, start, end, goal))
         }
         // A plan the athlete typed in.
         None => {
@@ -614,6 +627,27 @@ fn read_plan(
             Ok((read, plan_source::TYPED, name, start, end, goal))
         }
     }
+}
+
+/// The athlete's own races: the day of each, and its distance.
+///
+/// A race the athlete typed is an **observation**, and the importer reads
+/// it as one: an imported block's race lands on the day of a declared race
+/// of the same distance, and nowhere else.
+fn declared_races(api: &Api) -> ApiResult<Vec<(Date, f64)>> {
+    let races = api
+        .store()
+        .races()
+        .map_err(|error| api.store_error("the races could not be read", &error))?;
+    let mut read: Vec<(Date, f64)> = Vec::with_capacity(races.len());
+    for race in races.iter() {
+        let date = match Date::parse(&race.race_date) {
+            Some(date) => date,
+            None => continue,
+        };
+        read.push((date, race.distance_m));
+    }
+    Ok(read)
 }
 
 /// The programmes the app can adopt.

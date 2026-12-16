@@ -414,3 +414,115 @@ fn a_plan_in_a_format_the_import_does_not_know_is_refused() {
     assert!(!answer.is_ok());
     assert_eq!(answer.body["code"].as_str(), Some("bad_request"));
 }
+
+// ------------------------------------------------------------ third-party plans
+
+/// A run block in the shape a third-party export writes it.
+///
+/// The header is the export's own: the week, the day, the description and
+/// the distance in kilometres. The distances are the file's own — the
+/// description rounds them — and the dates are the dates the block was
+/// written for.
+const RUN_BLOCK: &str = "Week,Date,Description,Distance (km)\n\
+1,2026-01-05,Rest,\n\
+1,2026-01-06,Run 5 km easy,5.2\n\
+1,2026-01-07,Run 4 km very easy,4.1\n\
+1,2026-01-08,Run 3 km very easy with 4x30 sec strides,3.2\n\
+1,2026-01-09,\"Run 8 km: 2 km warm-up, 2x10 min at subthreshold pace (half-marathon effort) with 2 min easy jog recovery, 2 km cool-down\",8.1\n\
+1,2026-01-10,Run 8 km easy,8.3\n\
+1,2026-01-11,Race Day: 10K,10.0\n";
+
+/// A strength block in the shape a third-party export writes it.
+const STRENGTH_BLOCK: &str = "Week,Date,Day,Workout Type,Description\n\
+1,2026-01-05,Monday,Strength Training,\"Primer (1 exercises), Main Hip Hinge (3 exercises), Upper Pull (1 exercises), Accessory (Quad) (1 exercises), Calf Isometrics (1 exercises)\"\n\
+1,2026-01-08,Thursday,Strength Training,\"Primer (1 exercises), Main Hip Hinge (3 exercises), Upper Pull (1 exercises), Accessory (Quad) (1 exercises), Calf Isometrics (1 exercises)\"\n";
+
+/// Import a file, as the athlete would.
+fn import(harness: &common::Harness, content: &str) -> Value {
+    let body = serde_json::json!({"format": "csv", "content": content});
+    let answer = harness
+        .router
+        .call("POST", "/plan/import", Some(&body.to_string()));
+    assert!(answer.is_ok(), "the import was refused: {:?}", answer.body);
+    answer.body
+}
+
+#[test]
+fn a_third_party_run_block_is_read_by_the_shape_of_its_columns() {
+    let harness = common::Harness::empty("plan-import-run-block");
+    let body = import(&harness, RUN_BLOCK);
+    assert_eq!(body["imported"].as_bool(), Some(true));
+    assert_eq!(body["sessions"].as_u64(), Some(7));
+
+    let results = harness.ok_get("/plan/results");
+    let sessions = sessions(&results, "results");
+    assert_eq!(sessions.len(), 7);
+    // The kind comes from the description: the file has no kind column.
+    assert_eq!(sessions[0]["session_type"].as_str(), Some("rest"));
+    assert_eq!(sessions[1]["session_type"].as_str(), Some("easy"));
+    assert_eq!(sessions[2]["session_type"].as_str(), Some("easy"));
+    assert_eq!(sessions[3]["session_type"].as_str(), Some("easy"));
+    assert_eq!(sessions[4]["session_type"].as_str(), Some("quality"));
+    // The week's longest day is the week's long run.
+    assert_eq!(sessions[5]["session_type"].as_str(), Some("long"));
+    // A race is a race: it is never the week's long run.
+    assert_eq!(sessions[6]["session_type"].as_str(), Some("race"));
+    // The distance is the file's own column, not the rounded prose.
+    assert_eq!(sessions[1]["target"]["text"].as_str(), Some("5.2 km"));
+    assert_eq!(sessions[5]["target"]["text"].as_str(), Some("8.3 km"));
+}
+
+#[test]
+fn a_third_party_run_block_keeps_the_athletes_own_words() {
+    let harness = common::Harness::empty("plan-import-run-block-words");
+    import(&harness, RUN_BLOCK);
+
+    let week = harness.ok_get("/plan/week");
+    let sessions = sessions(&week, "sessions");
+    assert_eq!(sessions.len(), 6);
+    assert_eq!(sessions[1]["title"].as_str(), Some("Run 5 km easy"));
+    assert_eq!(
+        sessions[3]["title"].as_str(),
+        Some("Run 3 km very easy with 4x30 sec strides")
+    );
+}
+
+#[test]
+fn a_third_party_strength_block_is_read_by_the_shape_of_its_columns() {
+    let harness = common::Harness::empty("plan-import-strength-block");
+    let body = import(&harness, STRENGTH_BLOCK);
+    assert_eq!(body["sessions"].as_u64(), Some(2));
+
+    let results = harness.ok_get("/plan/results");
+    let sessions = sessions(&results, "results");
+    assert_eq!(sessions.len(), 2);
+    assert_eq!(sessions[0]["session_type"].as_str(), Some("strength"));
+    assert_eq!(sessions[1]["session_type"].as_str(), Some("strength"));
+}
+
+#[test]
+fn an_imported_block_lands_on_the_athletes_own_calendar() {
+    let harness = common::Harness::empty("plan-import-shift");
+    // The athlete declared a 10K for the twelfth of October.
+    harness.write_race(common::race());
+    import(&harness, RUN_BLOCK);
+
+    let blocks = harness.ok_get("/plan/blocks");
+    let blocks = blocks["blocks"].as_array().unwrap();
+    assert_eq!(blocks.len(), 1);
+    // The block moved: it ends on the day the athlete races, and it does
+    // not sit in January any more.
+    assert_eq!(blocks[0]["start_date"].as_str(), Some("2026-10-06"));
+    assert_eq!(blocks[0]["end_date"].as_str(), Some("2026-10-12"));
+}
+
+#[test]
+fn an_imported_block_without_a_declared_race_starts_on_the_day_it_was_imported() {
+    let harness = common::Harness::empty("plan-import-shift-no-race");
+    import(&harness, RUN_BLOCK);
+
+    let blocks = harness.ok_get("/plan/blocks");
+    let blocks = blocks["blocks"].as_array().unwrap();
+    assert_eq!(blocks.len(), 1);
+    assert_eq!(blocks[0]["start_date"].as_str(), Some(common::TODAY));
+}
