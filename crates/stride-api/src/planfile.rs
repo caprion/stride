@@ -95,8 +95,8 @@
 //!   that falls on or after the day the plan is imported, and whose
 //!   distance is the plan's own race, within three per cent, the rig's own
 //!   rule for "that race" — the block's race falls on that day;
-//! * with no such race, the block's **first day** is the day the plan was
-//!   imported.
+//! * with no such race, or with a block that holds no race of its own,
+//!   the block's **first day** is the day the plan was imported.
 //!
 //! The block keeps its own shape either way: every day moves by the same
 //! number of days, so the plan's weeks, its days of rest and its race stay
