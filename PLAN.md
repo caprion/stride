@@ -3182,6 +3182,60 @@ the plan's week, which asks the same question ·
 `crates/stride-core/src/strings.rs` and `crates/stride-core/strings.json` —
 the sentence the week is named in.
 
+### Amendment — the measure engine, its first measure and its route (2026-12-16)
+
+The frozen route table gains **one** route: `/measures/{measure}` — a named
+measure over a window, against a comparison.
+
+The rule this serves is the one the classifiers amendment above records:
+**one classifier vocabulary and one measure engine, so that a new question
+is a parameter set and not a module.** The engine takes a **metric**, a
+**filter**, an **aggregate**, a **window**, a **comparison** and a
+**grouping**, and answers with a **series**, a **comparison series** and the
+**sample size** of every bucket. The sample size is not decoration: a
+median over two runs and a median over ninety are not the same fact.
+
+**The comparison is the previous equal span** — the lab's precedent, and the
+answer to "is this getting better lately?". The same period last year
+answers a different question and is available. **The comparison is always
+named in the answer**, so the reader always knows which span they are
+looking against.
+
+**The first measure is the lab's own**: the median pace and the median heart
+rate of the **steady stretches** over a window. A run qualifies when it holds
+one continuous stretch of at least twelve minutes inside the athlete's own
+easy heart-rate band, after the warm-up; the measure uses the longest such
+stretch. The band is the **general-aerobic rung of the athlete's own
+ladder** and never a number typed in, the pace is read where the pace was
+measured, and **no pace is ever converted into a heart rate**.
+
+**A measure carries no score, no grade and no verdict, and nothing about it
+is stored.** A window that cannot be measured says so — "not enough
+qualifying runs" — and it is never a zero.
+
+The engine also **passes the window's median steady pace into the
+classifier's context**, the way the week's facts are passed in: the faster-run
+reading is read against a window statistic, so the caller computes it and
+hands it over, and the classifier derives none of it.
+
+**The cost, stated up front.** A twelve-week window is about sixty runs, and
+the decode cache holds sixty-four. A window of a decade does not: it would
+decode every file on every read. That is the **per-run facts cache's** work,
+and it is a separate slice.
+
+**The files it touches.** `crates/stride-core/src/measure.rs` and
+`crates/stride-core/src/steady.rs` — the engine and the steady rule ·
+`crates/stride-api/src/measure.rs` — the seam to the engine ·
+`crates/stride-api/src/routes/measures.rs` and
+`crates/stride-api/src/dto.rs` — the route and the shape ·
+`crates/stride-api/src/router.rs` — the route table ·
+`crates/stride-api/src/routes/classification.rs` — the reading's statistic,
+handed over ·
+`docs/contract/api-paths.md` — the route table and the shape ·
+`crates/stride-core/src/strings.rs` and `crates/stride-core/strings.json` —
+the sentences the measure carries ·
+`frontend/src/lib/types.ts` — the app's copy of the shape, and no screen.
+
 ---
 
 ## 0. The voice — vitals, direction, options; no verdicts

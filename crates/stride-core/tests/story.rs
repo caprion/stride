@@ -20,7 +20,7 @@ fn catalogue_vocabulary() -> Vec<String> {
         "h".to_string(),
         "bpm".to_string(),
     ];
-    for entry in CATALOGUE {
+    for entry in CATALOGUE.iter() {
         for word in entry
             .template
             .split(|character: char| !character.is_alphanumeric())

@@ -417,8 +417,8 @@ fn kind_of_day(
     // it: the week does not pick one of them.
     let mut roles = Vec::new();
     for summary in &runs {
-        let decision = crate::classify::classify_run(api, summary).ok().flatten()?;
-        roles.push(decision.role);
+        let reading = crate::classify::classify_run(api, summary).ok()?;
+        roles.push(reading.decision.role);
     }
     let first = roles.first().copied()?;
     if !roles.iter().all(|role| *role == first) {

@@ -161,6 +161,7 @@ object PhoneRoutes {
         "/activities/{id}/fit",
         "/activities/{id}/film",
         "/activities/{id}/classification",
+        "/measures/{measure}",
         "/activities/{id}/note",
         "/activities/{id}/update",
         "/activities/{id}/update/payload",
@@ -233,9 +234,10 @@ object PhoneRoutes {
     /**
      * Whether a route is in the frozen table.
      *
-     * `{id}` stands for one path segment, so `/activities/17` is the
-     * `/activities/{id}` route and `/activities/17/laps` is not a route at
-     * all.
+     * A placeholder stands for one path segment, so `/activities/17` is the
+     * `/activities/{id}` route, `/measures/steady` is the
+     * `/measures/{measure}` route, and `/activities/17/laps` is not a route
+     * at all.
      */
     fun isKnown(route: String): Boolean = TABLE.any { pattern ->
         if (!pattern.contains('{')) {
@@ -244,7 +246,13 @@ object PhoneRoutes {
             val expected = pattern.split('/')
             val actual = route.split('/')
             expected.size == actual.size && expected.zip(actual).all { (part, value) ->
-                if (part == "{id}") value.isNotEmpty() else part == value
+                // A placeholder stands for one path segment: `{id}` and
+                // `{measure}` are both one segment, and both are filled.
+                if (part.startsWith("{") && part.endsWith("}")) {
+                    value.isNotEmpty()
+                } else {
+                    part == value
+                }
             }
         }
     }

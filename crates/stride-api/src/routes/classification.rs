@@ -30,11 +30,20 @@
 //! The role travels as the core's own name for it, so a role the
 //! vocabulary grows later travels under its own name and this route never
 //! has to learn about it.
+//!
+//! ## The window's median steady pace
+//!
+//! The faster-run reading is read against the **window's median steady
+//! pace**, and that is a **window statistic**: the measure engine's own.
+//! So the caller computes it and hands it over, the way it hands over the
+//! week's facts — and the classifier reads it and derives none of it.
+//!
+//! The window is the lab's own: the **last four weeks**. It is the same
+//! window wherever the reading is read, so this route and the measure
+//! route cannot disagree about it.
 
 use serde::Serialize;
 use serde_json::Value;
-use stride_core::classify::ClassifyContext;
-use stride_core::date::Date;
 use stride_core::training_paces::{Ladder, MissingInput};
 
 use crate::dto::{ClassificationCheck, ClassificationWeek, RunClassification};
@@ -64,44 +73,19 @@ pub fn classification(api: &Api, request: &Request) -> ApiResult<Value> {
     };
     let summary = run.summary();
 
-    // The athlete's own facts: the race the training paces come from and
-    // the zone model the heart-rate bands come from.
+    // The reading: the run's own facts, the week it sits in, the
+    // athlete's ladder, and the core's decision about all three.
+    //
+    // **One reading, two readers** — the plan's week asks the same
+    // question of the same day, and it comes through here.
+    let reading = crate::classify::classify_run(api, &summary)?;
+    let decision = reading.decision;
+
+    // The athlete's own facts, for the lines behind a click: the race the
+    // training paces come from and the zone model the bands come from.
     let today = super::today(api)?;
     let facts = crate::athlete::Facts::read(api, today)?;
     let ladder = facts.ladder();
-
-    // The run's own facts: the row's, and the file's. The file is decoded
-    // through the cache — the one place a FIT file is decoded — and the
-    // reading is the one every reader of the classifier shares.
-    let run_facts = crate::classify::run_facts(api, &summary);
-
-    // The week the run sits in: the long-run rule reads it.
-    let week = week_of(api, &summary.local_date)?;
-
-    // The athlete's **declared** race: a run is a race when it is that
-    // distance on that day, so a run that only looks like one is not one.
-    let declared_race = facts
-        .race
-        .as_ref()
-        .map(|race| stride_core::classify::DeclaredRace {
-            distance_m: race.distance_m,
-            date: race.date,
-        });
-    let context = ClassifyContext {
-        ladder: Some(ladder.clone()),
-        max_heart_rate: facts.max_heart_rate(),
-        week_distance_m: week.distance_m,
-        week_longest_m: week.longest_m,
-        week_runs: week.runs,
-        // The week the run sits in is over when the calendar has passed
-        // its Sunday.
-        week_complete: week.complete,
-        declared_race,
-        // The window's median steady pace is the measure engine's own
-        // statistic (STR-2); until it exists, a run is not read against it.
-        median_steady_pace_s: None,
-    };
-    let decision = stride_core::classify::classify(&run_facts, &context);
 
     // Where the numbers the decision was read against came from.
     let (source, sources) = super::source_lines(&facts, &ladder);
@@ -112,11 +96,15 @@ pub fn classification(api: &Api, request: &Request) -> ApiResult<Value> {
         role: key_of(decision.role),
         role_label: role_label(decision.role),
         sublabel: decision.sublabel.clone(),
+        // The reading beside the role: a faster run is still an easy run
+        // or a long run, and the reading says what it was in the window it
+        // was judged in.
+        reading: decision.reading.map(|reading| reading.label()),
         confidence: key_of(decision.confidence),
         rule: key_of(decision.rule),
         evidence: decision.evidence.clone(),
         checks: decision.checks.iter().map(check_row).collect(),
-        week: week.row(),
+        week: week_row(&reading.week),
         source,
         sources,
         missing: missing_of(&ladder, facts.max_heart_rate()),
@@ -125,77 +113,26 @@ pub fn classification(api: &Api, request: &Request) -> ApiResult<Value> {
     ok(&answer)
 }
 
-/// The week a run sits in.
-pub struct Week {
-    /// The Monday the week starts on.
-    pub start: Date,
-    /// The week's distance, in metres.
-    pub distance_m: f64,
-    /// The distance of the week's longest run, in metres.
-    pub longest_m: f64,
-    /// How many runs the week holds.
-    pub runs: usize,
-    /// Whether the week is over: the calendar has passed its Sunday.
-    pub complete: bool,
-}
-
-/// The week a run sits in: a query over the stored activities.
-///
-/// The week is the calendar week the run's own day falls in, and its three
-/// facts are the stored runs of that week — not a fact stored beside the
-/// run.
-///
-/// **The three facts are the core's own arithmetic**: the week the plan's
-/// week reads is the same week, so the two readers cannot disagree about
-/// what the week holds.
-pub fn week_of(api: &Api, local_date: &str) -> ApiResult<Week> {
-    let day = super::core_date(local_date)?;
-    let start = super::week_start(day);
-    let end = start.add_days(6);
-    let runs = api
-        .store()
-        .activities_between(&start.to_iso(), &end.to_iso())
-        .map_err(|error| api.store_error("the runs could not be read", &error))?;
-    let distances = runs
-        .iter()
-        .map(|run| run.distance_m)
-        .filter(|distance| distance.is_finite() && *distance > 0.0);
-    // The week runs Monday to Sunday, so it is over once today is past
-    // its Sunday. A week still running makes "the week's longest run" a
-    // provisional reading, and the classifier is told so.
-    let today = super::today(api)?;
-    let complete = today > end;
-    Ok(Week {
-        start,
-        distance_m: crate::render::total_of(distances.clone()),
-        longest_m: distances.fold(0.0, f64::max),
-        runs: runs.len(),
-        complete,
-    })
-}
-
-impl Week {
-    /// The week, as the answer carries it.
-    fn row(&self) -> ClassificationWeek {
-        let distance = crate::render::distance_of(self.distance_m);
-        let longest = crate::render::distance_of(self.longest_m);
-        let line = stride_core::strings::render(
-            "statement.classifier.week",
-            &[
-                ("day", &super::day_label(self.start)),
-                ("distance", &distance.text),
-                ("longest", &longest.text),
-            ],
-        )
-        .unwrap_or_default();
-        ClassificationWeek {
-            from: self.start.to_iso(),
-            to: self.start.add_days(6).to_iso(),
-            distance,
-            longest,
-            runs: self.runs as i64,
-            line,
-        }
+/// The week a run sits in, as the answer carries it.
+fn week_row(week: &crate::classify::Week) -> ClassificationWeek {
+    let distance = crate::render::distance_of(week.distance_m);
+    let longest = crate::render::distance_of(week.longest_m);
+    let line = stride_core::strings::render(
+        "statement.classifier.week",
+        &[
+            ("day", &super::day_label(week.start)),
+            ("distance", &distance.text),
+            ("longest", &longest.text),
+        ],
+    )
+    .unwrap_or_default();
+    ClassificationWeek {
+        from: week.start.to_iso(),
+        to: week.start.add_days(6).to_iso(),
+        distance,
+        longest,
+        runs: week.runs as i64,
+        line,
     }
 }
 

@@ -22,6 +22,7 @@ pub mod film;
 pub mod heatmap;
 pub mod insight;
 pub mod load;
+pub mod measures;
 pub mod norwegian;
 pub mod paces;
 pub mod pacing_curve;
@@ -188,6 +189,14 @@ pub fn threshold_value(
 /// catalogue for it and passes it on.
 pub fn core_line(id: &str) -> Option<String> {
     stride_core::strings::render(id, &[])
+}
+
+/// A sentence from the core's catalogue, with its values filled in.
+///
+/// The words are the core's; the api supplies the values the core's own
+/// renderers produced. **The api still writes no sentence of its own.**
+pub fn core_line_args(id: &str, args: &[(&str, &str)]) -> String {
+    stride_core::strings::render(id, args).unwrap_or_default()
 }
 
 /// A race the athlete typed, as the answer carries it.

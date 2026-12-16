@@ -3256,3 +3256,111 @@ export interface UpdatePayload {
   /** The run's own mechanics. */
   observations: UpdateObservation[]
 }
+
+/**
+ * The window a measure covers.
+ *
+ * The window is named in the core's own words — "Last 4 weeks" — and the
+ * days beside it are the days the answer was read from.
+ */
+export interface MeasureWindow {
+  /** The first day of the window: "2026-04-15". */
+  from: string
+  /** The last day of the window: "2026-05-12". */
+  to: string
+  /** The window's name, in the core's own words. */
+  label: string
+  /** How many days the window covers. */
+  days: number
+}
+
+/**
+ * The span a measure is read against.
+ *
+ * **The comparison is always named**, so the reader always knows which
+ * span they are looking at: the previous equal span, the same period
+ * last year, or nothing.
+ */
+export interface MeasureComparison {
+  /** Which comparison, as the core's own name for it. */
+  kind: string
+  /** The comparison's name, in the core's own words. */
+  label: string
+  /** The span itself, when the comparison has one. */
+  window: MeasureWindow | null
+}
+
+/**
+ * One number a bucket carries.
+ *
+ * A value that is not there crosses as a null value: a run with no heart
+ * rate is not a run with a heart rate of zero.
+ */
+export interface MeasureValue {
+  /** What the number is, in the core's own words. */
+  label: string
+  /** The number, as the core renders it. */
+  value: RenderedValue | null
+}
+
+/**
+ * One bucket of a measure's series.
+ *
+ * **The sample size is part of the fact**: a median over two runs and a
+ * median over ninety are not the same number.
+ */
+export interface MeasureBucket {
+  /** The bucket's key: a day, a month, a year or a kind. */
+  key: string
+  /** The bucket's name, in the core's own words. */
+  label: string
+  /** The numbers the bucket carries. */
+  values: MeasureValue[]
+  /** How many runs the bucket holds. */
+  sample_size: number
+}
+
+/**
+ * A measure's answer.
+ *
+ * A measure is a number with a sample size: the series, the comparison
+ * series, and how many runs each bucket holds. It carries no score, no
+ * grade and no verdict, and nothing about it is stored — it is computed
+ * on read, inside the window it is about.
+ */
+export interface MeasureInsight {
+  /** The measure's id, as the route names it. */
+  measure: string
+  /** The measure's name, in the core's own words. */
+  label: string
+  /** What the measure measures, as the core's own name for it. */
+  metric: string
+  /** Which runs counted, as the core's own name for it. */
+  filter: string
+  /** How the runs were folded, as the core's own name for it. */
+  aggregate: string
+  /** The buckets the runs were folded into, as the core's own name for it. */
+  grouping: string
+  /** The window the answer covers. */
+  window: MeasureWindow
+  /** The span the answer is read against. */
+  comparison: MeasureComparison
+  /** The series: one bucket per group. */
+  buckets: MeasureBucket[]
+  /** The comparison series: the same buckets, over the comparison span. */
+  comparison_buckets: MeasureBucket[]
+  /** How many runs the window holds. */
+  sample_size: number
+  /** How many runs the comparison holds. */
+  comparison_sample_size: number
+  /** The sentence that says the answer, in the core's own words. */
+  headline: string | null
+  /** Why there is no number, when there is none. */
+  unavailable: string | null
+  /** The line the answer was read against, in the core's own words. */
+  source: string | null
+  /** The lines behind a click. */
+  sources: SourceLine[]
+  /** When the answer was produced. */
+  generated_at: string
+}

@@ -671,6 +671,12 @@ pub struct RunClassification {
     pub role_label: Option<String>,
     /// The finer reading inside the role, in the core's own words.
     pub sublabel: Option<String>,
+    /// The reading **beside** the role, in the core's own words.
+    ///
+    /// "Faster than the usual steady pace" — a fact about the run in the
+    /// window it was judged in, and never a role of its own. `None` when
+    /// the run carries no reading.
+    pub reading: Option<String>,
     /// How much the evidence supports the decision: "high", "medium" or
     /// "low".
     pub confidence: String,
@@ -3996,4 +4002,109 @@ pub struct BasesInsight {
     pub athlete_mileage: Option<String>,
     /// Why there is no programme to adopt, in the core's own words.
     pub unavailable: Option<String>,
+}
+
+/// A measure's answer.
+///
+/// **A measure is a number with a sample size.** The answer carries the
+/// series, the comparison series, and how many runs each bucket holds: a
+/// median over two runs and a median over ninety are not the same fact.
+///
+/// It carries **no score, no grade and no verdict**, and **nothing is
+/// stored**: the measure is computed on read, inside the window it is
+/// about.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct MeasureAnswer {
+    /// The measure's id, as the route names it.
+    pub measure: String,
+    /// The measure's name, in the core's own words.
+    pub label: String,
+    /// What the measure measures, as the core's own name for it.
+    pub metric: String,
+    /// Which runs counted, as the core's own name for it.
+    pub filter: String,
+    /// How the runs were folded, as the core's own name for it.
+    pub aggregate: String,
+    /// The buckets the runs were folded into, as the core's own name for
+    /// it.
+    pub grouping: String,
+    /// The window the answer covers.
+    pub window: MeasureWindow,
+    /// The span the answer is read against.
+    ///
+    /// **The comparison is always named**, so the reader always knows which
+    /// span they are looking at.
+    pub comparison: MeasureComparison,
+    /// The series: one bucket per group.
+    pub buckets: Vec<MeasureBucket>,
+    /// The comparison series: the same buckets, over the comparison span.
+    pub comparison_buckets: Vec<MeasureBucket>,
+    /// How many runs the window holds.
+    pub sample_size: i64,
+    /// How many runs the comparison holds.
+    pub comparison_sample_size: i64,
+    /// The sentence that says the answer, in the core's own words.
+    pub headline: Option<String>,
+    /// Why there is no number, when there is none.
+    ///
+    /// "Not enough qualifying runs in this window." — never a zero.
+    pub unavailable: Option<String>,
+    /// The line the answer was read against, in the core's own words.
+    pub source: Option<String>,
+    /// The lines behind a click: the race the paces come from and the zone
+    /// model the bands come from.
+    pub sources: Vec<SourceLine>,
+    /// When this answer was produced.
+    pub generated_at: String,
+}
+
+/// The window a measure covers.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct MeasureWindow {
+    /// The first day of the window.
+    pub from: String,
+    /// The last day of the window.
+    pub to: String,
+    /// The window's name, in the core's own words: "Last 4 weeks".
+    pub label: String,
+    /// How many days the window covers.
+    pub days: i64,
+}
+
+/// The span a measure is read against.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct MeasureComparison {
+    /// Which comparison, as the core's own name for it: "previous_span",
+    /// "same_period_last_year" or "none".
+    pub kind: String,
+    /// The comparison's name, in the core's own words: "the 4 weeks before".
+    pub label: String,
+    /// The span itself, when the comparison has one.
+    pub window: Option<MeasureWindow>,
+}
+
+/// One bucket of a measure's series.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct MeasureBucket {
+    /// The bucket's key: a day, a month, a year or a kind.
+    pub key: String,
+    /// The bucket's name, in the core's own words.
+    pub label: String,
+    /// The numbers the bucket carries.
+    pub values: Vec<MeasureValue>,
+    /// How many runs the bucket holds.
+    ///
+    /// **The sample size is part of the fact.**
+    pub sample_size: i64,
+}
+
+/// One number a bucket carries.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct MeasureValue {
+    /// What the number is, in the core's own words.
+    pub label: String,
+    /// The number, as the core renders it.
+    ///
+    /// **A value that is not there is `null`**, never a text of "0".
+    pub value: Option<RenderedValue>,
 }
