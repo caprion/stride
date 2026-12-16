@@ -101,11 +101,45 @@
 //! The block keeps its own shape either way: every day moves by the same
 //! number of days, so the plan's weeks, its days of rest and its race stay
 //! where the file put them. They are on the athlete's calendar now.
+//!
+//! ## The rule about the shape
+//!
+//! A session's **shape** is what the session asks for, as data: the
+//! repetitions, the length of each, the recovery between them, the anchor
+//! they were run at — and, for a strength session, the slots and their
+//! exercise counts.
+//!
+//! The shape is read out of the session's own words — its title and its
+//! detail — by these rules, in order:
+//!
+//! 1. **the repetitions**: a count, an "x" and a length — "2x10 min" is two
+//!    repetitions of ten minutes, "4 x 30 sec" four of thirty seconds. The
+//!    length is the number beside the "x", in the unit the file wrote:
+//!    minutes, seconds, or a bare number — which is minutes, because that
+//!    is how a plan is written. A length in **metres** is a distance and
+//!    not a length of time: "4x400 m" is not a repetition the rig can
+//!    read, and it carries no shape.
+//! 2. **the recovery**: the length written beside the word "recovery" —
+//!    "with 2 min easy jog recovery" is a recovery of two minutes. A
+//!    session with no recovery beside it has **no recovery**: it is not a
+//!    recovery of zero.
+//! 3. **the anchor**: the race pace the words name — "half-marathon
+//!    effort" is the half marathon's pace, and "10K effort" the 10K's. The
+//!    anchor is read as a **distance** and resolved through the rig's own
+//!    ladder. An anchor the rig's vocabulary does not name is **no
+//!    anchor**, and the session keeps its words.
+//! 4. **the slots**: a name and a count in brackets — "Main Hip Hinge (3
+//!    exercises)" is a slot of three exercises. The slots are the strength
+//!    block's structure, and the names are the plan's own words.
+//!
+//! **A shape the reader cannot read is no shape.** The session keeps its
+//! own words, exactly as the file wrote them, and the rig invents nothing
+//! for it.
 
 use std::collections::BTreeMap;
 
 use stride_core::date::Date;
-use stride_core::plan::week_start;
+use stride_core::plan::{week_start, RepShape, SessionAnchor, SessionShape, StrengthSlot};
 
 use crate::error::{ApiError, ApiResult};
 
@@ -171,6 +205,10 @@ pub struct FileSession {
     pub target_distance_m: Option<f64>,
     /// The session's details, as the file carried them.
     pub details: Option<String>,
+    /// The shape of the session: its repetitions, or its strength slots.
+    ///
+    /// `None` when the words carry no shape the reader can read.
+    pub shape: Option<SessionShape>,
 }
 
 /// A plan, as a file carries it.
@@ -632,6 +670,7 @@ fn session_of_line(text: &str, line: usize) -> ApiResult<FileSession> {
         },
         target_distance_m,
         details: None,
+        shape: shape_of_session(Some(text), None),
     })
 }
 
@@ -733,12 +772,16 @@ fn read_rows(rows: &[Vec<String>], garmin: bool) -> ApiResult<FilePlan> {
             .and_then(|column| cell_of(row, column))
             .map(|text| text.trim().to_string())
             .filter(|text| !text.is_empty());
+        // The shape is read out of the session's own words, and it is
+        // additional: the words stay exactly as the file wrote them.
+        let shape = shape_of_session(title.as_deref(), details.as_deref());
         sessions.push(FileSession {
             date,
             session_type: kind.unwrap_or("unclassified").to_string(),
             title,
             target_distance_m,
             details,
+            shape,
         });
     }
     if sessions.is_empty() {
@@ -839,12 +882,14 @@ fn read_json(content: &str) -> ApiResult<FilePlan> {
             .find_map(|key| session.get(*key).and_then(|value| value.as_str()))
             .map(|text| text.trim().to_string())
             .filter(|text| !text.is_empty());
+        let shape = shape_of_session(title.as_deref(), None);
         read.push(FileSession {
             date,
             session_type: kind.unwrap_or("unclassified").to_string(),
             title,
             target_distance_m,
             details: None,
+            shape,
         });
     }
     mark_long_runs(&mut read);
@@ -943,6 +988,222 @@ fn mark_long_runs(sessions: &mut [FileSession]) {
         }
         sessions[index].session_type = "long".to_string();
     }
+}
+
+// ------------------------------------------------------ the session's shape
+
+/// The shape of a session, as its words carry it.
+///
+/// The rules are the reader's own, and they are written beside it: a
+/// count, an "x" and a length is the repetitions; the length beside the
+/// word "recovery" is the recovery; a race pace the rig's vocabulary
+/// names is the anchor; a name and a count in brackets is a strength
+/// slot.
+///
+/// **A shape the reader cannot read is no shape.** The session keeps its
+/// own words, exactly as the file wrote them.
+pub fn shape_of_session(title: Option<&str>, details: Option<&str>) -> Option<SessionShape> {
+    let words = join_words(title, details);
+    if let Some((reps, duration_s)) = repetitions_in(&words) {
+        let recovery_s = recovery_in(&words);
+        let anchor = SessionAnchor::of_words(&words);
+        return Some(SessionShape::Reps(RepShape {
+            reps,
+            duration_s,
+            recovery_s,
+            anchor,
+        }));
+    }
+    // The slots are read out of one field at a time: the field that
+    // carries them is the plan's own list, and the name of the first slot
+    // is the plan's own name for it.
+    let slots = slots_in(details.unwrap_or_default());
+    let slots = if slots.is_empty() {
+        slots_in(title.unwrap_or_default())
+    } else {
+        slots
+    };
+    if slots.is_empty() {
+        return None;
+    }
+    Some(SessionShape::Strength { slots })
+}
+
+/// The session's own words: its title and its detail.
+fn join_words(title: Option<&str>, details: Option<&str>) -> String {
+    [title, details]
+        .into_iter()
+        .flatten()
+        .map(|text| text.trim())
+        .filter(|text| !text.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// One number in the words, and the word written beside it.
+struct Number {
+    /// The number itself.
+    value: f64,
+    /// The byte index right after the digits.
+    after: usize,
+    /// The word written beside the number, when a word is.
+    word: Option<String>,
+}
+
+/// The numbers in the text, with the word written beside each.
+///
+/// The word is the letters that follow the number: "2x10 min" gives the
+/// number 2 the word "x" and the number 10 the word "min".
+fn numbers_in(text: &str) -> Vec<Number> {
+    let bytes = text.as_bytes();
+    let mut out: Vec<Number> = Vec::new();
+    let mut index = 0;
+    while index < bytes.len() {
+        if !bytes[index].is_ascii_digit() {
+            index += 1;
+            continue;
+        }
+        let mut digits = String::new();
+        while index < bytes.len() && (bytes[index].is_ascii_digit() || bytes[index] == b'.') {
+            digits.push(bytes[index] as char);
+            index += 1;
+        }
+        let value = match digits.parse::<f64>() {
+            Ok(value) => value,
+            Err(_) => continue,
+        };
+        let after = index;
+        let mut scan = index;
+        while scan < bytes.len() && bytes[scan].is_ascii_whitespace() {
+            scan += 1;
+        }
+        let mut word = String::new();
+        while scan < bytes.len() && bytes[scan].is_ascii_alphabetic() {
+            word.push(bytes[scan] as char);
+            scan += 1;
+        }
+        out.push(Number {
+            value,
+            after,
+            word: if word.is_empty() {
+                None
+            } else {
+                Some(word.to_ascii_lowercase())
+            },
+        });
+    }
+    out
+}
+
+/// Whether the number is followed by the multiplier: "2x10 min".
+fn is_multiplier(text: &str, number: &Number) -> bool {
+    let bytes = text.as_bytes();
+    let mut index = number.after;
+    while index < bytes.len() && bytes[index].is_ascii_whitespace() {
+        index += 1;
+    }
+    if matches!(bytes.get(index), Some(b'x') | Some(b'X')) {
+        return true;
+    }
+    // The multiplication sign, "×" — two bytes.
+    bytes.get(index) == Some(&0xC3) && bytes.get(index + 1) == Some(&0x97)
+}
+
+/// A length of time in the words, in seconds.
+///
+/// The unit is the word beside the number: minutes, seconds, or nothing at
+/// all — and a bare number is **minutes**, because that is how a plan is
+/// written. A length in metres is a distance, and it is not a length of
+/// time.
+fn length_in_seconds(length: &Number) -> Option<u32> {
+    if !length.value.is_finite() || length.value <= 0.0 {
+        return None;
+    }
+    let seconds = match length.word.as_deref() {
+        Some("min") | Some("mins") | Some("minute") | Some("minutes") => length.value * 60.0,
+        Some("sec") | Some("secs") | Some("second") | Some("seconds") | Some("s") => length.value,
+        // A distance is not a length of time.
+        Some(_) => return None,
+        None => length.value * 60.0,
+    };
+    let rounded = seconds.round();
+    if rounded < 1.0 || rounded > f64::from(u32::MAX) {
+        return None;
+    }
+    Some(rounded as u32)
+}
+
+/// The repetitions in the words: a count, an "x" and a length.
+///
+/// "2x10 min" is two repetitions of ten minutes. The length is the number
+/// beside the "x", and it is a length of **time**: a length in metres is a
+/// distance, and it is not a repetition the reader can read.
+fn repetitions_in(text: &str) -> Option<(u32, u32)> {
+    let numbers = numbers_in(text);
+    for (index, number) in numbers.iter().enumerate() {
+        if !is_multiplier(text, number) {
+            continue;
+        }
+        let length = numbers.get(index + 1)?;
+        let seconds = length_in_seconds(length)?;
+        let count = number.value.round();
+        if count < 1.0 || count > f64::from(u32::MAX) {
+            continue;
+        }
+        return Some((count as u32, seconds));
+    }
+    None
+}
+
+/// The recovery in the words: the length written beside "recovery".
+///
+/// "with 2 min easy jog recovery" is a recovery of two minutes. A session
+/// with no length beside the word has **no recovery** — it is not a
+/// recovery of zero.
+fn recovery_in(text: &str) -> Option<u32> {
+    let at = text.to_ascii_lowercase().find("recovery")?;
+    let numbers = numbers_in(text);
+    let length = numbers.iter().rev().find(|number| number.after <= at)?;
+    length_in_seconds(length)
+}
+
+/// The strength slots in the words: a name and a count in brackets.
+///
+/// "Primer (1 exercises), Main Hip Hinge (3 exercises)" is two slots, and
+/// the names are the plan's own.
+fn slots_in(text: &str) -> Vec<StrengthSlot> {
+    let mut slots = Vec::new();
+    for piece in text.split(',') {
+        if let Some(slot) = slot_of(piece) {
+            slots.push(slot);
+        }
+    }
+    slots
+}
+
+/// One slot: the name before the bracket, and the exercises inside it.
+fn slot_of(piece: &str) -> Option<StrengthSlot> {
+    let trimmed = piece.trim();
+    let open = trimmed.rfind('(')?;
+    let close = trimmed.rfind(')')?;
+    if close < open {
+        return None;
+    }
+    let inside = trimmed[open + 1..close].trim();
+    let count = inside
+        .strip_suffix("exercises")
+        .or_else(|| inside.strip_suffix("exercise"))?
+        .trim()
+        .parse::<u32>()
+        .ok()?;
+    let name = trimmed[..open].trim().to_string();
+    if name.is_empty() {
+        return None;
+    }
+    Some(StrengthSlot {
+        name,
+        exercises: count,
+    })
 }
 
 /// Where an imported block is anchored.
@@ -1372,6 +1633,7 @@ mod tests {
             title: None,
             target_distance_m: Some(5_000.0),
             details: None,
+            shape: None,
         }];
         let anchor = Anchor::Start(Date::parse("2026-05-12").unwrap());
         let shift = shift(&mut sessions, anchor);

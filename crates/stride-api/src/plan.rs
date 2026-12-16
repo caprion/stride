@@ -25,6 +25,7 @@ use stride_core::plan::{
     PlanSource as CoreSource, RunFact, SessionKind, SessionResult as CoreSessionResult,
     SessionStatus,
 };
+use stride_core::training_paces::Race;
 use stride_store::model::plan_source;
 use stride_store::{PlanBlock as StoredBlock, PlanSession as StoredSession};
 
@@ -202,10 +203,11 @@ fn core_session(session: &StoredSession) -> Option<CoreSession> {
     // The label is the core's own rendering of the session — "10 km · easy"
     // — not the athlete's title. The title rides beside it in the DTO, never
     // in the sentence.
-    Some(CoreSession::new(
+    Some(CoreSession::with_shape(
         date,
         kind_of(&session.session_type),
         session.target_distance_m,
+        session.shape.clone(),
     ))
 }
 
@@ -288,7 +290,17 @@ pub fn distance_on(api: &Api, date: &str) -> ApiResult<Option<f64>> {
 ///
 /// The sentence is the core's wording, the target and the actual are the
 /// core's rendering of the numbers, and the status is the core's answer.
-pub fn session_of(plan: &ActivePlan, result: &CoreSessionResult, today: Date) -> PlanSession {
+///
+/// The **shape** is the core's reading too: what the session says about
+/// itself, and — for a session with repetitions — the guide's own row for
+/// the repetition's length beside what the session asked for, resolved
+/// against the athlete's own race.
+pub fn session_of(
+    plan: &ActivePlan,
+    result: &CoreSessionResult,
+    today: Date,
+    race: Option<&Race>,
+) -> PlanSession {
     let date = result.session.date;
     let sentence = crate::routes::session_sentence(date, today, &result.session.label);
     PlanSession {
@@ -305,6 +317,11 @@ pub fn session_of(plan: &ActivePlan, result: &CoreSessionResult, today: Date) ->
         kind_comparison: None,
         status: status_name(result.status).to_string(),
         source: plan.source_name().to_string(),
+        shape: result
+            .session
+            .shape
+            .as_ref()
+            .map(|shape| stride_core::plan::shape_reading(shape, race)),
     }
 }
 

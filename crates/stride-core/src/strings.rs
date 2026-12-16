@@ -185,7 +185,7 @@ pub struct Entry {
 /// **A static, not a const**: the catalogue has grown past the size at
 /// which a const array is copied wherever it is named, and a static is
 /// named in place.
-pub static CATALOGUE: [Entry; 438] = [
+pub static CATALOGUE: [Entry; 444] = [
     // The vitals.
     Entry {
         id: "vital.rest.label",
@@ -2476,6 +2476,44 @@ pub static CATALOGUE: [Entry; 438] = [
         kind: StringKind::Status,
         role: None,
         template: "no workout steps — a run's average pace is not a repetition",
+    },
+    // The plan session's shape: what a session says about itself.
+    Entry {
+        id: "plan.shape.reps",
+        kind: StringKind::Statement,
+        role: None,
+        template: "{reps} x {duration}",
+    },
+    Entry {
+        id: "plan.shape.recovery",
+        kind: StringKind::Statement,
+        role: None,
+        template: "{recovery} recovery",
+    },
+    Entry {
+        id: "plan.shape.anchor",
+        kind: StringKind::Statement,
+        role: None,
+        template: "{anchor} pace",
+    },
+    // The guide's own table, and what the plan asked for, side by side.
+    Entry {
+        id: "norwegian.plan.table",
+        kind: StringKind::Statement,
+        role: None,
+        template: "the guide's table for {duration}: {anchor} — {pace}",
+    },
+    Entry {
+        id: "norwegian.plan.no_row",
+        kind: StringKind::Statement,
+        role: None,
+        template: "the guide's table has no row for {duration}",
+    },
+    Entry {
+        id: "norwegian.plan.asked",
+        kind: StringKind::Statement,
+        role: None,
+        template: "the plan asks for {anchor} pace — {pace}",
     },
     // The classifier: what a run was, and why.
     Entry {

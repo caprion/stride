@@ -79,11 +79,14 @@ pub fn today(api: &Api, _request: &Request) -> ApiResult<Value> {
     let current = super::today(api)?;
     let active = plan::active_or_empty(api)?;
     let facts = plan::run_facts(api, "0000-01-01", &current.to_iso())?;
+    // The athlete's own race: what resolves the paces of a session's
+    // shape for this athlete.
+    let race = race_of(api)?;
     let results = stride_core::plan::results_of_at(&active.block, &facts, current);
     let planned = results
         .iter()
         .find(|result| result.session.date == current)
-        .map(|result| plan::session_of(&active, result, current));
+        .map(|result| plan::session_of(&active, result, current, race.as_ref()));
     let response = PlanToday {
         date: current.to_iso(),
         session: planned,
@@ -113,11 +116,14 @@ pub fn week(api: &Api, request: &Request) -> ApiResult<Value> {
     let facts = plan::run_facts(api, "0000-01-01", &end.to_iso())?;
 
     let results = stride_core::plan::results_of_at(&active.block, &facts, day);
+    // The athlete's own race: what resolves the paces of a session's
+    // shape for this athlete.
+    let race = race_of(api)?;
     let rendered: Vec<PlanSession> = results
         .iter()
         .filter(|result| result.session.date >= start && result.session.date <= end)
         .map(|result| {
-            let mut row = plan::session_of(&active, result, day);
+            let mut row = plan::session_of(&active, result, day, race.as_ref());
             // What kind of run the day actually held, and how that stands
             // against the kind the plan prescribed.
             //
@@ -375,6 +381,9 @@ pub fn import(api: &Api, request: &Request) -> ApiResult<Value> {
             target_distance_m: session.target_distance_m,
             pace_low_s_km: None,
             pace_high_s_km: None,
+            // The shape the reader took from the session's own words: it
+            // is stored beside them, never in place of them.
+            shape: session.shape.clone(),
         };
         api.store()
             .upsert_plan_session(&planned)
@@ -591,6 +600,9 @@ fn read_plan(
                         .get("details")
                         .and_then(|value| value.as_str())
                         .map(|text| text.to_string()),
+                    // A typed plan carries no shape: the athlete's own
+                    // words are all it holds.
+                    shape: None,
                 });
             }
             if read.is_empty() {
@@ -922,7 +934,7 @@ fn in_force_threshold(
 }
 
 /// The race the plan's own rule is read from: the athlete's own race.
-fn race_of(api: &Api) -> ApiResult<Option<stride_core::training_paces::Race>> {
+pub(crate) fn race_of(api: &Api) -> ApiResult<Option<stride_core::training_paces::Race>> {
     let stored = api
         .store()
         .anchor_race()

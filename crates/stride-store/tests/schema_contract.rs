@@ -528,3 +528,76 @@ fn a_version_seven_database_gets_the_heart_rates_in_one_step() -> Result<()> {
     drop(dir);
     Ok(())
 }
+
+#[test]
+fn a_version_eight_database_gets_the_plan_sessions_shape_in_one_step() -> Result<()> {
+    let dir = common::scratch("schema-migrate-v8-v9")?;
+    let path = dir.file("stride.db");
+    let store = Store::open(&path, &common::key()?)?;
+
+    // Build the schema as it was at version 8.
+    store.with_connection(|conn| {
+        for migration in schema::migrations()
+            .into_iter()
+            .take_while(|step| step.version <= 8)
+        {
+            for statement in migration.statements {
+                conn.execute_batch(statement)
+                    .map_err(|error| stride_store::StoreError::migration(statement, error))?;
+            }
+            conn.pragma_update(None, "user_version", migration.version)
+                .map_err(|error| stride_store::StoreError::migration("user_version", error))?;
+        }
+        Ok(())
+    })?;
+    assert_eq!(store.schema_version()?, 8);
+
+    // The shape's columns are not there yet.
+    let columns = store.with_connection(|conn| {
+        let mut statement = conn
+            .prepare("PRAGMA table_info(plan_sessions)")
+            .map_err(|error| stride_store::StoreError::query("PRAGMA table_info", error))?;
+        let rows = statement
+            .query_map([], |row| row.get::<_, String>(1))
+            .map_err(|error| stride_store::StoreError::query("PRAGMA table_info", error))?;
+        let mut names = Vec::new();
+        for row in rows {
+            names.push(
+                row.map_err(|error| stride_store::StoreError::query("PRAGMA table_info", error))?,
+            );
+        }
+        Ok(names)
+    })?;
+    assert!(!columns.iter().any(|column| column == "reps"));
+
+    // One migrate() adds the shape's columns, and the rows are still there.
+    store.migrate()?;
+    assert_eq!(store.schema_version()?, schema::SCHEMA_VERSION);
+    let columns = store.with_connection(|conn| {
+        let mut statement = conn
+            .prepare("PRAGMA table_info(plan_sessions)")
+            .map_err(|error| stride_store::StoreError::query("PRAGMA table_info", error))?;
+        let rows = statement
+            .query_map([], |row| row.get::<_, String>(1))
+            .map_err(|error| stride_store::StoreError::query("PRAGMA table_info", error))?;
+        let mut names = Vec::new();
+        for row in rows {
+            names.push(
+                row.map_err(|error| stride_store::StoreError::query("PRAGMA table_info", error))?,
+            );
+        }
+        Ok(names)
+    })?;
+    for column in ["reps", "duration_s", "recovery_s", "anchor_m", "slots"] {
+        assert!(
+            columns.iter().any(|name| name == column),
+            "the column {column} was not added"
+        );
+    }
+
+    // And the migration is idempotent: running it again changes nothing.
+    store.migrate()?;
+    assert_eq!(store.schema_version()?, schema::SCHEMA_VERSION);
+    drop(dir);
+    Ok(())
+}

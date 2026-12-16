@@ -176,6 +176,51 @@ export interface PlanSession {
   kind_comparison: string | null
   status: 'done' | 'planned' | 'not_done'
   source: 'baseline' | 'prescribed' | 'typed'
+  /**
+   * The shape of the session: what the session says about itself.
+   *
+   * The repetitions, the recovery, the anchor and the strength slots,
+   * and — for a session with repetitions — the guide's own row for the
+   * repetition's length beside what the session asked for.
+   *
+   * `null` when the session carries no shape.
+   */
+  shape: PlanShape | null
+}
+
+/**
+ * The shape of a plan session, as the core states it.
+ *
+ * The shape is **additional**: the athlete's own words stay exactly as
+ * they were written, and this is what the rig reads beside them.
+ */
+export interface PlanShape {
+  /** The repetitions, as the core states them: "2 x 10 min". */
+  reps: string | null
+  /** The recovery between them, as the core states it: "2 min recovery". */
+  recovery: string | null
+  /** The anchor they were run at, as the core states it: "half marathon pace". */
+  anchor: string | null
+  /** The strength slots, in the plan's own words. */
+  slots: PlanSlot[] | null
+  /**
+   * The guide's own row for the repetition's length, with the band it
+   * resolves to for this athlete.
+   */
+  table: string | null
+  /**
+   * What the session asked for, with the band it resolves to for this
+   * athlete.
+   */
+  asked: string | null
+}
+
+/** One slot of a strength session, in the plan's own words. */
+export interface PlanSlot {
+  /** The slot's own name, as the plan wrote it. */
+  name: string
+  /** How many exercises the slot holds. */
+  exercises: number
 }
 
 /** The plan's active block for the current week. */

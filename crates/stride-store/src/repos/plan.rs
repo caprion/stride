@@ -20,6 +20,7 @@
 //! judgement the plan forbids, and a baseline never yields "not done".
 
 use rusqlite::{params, OptionalExtension, Row, TransactionBehavior};
+use stride_core::plan::{RepShape, SessionAnchor, SessionShape, StrengthSlot};
 
 use crate::datetimes::DbDateTime;
 use crate::error::{Result, StoreError};
@@ -35,7 +36,8 @@ const BLOCK_COLUMNS: &str = "id, name, source, start_date, end_date, goal, statu
 
 /// The columns of `plan_sessions`.
 const SESSION_COLUMNS: &str = "id, block_id, date, session_type, title, details, \
-    target_distance_m, pace_low_s_km, pace_high_s_km";
+    target_distance_m, pace_low_s_km, pace_high_s_km, reps, duration_s, recovery_s, \
+    anchor_m, slots";
 
 /// The sources a plan block may have.
 const SOURCES: [&str; 3] = [
@@ -74,7 +76,76 @@ fn map_session(row: &Row<'_>) -> rusqlite::Result<PlanSession> {
         target_distance_m: row.get("target_distance_m")?,
         pace_low_s_km: row.get("pace_low_s_km")?,
         pace_high_s_km: row.get("pace_high_s_km")?,
+        shape: shape_of(
+            row.get("reps")?,
+            row.get("duration_s")?,
+            row.get("recovery_s")?,
+            row.get("anchor_m")?,
+            row.get("slots")?,
+        ),
     })
+}
+
+/// The shape of a row, from the columns it holds.
+///
+/// A row with no shape is a row with no shape: the athlete's own words are
+/// all it has, and the rig invents nothing for it. The anchor is read back
+/// through the rig's own vocabulary — an anchor the vocabulary does not
+/// name is **no anchor**.
+fn shape_of(
+    reps: Option<i64>,
+    duration_s: Option<i64>,
+    recovery_s: Option<i64>,
+    anchor_m: Option<f64>,
+    slots: Option<String>,
+) -> Option<SessionShape> {
+    if let Some(slots) = slots {
+        let parsed: Vec<StrengthSlot> = serde_json::from_str(&slots).ok()?;
+        if parsed.is_empty() {
+            return None;
+        }
+        return Some(SessionShape::Strength { slots: parsed });
+    }
+    let reps = reps.filter(|reps| *reps > 0)?;
+    let duration_s = duration_s.filter(|duration| *duration > 0)?;
+    Some(SessionShape::Reps(RepShape {
+        reps: u32::try_from(reps).ok()?,
+        duration_s: u32::try_from(duration_s).ok()?,
+        recovery_s: recovery_s.and_then(|recovery| u32::try_from(recovery).ok()),
+        anchor: anchor_m.and_then(SessionAnchor::at_distance_m),
+    }))
+}
+
+/// The shape's columns, as they are written.
+///
+/// The repetitions, the length of one repetition, the recovery, the anchor
+/// as a distance, and the slots as JSON.
+type ShapeColumns = (
+    Option<i64>,
+    Option<i64>,
+    Option<i64>,
+    Option<f64>,
+    Option<String>,
+);
+
+/// The shape of a row, as the columns it is written in.
+///
+/// The slots are the strength block's own: a name and the exercises it
+/// holds, written as JSON so the words stay the words.
+fn shape_columns(shape: Option<&SessionShape>) -> ShapeColumns {
+    match shape {
+        Some(SessionShape::Reps(reps)) => (
+            Some(i64::from(reps.reps)),
+            Some(i64::from(reps.duration_s)),
+            reps.recovery_s.map(i64::from),
+            reps.anchor.map(|anchor| anchor.distance_m()),
+            None,
+        ),
+        Some(SessionShape::Strength { slots }) => {
+            (None, None, None, None, serde_json::to_string(slots).ok())
+        }
+        None => (None, None, None, None, None),
+    }
 }
 
 impl Store {
@@ -284,6 +355,7 @@ impl Store {
     ///
     /// Returns the session's primary key.
     pub fn upsert_plan_session(&self, planned: &NewPlanSession) -> Result<i64> {
+        let (reps, duration_s, recovery_s, anchor_m, slots) = shape_columns(planned.shape.as_ref());
         let mut conn = self.lock()?;
         let transaction = conn
             .transaction_with_behavior(TransactionBehavior::Immediate)
@@ -307,7 +379,9 @@ impl Store {
                     .execute(
                         "UPDATE plan_sessions
                          SET title = ?2, details = ?3, target_distance_m = ?4,
-                             pace_low_s_km = ?5, pace_high_s_km = ?6
+                             pace_low_s_km = ?5, pace_high_s_km = ?6,
+                             reps = ?7, duration_s = ?8, recovery_s = ?9,
+                             anchor_m = ?10, slots = ?11
                          WHERE id = ?1",
                         params![
                             id,
@@ -316,6 +390,11 @@ impl Store {
                             planned.target_distance_m,
                             planned.pace_low_s_km,
                             planned.pace_high_s_km,
+                            reps,
+                            duration_s,
+                            recovery_s,
+                            anchor_m,
+                            slots,
                         ],
                     )
                     .map_err(|source| StoreError::query("update the plan session", source))?;
@@ -325,8 +404,9 @@ impl Store {
                 .query_row(
                     "INSERT INTO plan_sessions (
                         block_id, date, session_type, title, details,
-                        target_distance_m, pace_low_s_km, pace_high_s_km
-                     ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
+                        target_distance_m, pace_low_s_km, pace_high_s_km,
+                        reps, duration_s, recovery_s, anchor_m, slots
+                     ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)
                      RETURNING id",
                     params![
                         planned.block_id,
@@ -337,6 +417,11 @@ impl Store {
                         planned.target_distance_m,
                         planned.pace_low_s_km,
                         planned.pace_high_s_km,
+                        reps,
+                        duration_s,
+                        recovery_s,
+                        anchor_m,
+                        slots,
                     ],
                     |row| row.get::<_, i64>(0),
                 )

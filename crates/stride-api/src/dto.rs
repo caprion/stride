@@ -1030,6 +1030,14 @@ pub struct PlanSession {
     pub status: String,
     /// Where the plan came from: `baseline`, `prescribed` or `typed`.
     pub source: String,
+    /// The shape of the session: what the session says about itself.
+    ///
+    /// The repetitions, the recovery, the anchor and the strength slots,
+    /// and — for a session with repetitions — the guide's own row for the
+    /// repetition's length beside what the session asked for.
+    ///
+    /// `null` when the session carries no shape.
+    pub shape: Option<stride_core::plan::ShapeReading>,
 }
 
 /// One plan block.

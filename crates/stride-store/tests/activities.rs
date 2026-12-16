@@ -316,6 +316,7 @@ fn everything_can_be_deleted_in_one_go() -> Result<()> {
         target_distance_m: Some(10_000.0),
         pace_low_s_km: None,
         pace_high_s_km: None,
+        shape: None,
     })?;
     store.upsert_note(&stride_store::NewNote {
         kind: "note".to_string(),

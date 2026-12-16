@@ -158,7 +158,7 @@ Two rules hold for every shape below.
 | `/activities/{id}` | `ActivitySummary` and `splits: {lap_index, distance, duration, pace, heart_rate}[]`, `samples: {offset_s, distance_m, pace, heart_rate, altitude_m, kind}[]`, `plan_line: {text} \| null`, `note: string \| null` |
 | `/activities/{id}/film` | `activity_id`, `local_date`, `basis: string \| null`, `model: ZoneModel \| null`, `zones: {label, range, from_bpm, to_bpm}[]`, `outside_label: string \| null`, `samples: {elapsed, distance, pace, heart_rate, zone}[]`, `ground: {offset_s, elevation}[]`, `splits: {lap_index, offset_s, distance, duration, pace, heart_rate}[]`, `unavailable: string \| null`, `zones_unavailable: string \| null`, `generated_at` |
 | `/physiology/vitals` | `date`, `generated_at`, `rest: {label, line}`, `vitals: {key, label, value_text, direction_text, deviation_text, travel_text, status_text, band}[]`, `history: {sleep, hrv, resting_hr}` (each point: `date`, nullable `value`, nullable core-rendered `text` with units), `patterns: {id, text, sample_size}[]` |
-| `/plan/week` | `block_name`, `source`, `week_start`, `week_end`, `today`, `target`, `sessions: {date, session_type, title, sentence, target, actual, status, source}[]`, `adherence: {done, planned} \| null`, `counts: {done, planned, not_done}`, `adopted: AdoptedWeek \| null`, `against: PlanWeekAgainst` |
+| `/plan/week` | `block_name`, `source`, `week_start`, `week_end`, `today`, `target`, `sessions: {date, session_type, title, sentence, target, actual, status, source, shape: PlanShape \| null}[]`, `adherence: {done, planned} \| null`, `counts: {done, planned, not_done}`, `adopted: AdoptedWeek \| null`, `against: PlanWeekAgainst` |
 | `/settings` | `goal: {value: {text, raw} \| null, km: number \| null}`, `pause: {start_date, end_date, reason} \| null`, `storage: {size, activity_count, wellness_day_count, plan_session_count, note_count}`, `calendar: {offset_minutes, machine_offset_minutes, source, offset_label, machine_offset_label, stated_offset}`, `generated_at` |
 | `/settings/export` | `exported: boolean`, `size: {text, raw} \| null`, `generated_at` |
 | `/settings/delete` | `deleted: boolean`, `generated_at` |
@@ -917,6 +917,30 @@ is a function of the run *and* of the week the run sits in — the long-run
 rule reads the week's own distance, its longest run and how many runs it
 holds — so a stored kind would be a value as of a week, and the reader
 would not know which week.
+
+### The session's shape
+
+A session may carry a **shape** — what it asks for, as data — beside the
+athlete's own words. The shape is **additional**: the words stay exactly as
+they were written, and the shape never replaces them.
+
+| field | what it is |
+|---|---|
+| `shape.reps` | the repetitions, as the core states them: "2 x 10 min" |
+| `shape.recovery` | the recovery between them: "2 min recovery" |
+| `shape.anchor` | the anchor they were run at: "half marathon pace" |
+| `shape.slots` | the strength block's slots, in the plan's own words: `{name, exercises}[]` |
+| `shape.table` | the guide's own row for the repetition's length, with the band it resolves to for this athlete |
+| `shape.asked` | what the session asked for, with the band it resolves to for this athlete |
+
+**The two facts sit side by side, and neither is a verdict.** A ten-minute
+repetition anchored at the half-marathon pace is a fact about two tables —
+the guide anchors ten minutes at the 25–30k race pace — and the app states
+both and stops there. There is no score, no "too hard" and no "wrong".
+
+**A session with no shape has no shape.** It is `null`, and it is never a
+zero repetition or an empty string: the words the plan wrote are all it
+holds.
 
 ### The heatmap
 

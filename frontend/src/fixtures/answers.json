@@ -12694,6 +12694,7 @@
           "run_kind": null,
           "sentence": "11 May 2026 — 8 km · easy",
           "session_type": "easy",
+          "shape": null,
           "source": "prescribed",
           "status": "not_done",
           "target": {
@@ -12709,6 +12710,7 @@
           "run_kind": null,
           "sentence": "12 May 2026 — 10 km · easy",
           "session_type": "easy",
+          "shape": null,
           "source": "prescribed",
           "status": "not_done",
           "target": {
@@ -12724,6 +12726,7 @@
           "run_kind": null,
           "sentence": "14 May 2026 — 5 km · easy",
           "session_type": "easy",
+          "shape": null,
           "source": "prescribed",
           "status": "planned",
           "target": {
@@ -12739,6 +12742,7 @@
           "run_kind": null,
           "sentence": "15 May 2026 — 16 km · long",
           "session_type": "long",
+          "shape": null,
           "source": "prescribed",
           "status": "planned",
           "target": {
@@ -12754,6 +12758,7 @@
           "run_kind": null,
           "sentence": "16 May 2026 — easy · no distance target",
           "session_type": "easy",
+          "shape": null,
           "source": "prescribed",
           "status": "planned",
           "target": null,
@@ -12766,6 +12771,7 @@
           "run_kind": null,
           "sentence": "17 May 2026 — 6 km · easy",
           "session_type": "easy",
+          "shape": null,
           "source": "prescribed",
           "status": "planned",
           "target": {
@@ -12782,6 +12788,7 @@
         "run_kind": null,
         "sentence": "Today — 10 km · easy",
         "session_type": "easy",
+        "shape": null,
         "source": "prescribed",
         "status": "planned",
         "target": {
@@ -16529,6 +16536,7 @@
           "run_kind": null,
           "sentence": "11 May 2026 — 8 km · easy",
           "session_type": "easy",
+          "shape": null,
           "source": "prescribed",
           "status": "not_done",
           "target": {
@@ -16544,6 +16552,7 @@
           "run_kind": null,
           "sentence": "12 May 2026 — 10 km · easy",
           "session_type": "easy",
+          "shape": null,
           "source": "prescribed",
           "status": "not_done",
           "target": {
@@ -16559,6 +16568,7 @@
           "run_kind": null,
           "sentence": "Today — 10 km · easy",
           "session_type": "easy",
+          "shape": null,
           "source": "prescribed",
           "status": "planned",
           "target": {
@@ -16574,6 +16584,7 @@
           "run_kind": null,
           "sentence": "14 May 2026 — 5 km · easy",
           "session_type": "easy",
+          "shape": null,
           "source": "prescribed",
           "status": "planned",
           "target": {
@@ -16589,6 +16600,7 @@
           "run_kind": null,
           "sentence": "15 May 2026 — 16 km · long",
           "session_type": "long",
+          "shape": null,
           "source": "prescribed",
           "status": "planned",
           "target": {
@@ -16604,6 +16616,7 @@
           "run_kind": null,
           "sentence": "16 May 2026 — easy · no distance target",
           "session_type": "easy",
+          "shape": null,
           "source": "prescribed",
           "status": "planned",
           "target": null,
@@ -16616,6 +16629,7 @@
           "run_kind": null,
           "sentence": "17 May 2026 — 6 km · easy",
           "session_type": "easy",
+          "shape": null,
           "source": "prescribed",
           "status": "planned",
           "target": {
@@ -16655,8 +16669,8 @@
         "note_count": 0,
         "plan_session_count": 7,
         "size": {
-          "raw": 836176,
-          "text": "816.6 KB"
+          "raw": 844416,
+          "text": "824.6 KB"
         },
         "wellness_day_count": 30
       }
@@ -33118,8 +33132,8 @@
         "note_count": 0,
         "plan_session_count": 0,
         "size": {
-          "raw": 741416,
-          "text": "724.0 KB"
+          "raw": 749656,
+          "text": "732.1 KB"
         },
         "wellness_day_count": 30
       }

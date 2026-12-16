@@ -33,7 +33,7 @@ use rusqlite::Connection;
 use crate::error::{Result, StoreError};
 
 /// The version of the schema this build reads and writes.
-pub const SCHEMA_VERSION: i64 = 8;
+pub const SCHEMA_VERSION: i64 = 9;
 
 /// The statements that create the tables, in creation order.
 ///
@@ -562,6 +562,30 @@ pub const V8_INDEX_STATEMENTS: &[&str] = &[
 "#,
 ];
 
+/// The columns version 9 adds to `plan_sessions`, in order.
+///
+/// A plan session carries its **shape** beside its words: the
+/// repetitions, the length of each, the recovery between them, the
+/// anchor they were run at — and, for a strength session, the slots and
+/// their exercise counts.
+///
+/// The columns are added with `ALTER TABLE`, so a database written at
+/// version 8 keeps its rows and gains the shape's columns. The shape is
+/// stored where a plan is stored, and the derived series are recomputed
+/// on read, exactly as they are for every other table.
+pub const V9_STATEMENTS: &[&str] = &[
+    r#"ALTER TABLE plan_sessions ADD COLUMN reps INTEGER;
+"#,
+    r#"ALTER TABLE plan_sessions ADD COLUMN duration_s INTEGER;
+"#,
+    r#"ALTER TABLE plan_sessions ADD COLUMN recovery_s INTEGER;
+"#,
+    r#"ALTER TABLE plan_sessions ADD COLUMN anchor_m REAL;
+"#,
+    r#"ALTER TABLE plan_sessions ADD COLUMN slots TEXT;
+"#,
+];
+
 /// Every statement of the schema, in order: the tables first, then the
 /// indexes.
 pub fn all_statements() -> Vec<&'static str> {
@@ -573,6 +597,7 @@ pub fn all_statements() -> Vec<&'static str> {
         .chain(V6_INDEX_STATEMENTS.iter())
         .chain(V7_INDEX_STATEMENTS.iter())
         .chain(V8_INDEX_STATEMENTS.iter())
+        .chain(V9_STATEMENTS.iter())
         .copied()
         .collect()
 }
@@ -594,8 +619,10 @@ pub struct Migration {
 /// settings. Version 6 adds the athlete's race, the athlete's threshold
 /// choice and the source's own activity observations. Version 7 adds the
 /// adopted plan and its own dated sessions. Version 8 adds the athlete's own
-/// declared heart rates. A database at an older version gets the missing
-/// steps, each in its own transaction.
+/// declared heart rates. Version 9 adds the **shape's columns** to
+/// `plan_sessions`: the repetitions, the length of each, the recovery, the
+/// anchor and the strength slots. A database at an older version gets the
+/// missing steps, each in its own transaction.
 ///
 /// The first seven tables of [`TABLE_STATEMENTS`] are version 1; the eighth
 /// — the tombstone table — is version 2; the ninth — the zone model table —
@@ -604,7 +631,8 @@ pub struct Migration {
 /// version 5; the thirteenth, fourteenth and fifteenth — the race, the
 /// threshold and the activity observations — are version 6; the sixteenth
 /// and the seventeenth — the adopted plan and its sessions — are version 7;
-/// the eighteenth — the athlete's declared heart rates — is version 8.
+/// the eighteenth — the athlete's declared heart rates — is version 8; and
+/// the columns version 9 adds to `plan_sessions` are version 9.
 pub fn migrations() -> Vec<Migration> {
     vec![
         Migration {
@@ -656,12 +684,16 @@ pub fn migrations() -> Vec<Migration> {
                 .collect(),
         },
         Migration {
-            version: SCHEMA_VERSION,
+            version: 8,
             statements: TABLE_STATEMENTS[17..]
                 .iter()
                 .chain(V8_INDEX_STATEMENTS.iter())
                 .copied()
                 .collect(),
+        },
+        Migration {
+            version: SCHEMA_VERSION,
+            statements: V9_STATEMENTS.to_vec(),
         },
     ]
 }

@@ -63,6 +63,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::date::Date;
+use crate::plan::{render_duration_s, RepShape, SessionAnchor};
 use crate::strings;
 use crate::training_paces::{MissingInput, PaceBand, PaceValue, Race};
 use crate::units;
@@ -547,6 +548,138 @@ pub fn session_sentence(
 /// The sentence for the second model, beside the first.
 pub fn inversion_sentence(bands_label: &str) -> Option<String> {
     strings::render("norwegian.inversion", &[("bands", bands_label)])
+}
+
+/// The pace the athlete's own race gives at a distance.
+///
+/// The chain is the rig's own: the athlete's race → the equivalent time at
+/// the distance → the pace. It is the same chain the rep table's own bands
+/// are computed on, so an anchor and a row are read in the same way.
+///
+/// With no race there is no pace, and the reason is the core's own.
+pub fn band_at(race: Option<&Race>, distance_m: f64) -> Option<PaceBand> {
+    let race = race?;
+    let time_s = vo2::riegel_time(race.time_s, race.distance_m, distance_m)?;
+    let pace_s_per_km = time_s / (distance_m / 1_000.0);
+    if !pace_s_per_km.is_finite() || pace_s_per_km <= 0.0 {
+        return None;
+    }
+    Some(PaceBand::single(pace_s_per_km))
+}
+
+/// The reading of a session's repetitions: the guide's own row, and what
+/// the session asked for.
+///
+/// The two facts sit **side by side** and neither is a verdict: the row is
+/// the guide's own table, and the ask is the plan's own. A ten-minute
+/// repetition anchored at the half-marathon pace is a fact about two
+/// tables — the guide anchors ten minutes at the 25-30k race pace — and
+/// the app states it and stops there.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct RepReading {
+    /// The repetition's length, in seconds.
+    pub duration_s: u32,
+    /// The guide's row for that length, when the table has one.
+    pub row: Option<RepTemplate>,
+    /// The band that row resolves to, for this athlete.
+    pub band: PaceValue,
+    /// The anchor the session named, when it named one.
+    pub anchor: Option<SessionAnchor>,
+    /// The band the session's own anchor resolves to, for this athlete.
+    ///
+    /// `None` when the session named no anchor: a session with no anchor
+    /// has no pace, and the rig never invents one.
+    pub asked: Option<PaceBand>,
+    /// Whether the session's anchor is one of the row's own anchors.
+    ///
+    /// `None` when the session named no anchor: there is nothing to
+    /// compare, and the row stands on its own.
+    pub agrees: Option<bool>,
+}
+
+/// The reading of a plan session's repetitions, for one athlete.
+///
+/// The row comes from the guide's own table and the band from the
+/// athlete's own race; the session's own anchor is resolved through the
+/// same chain. The two never become one number, and neither is a verdict.
+pub fn rep_reading(shape: &RepShape, race: Option<&Race>) -> RepReading {
+    let bands = rep_bands(race);
+    let row = REP_TEMPLATES
+        .iter()
+        .find(|template| template.duration_minutes * 60 == shape.duration_s)
+        .copied();
+    let band = row
+        .and_then(|row| {
+            bands
+                .iter()
+                .find(|band| band.duration_minutes == row.duration_minutes)
+        })
+        .map(|band| band.pace)
+        .unwrap_or(PaceValue::Missing(MissingInput::NoRaceTime));
+    let asked = shape
+        .anchor
+        .and_then(|anchor| band_at(race, anchor.distance_m()));
+    let agrees = match (row, shape.anchor) {
+        (Some(row), Some(anchor)) => Some(
+            (row.anchor_m.0 - anchor.distance_m()).abs() < 1.0
+                || (row.anchor_m.1 - anchor.distance_m()).abs() < 1.0,
+        ),
+        _ => None,
+    };
+    RepReading {
+        duration_s: shape.duration_s,
+        row,
+        band,
+        anchor: shape.anchor,
+        asked,
+        agrees,
+    }
+}
+
+/// The guide's own row, as the rig states it.
+///
+/// "the guide's table for 10 min: 25-30k race pace — 4:35-4:40 /km"
+pub fn table_line(reading: &RepReading) -> Option<String> {
+    let row = reading.row.as_ref()?;
+    let duration = render_duration_s(row.duration_minutes * 60);
+    let anchor = row.anchor_label;
+    let pace = reading
+        .band
+        .render()
+        .or_else(|| reading.band.missing().and_then(|missing| missing.reason()))?;
+    strings::render(
+        "norwegian.plan.table",
+        &[("duration", &duration), ("anchor", anchor), ("pace", &pace)],
+    )
+}
+
+/// The guide's table has no row for this length.
+///
+/// The table's own rows are three, six and ten minutes; a repetition of
+/// any other length has no row, and the rig says so rather than reading
+/// the nearest one.
+pub fn no_row_line(reading: &RepReading) -> Option<String> {
+    if reading.row.is_some() {
+        return None;
+    }
+    let duration = render_duration_s(reading.duration_s);
+    strings::render("norwegian.plan.no_row", &[("duration", &duration)])
+}
+
+/// What the session asked for, as the rig states it.
+///
+/// "the plan asks for half marathon pace — 4:21 /km"
+pub fn asked_line(reading: &RepReading) -> Option<String> {
+    let anchor = reading.anchor?;
+    let pace = reading
+        .asked
+        .and_then(|band| band.render())
+        .or_else(|| reading.band.missing().and_then(|missing| missing.reason()))?;
+    let anchor = anchor.label();
+    strings::render(
+        "norwegian.plan.asked",
+        &[("anchor", anchor), ("pace", &pace)],
+    )
 }
 
 /// The source line under the view.
