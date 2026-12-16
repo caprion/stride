@@ -321,7 +321,7 @@ answer.
 | **Fitness and form** | zone-weighted load · all runs · exponential, 42 d and 7 d | nothing new — `load.rs` owns acute, chronic, form and the ratio | **ready** |
 | **Pace at your usual heart rate** | pace · runs whose average HR is within a tolerance of the window's median HR at that pace · mean | the (HR, pace) pairs per run — **the rig never converts pace↔HR today**, so this needs an explicit decision | open question |
 | **Race debrief** | finish, pace, evenness, quarters, HR, elevation · one run · — | assembling from the fingerprint, the pacing curve and the row | mostly ready; no score |
-| **The compression reading** | the VDOT drop and the per-race cost · typed races · — | `vo2.rs` and `training_paces.rs`, already the engine the sub-thread verified | a **statement**, not a measure |
+| **The compression reading** | the VDOT drop and the per-race cost · typed races · — | `vo2.rs` and `training_paces.rs`, already the engine the sub-thread verified | **built** (2026-12-16) — `/insights/compression`: a **statement**, not a measure |
 
 ## The surfaces
 
@@ -607,7 +607,10 @@ The **per-run facts cache**, which is the real cost of this layer:
 4. **The surfaces** — the measure component, and the contextual entries
    (Progress, the run detail, the cockpit).
 5. **The compression reading** — the sub-thread's honest form, as a
-   *statement* about typed races, reusing `vo2.rs`.
+   *statement* about typed races, reusing `vo2.rs`. **Built** (2026-12-16):
+   `crates/stride-core/src/compression.rs` and the route
+   `/insights/compression`. It is the **drop** and the two races, and no
+   band — a band describes the set of races entered, not the athlete.
 6. **A third-party plan, read** — the importer's vocabulary, the rep shape
    as data, and the long run inferred by the classifier (see "The plan
    side"); it rides on STR-1 and STR-2 rather than replacing them.

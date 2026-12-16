@@ -197,6 +197,7 @@ object PhoneRoutes {
         "/insights/rolling",
         "/insights/paces",
         "/insights/pacing-curve",
+        "/insights/compression",
         "/insights/threshold",
         "/insights/stimulus",
         "/insights/challenges",

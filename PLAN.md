@@ -3236,6 +3236,51 @@ handed over ·
 the sentences the measure carries ·
 `frontend/src/lib/types.ts` — the app's copy of the shape, and no screen.
 
+### Amendment — the compression reading, and its route (2026-12-16)
+
+The frozen route table gains **one** route: `/insights/compression` — the
+compression reading, as a **statement** about the athlete's own races.
+
+The rule this serves is the one the classifiers amendment records: a
+measure infers no band and makes no physiological claim. The rig has no
+lactate and never converts a pace into a heart rate, so "zone compression",
+"LT1", "LT2" and "vVO₂max" are **not shippable**. What is shippable is the
+arithmetic: **the seconds and the s/km by which a short race predicts a long
+one, the share of the maximum each race held, and the drop** — read through
+the rig's own chain (`vo2::effort_from_race`, `vo2::time_for_vdot`,
+`vo2::percent_max_at`).
+
+**The band is the thing left out.** The reference's band is a property of
+the **set of races entered**, not of the athlete: the same athlete reads
+differently depending on which of their races the app can see, and a band
+calibrated on the fastest athletes does not transfer to a recreational one.
+So the reading is **the drop, and the two races it was read from** — never a
+label, never a personality, never a comparison with a named athlete, and
+never a verdict.
+
+**A race the athlete has not typed is not a race.** The reading is read
+from the declared races (`race_observations`), and nothing is detected from
+a run's pace: a run's pace is not a declaration. The **goal distance** is
+the distance of the race the athlete pointed at, the **long race** is their
+declared race at it, and the **short race** is their declared race below
+it — read at the one the chain reads the highest fitness number.
+
+**Missing is missing.** A race with no time, a pair of races more than two
+years apart, a pair the chain cannot relate, no goal distance and no race
+at the goal distance: each says so in the core's own words, and none of
+them is a zero.
+
+**The files it touches.** `crates/stride-core/src/compression.rs` — the
+reading ·
+`crates/stride-core/src/strings.rs` and `crates/stride-core/strings.json` —
+the sentences the reading carries ·
+`crates/stride-api/src/routes/compression.rs` and
+`crates/stride-api/src/dto.rs` — the route and the shape ·
+`crates/stride-api/src/router.rs` — the route table ·
+`docs/contract/api-paths.md` — the route table and the shape ·
+`frontend/src/lib/types.ts` — the app's copy of the shape, and no screen ·
+`android/.../PhoneRoutes.kt` — the phone's copy of the frozen route table.
+
 ---
 
 ## 0. The voice — vitals, direction, options; no verdicts

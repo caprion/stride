@@ -428,6 +428,24 @@
     { "id": "measure.value.pace", "kind": "statement", "role": null, "template": "Pace" },
     { "id": "measure.value.heart_rate", "kind": "statement", "role": null, "template": "Heart rate" },
     { "id": "measure.not_enough_runs", "kind": "statement", "role": null, "template": "Not enough qualifying runs in this window." },
-    { "id": "measure.no_band", "kind": "statement", "role": null, "template": "The easy heart-rate band has not been read from the athlete's own facts." }
+    { "id": "measure.no_band", "kind": "statement", "role": null, "template": "The easy heart-rate band has not been read from the athlete's own facts." },
+    { "id": "compression.predicted", "kind": "statement", "role": null, "template": "your {short} predicts {time} for the {long}" },
+    { "id": "compression.gap.quicker", "kind": "statement", "role": null, "template": "you ran {seconds} quicker than that" },
+    { "id": "compression.gap.slower", "kind": "statement", "role": null, "template": "you ran {seconds} slower than that" },
+    { "id": "compression.gap.same", "kind": "statement", "role": null, "template": "you ran the predicted time to the second" },
+    { "id": "compression.percent_max", "kind": "statement", "role": null, "template": "your {short} held {short_share} of your maximum; your {long} held {long_share}" },
+    { "id": "compression.drop.more", "kind": "statement", "role": null, "template": "your {short} carries {drop} VDOT points more than your {long}" },
+    { "id": "compression.drop.less", "kind": "statement", "role": null, "template": "your {long} carries {drop} VDOT points more than your {short}" },
+    { "id": "compression.drop.same", "kind": "statement", "role": null, "template": "your {short} and your {long} carry the same fitness number" },
+    { "id": "compression.missing.goal_distance", "kind": "status", "role": null, "template": "no goal distance — the reading needs the distance to compare at" },
+    { "id": "compression.missing.goal_race", "kind": "status", "role": null, "template": "no race at the goal distance — the reading needs one race at it" },
+    { "id": "compression.missing.goal_race_time", "kind": "status", "role": null, "template": "the race at the goal distance carries no time" },
+    { "id": "compression.missing.short_race", "kind": "status", "role": null, "template": "no race below the goal distance — the reading needs a shorter race to read it from" },
+    { "id": "compression.missing.short_race_time", "kind": "status", "role": null, "template": "the race below the goal distance carries no time" },
+    { "id": "compression.missing.too_far_apart", "kind": "status", "role": null, "template": "the two races are more than two years apart — the app has no age and no season, so it cannot compare them" },
+    { "id": "compression.missing.no_prediction", "kind": "status", "role": null, "template": "the rig's own relations cannot read a time at that distance" },
+    { "id": "value.seconds", "kind": "statement", "role": null, "template": "{value} s" },
+    { "id": "value.seconds_difference", "kind": "statement", "role": null, "template": "{sign}{value} s" },
+    { "id": "value.vdot_difference", "kind": "statement", "role": null, "template": "{sign}{value} VDOT points" }
   ]
 }

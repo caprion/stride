@@ -185,7 +185,7 @@ pub struct Entry {
 /// **A static, not a const**: the catalogue has grown past the size at
 /// which a const array is copied wherever it is named, and a static is
 /// named in place.
-pub static CATALOGUE: [Entry; 421] = [
+pub static CATALOGUE: [Entry; 439] = [
     // The vitals.
     Entry {
         id: "vital.rest.label",
@@ -2947,6 +2947,121 @@ pub static CATALOGUE: [Entry; 421] = [
         kind: StringKind::Statement,
         role: None,
         template: "The easy heart-rate band has not been read from the athlete's own facts.",
+    },
+    // The compression reading: two of the athlete's own races, and what
+    // the short one predicts for the long one. The sentences state the
+    // arithmetic and name no zone, no band and no verdict.
+    Entry {
+        id: "compression.predicted",
+        kind: StringKind::Statement,
+        role: None,
+        template: "your {short} predicts {time} for the {long}",
+    },
+    Entry {
+        id: "compression.gap.quicker",
+        kind: StringKind::Statement,
+        role: None,
+        template: "you ran {seconds} quicker than that",
+    },
+    Entry {
+        id: "compression.gap.slower",
+        kind: StringKind::Statement,
+        role: None,
+        template: "you ran {seconds} slower than that",
+    },
+    Entry {
+        id: "compression.gap.same",
+        kind: StringKind::Statement,
+        role: None,
+        template: "you ran the predicted time to the second",
+    },
+    Entry {
+        id: "compression.percent_max",
+        kind: StringKind::Statement,
+        role: None,
+        template: "your {short} held {short_share} of your maximum; your {long} held {long_share}",
+    },
+    Entry {
+        id: "compression.drop.more",
+        kind: StringKind::Statement,
+        role: None,
+        template: "your {short} carries {drop} VDOT points more than your {long}",
+    },
+    Entry {
+        id: "compression.drop.less",
+        kind: StringKind::Statement,
+        role: None,
+        template: "your {long} carries {drop} VDOT points more than your {short}",
+    },
+    Entry {
+        id: "compression.drop.same",
+        kind: StringKind::Statement,
+        role: None,
+        template: "your {short} and your {long} carry the same fitness number",
+    },
+    // Why the reading has no numbers. Each says which of its inputs is
+    // missing, and none of them is a zero.
+    Entry {
+        id: "compression.missing.goal_distance",
+        kind: StringKind::Status,
+        role: None,
+        template: "no goal distance — the reading needs the distance to compare at",
+    },
+    Entry {
+        id: "compression.missing.goal_race",
+        kind: StringKind::Status,
+        role: None,
+        template: "no race at the goal distance — the reading needs one race at it",
+    },
+    Entry {
+        id: "compression.missing.goal_race_time",
+        kind: StringKind::Status,
+        role: None,
+        template: "the race at the goal distance carries no time",
+    },
+    Entry {
+        id: "compression.missing.short_race",
+        kind: StringKind::Status,
+        role: None,
+        template: "no race below the goal distance — the reading needs a shorter race to read it from",
+    },
+    Entry {
+        id: "compression.missing.short_race_time",
+        kind: StringKind::Status,
+        role: None,
+        template: "the race below the goal distance carries no time",
+    },
+    Entry {
+        id: "compression.missing.too_far_apart",
+        kind: StringKind::Status,
+        role: None,
+        template: "the two races are more than two years apart — the app has no age and no season, so it cannot compare them",
+    },
+    Entry {
+        id: "compression.missing.no_prediction",
+        kind: StringKind::Status,
+        role: None,
+        template: "the rig's own relations cannot read a time at that distance",
+    },
+    // The reading's own values: a number of seconds, a difference of
+    // seconds, and a difference of fitness numbers.
+    Entry {
+        id: "value.seconds",
+        kind: StringKind::Statement,
+        role: None,
+        template: "{value} s",
+    },
+    Entry {
+        id: "value.seconds_difference",
+        kind: StringKind::Statement,
+        role: None,
+        template: "{sign}{value} s",
+    },
+    Entry {
+        id: "value.vdot_difference",
+        kind: StringKind::Statement,
+        role: None,
+        template: "{sign}{value} VDOT points",
     },
 ];
 
