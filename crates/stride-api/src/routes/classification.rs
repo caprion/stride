@@ -93,6 +93,9 @@ pub fn classification(api: &Api, request: &Request) -> ApiResult<Value> {
         week_distance_m: week.distance_m,
         week_longest_m: week.longest_m,
         week_runs: week.runs,
+        // The week the run sits in is over when the calendar has passed
+        // its Sunday.
+        week_complete: week.complete,
         declared_race,
         // The window's median steady pace is the measure engine's own
         // statistic (STR-2); until it exists, a run is not read against it.
@@ -131,6 +134,8 @@ struct Week {
     longest_m: f64,
     /// How many runs the week holds.
     runs: usize,
+    /// Whether the week is over: the calendar has passed its Sunday.
+    complete: bool,
 }
 
 /// The week a run sits in: a query over the stored activities.
@@ -154,11 +159,17 @@ fn week_of(api: &Api, local_date: &str) -> ApiResult<Week> {
         .iter()
         .map(|run| run.distance_m)
         .filter(|distance| distance.is_finite() && *distance > 0.0);
+    // The week runs Monday to Sunday, so it is over once today is past
+    // its Sunday. A week still running makes "the week's longest run" a
+    // provisional reading, and the classifier is told so.
+    let today = super::today(api)?;
+    let complete = today > end;
     Ok(Week {
         start,
         distance_m: crate::render::total_of(distances.clone()),
         longest_m: distances.fold(0.0, f64::max),
         runs: runs.len(),
+        complete,
     })
 }
 

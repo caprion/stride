@@ -45,6 +45,7 @@ fn context() -> ClassifyContext {
         week_distance_m: 16_000.0,
         week_longest_m: 8_000.0,
         week_runs: 2,
+        week_complete: true,
         median_steady_pace_s: None,
         declared_race: None,
     }
@@ -245,6 +246,27 @@ fn the_long_run_rule_the_longest_run_of_the_week() {
 }
 
 #[test]
+fn the_long_run_says_when_the_week_is_still_running() {
+    // The same run, in a week that has not ended and in one that has: the
+    // role is the same, and the evidence says which week it was read in.
+    let facts = make_run(420.0, 148.0, 10.5);
+    let mut open = context();
+    open.week_distance_m = 40_000.0;
+    open.week_longest_m = 10_500.0;
+    open.week_runs = 3;
+    open.week_complete = false;
+    let decided = classify(&facts, &open);
+    assert_eq!(decided.role, RunRole::Long);
+    assert!(decided.evidence[0].contains("longest run of the week so far"));
+
+    open.week_complete = true;
+    let closed = classify(&facts, &open);
+    assert_eq!(closed.role, RunRole::Long);
+    assert!(closed.evidence[0].contains("longest run of the week"));
+    assert!(!closed.evidence[0].contains("so far"));
+}
+
+#[test]
 fn the_strides_rule_short_fast_bursts_inside_an_easy_run() {
     // An easy run with four twenty-four second bursts, sampled every two
     // seconds.
@@ -333,6 +355,7 @@ fn a_run_without_a_ladder_is_read_without_one() {
         week_distance_m: 16_000.0,
         week_longest_m: 8_000.0,
         week_runs: 2,
+        week_complete: true,
         median_steady_pace_s: None,
         declared_race: None,
     };

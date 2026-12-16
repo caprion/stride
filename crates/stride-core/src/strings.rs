@@ -181,7 +181,7 @@ pub struct Entry {
 }
 
 /// The catalogue.
-pub const CATALOGUE: [Entry; 390] = [
+pub const CATALOGUE: [Entry; 391] = [
     // The vitals.
     Entry {
         id: "vital.rest.label",
@@ -2599,6 +2599,12 @@ pub const CATALOGUE: [Entry; 390] = [
         kind: StringKind::Statement,
         role: None,
         template: "longest run of the week ({share} of the week's distance, {duration})",
+    },
+    Entry {
+        id: "statement.classifier.evidence.long.week.so.far",
+        kind: StringKind::Statement,
+        role: None,
+        template: "longest run of the week so far ({share} of the week's distance, {duration})",
     },
     Entry {
         id: "statement.classifier.evidence.pace",

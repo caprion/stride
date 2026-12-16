@@ -90,6 +90,7 @@ fn context() -> WeekContext {
         max_heart_rate: Some(190.0),
         declared_race: None,
         median_steady_pace_s: None,
+        week_complete: true,
     }
 }
 

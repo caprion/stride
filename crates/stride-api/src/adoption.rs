@@ -132,11 +132,16 @@ fn context_of(api: &Api, day: Date) -> ApiResult<WeekContext> {
             distance_m: race.distance_m,
             date: race.date,
         });
+    // The week the day sits in runs Monday to Sunday, so it is over once
+    // the day has passed its Sunday. A week still running makes "the
+    // week's longest run" a provisional reading.
+    let week_end = crate::routes::week_start(day).add_days(6);
     Ok(WeekContext {
         ladder: Some(facts.ladder()),
         max_heart_rate: facts.max_heart_rate(),
         declared_race,
         median_steady_pace_s: None,
+        week_complete: day > week_end,
     })
 }
 

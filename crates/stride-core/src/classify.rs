@@ -438,6 +438,13 @@ pub struct ClassifyContext {
     pub week_longest_m: f64,
     /// How many runs the week holds.
     pub week_runs: usize,
+    /// Whether the week the run sits in is over.
+    ///
+    /// A week that is still running makes "the week's longest run" a
+    /// **provisional** reading: the run may stop being the longest by
+    /// Sunday. The caller knows the calendar and says so; the classifier
+    /// reads it and the evidence says which week it read.
+    pub week_complete: bool,
     /// The window's median steady pace, in seconds per kilometre.
     pub median_steady_pace_s: Option<f64>,
     /// The race the athlete declared, when there is one.
@@ -1224,8 +1231,13 @@ fn long_why(facts: &RunFacts, context: &ClassifyContext) -> String {
             )],
         );
     }
+    let id = if context.week_complete {
+        "statement.classifier.evidence.long.week"
+    } else {
+        "statement.classifier.evidence.long.week.so.far"
+    };
     say(
-        "statement.classifier.evidence.long.week",
+        id,
         &[
             (
                 "share",

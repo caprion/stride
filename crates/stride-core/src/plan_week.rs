@@ -140,6 +140,11 @@ pub struct WeekContext {
     /// The statistic the faster-run reading is read against. It is a
     /// window's own measure, so it is passed in rather than computed here.
     pub median_steady_pace_s: Option<f64>,
+    /// Whether the week the runs sit in is over.
+    ///
+    /// A week still running makes "the week's longest run" a provisional
+    /// reading, and the classifier is told so.
+    pub week_complete: bool,
 }
 
 /// The plan's week: its label and its days.
@@ -431,6 +436,7 @@ fn kinds_of(facts: &[WeekFact], context: &WeekContext) -> Vec<(Date, Option<RunR
         week_runs,
         median_steady_pace_s: context.median_steady_pace_s,
         declared_race: context.declared_race,
+        week_complete: context.week_complete,
     };
     facts
         .iter()
