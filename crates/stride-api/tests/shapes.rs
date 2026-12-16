@@ -481,6 +481,8 @@ fn the_plan_routes_carry_their_shapes() {
             &[
                 "actual",
                 "date",
+                "kind_comparison",
+                "run_kind",
                 "sentence",
                 "session_type",
                 "source",

@@ -110,6 +110,7 @@ pub fn classification(api: &Api, request: &Request) -> ApiResult<Value> {
         activity_id: id,
         local_date: summary.local_date.clone(),
         role: key_of(decision.role),
+        role_label: role_label(decision.role),
         sublabel: decision.sublabel.clone(),
         confidence: key_of(decision.confidence),
         rule: key_of(decision.rule),
@@ -125,17 +126,17 @@ pub fn classification(api: &Api, request: &Request) -> ApiResult<Value> {
 }
 
 /// The week a run sits in.
-struct Week {
+pub struct Week {
     /// The Monday the week starts on.
-    start: Date,
+    pub start: Date,
     /// The week's distance, in metres.
-    distance_m: f64,
+    pub distance_m: f64,
     /// The distance of the week's longest run, in metres.
-    longest_m: f64,
+    pub longest_m: f64,
     /// How many runs the week holds.
-    runs: usize,
+    pub runs: usize,
     /// Whether the week is over: the calendar has passed its Sunday.
-    complete: bool,
+    pub complete: bool,
 }
 
 /// The week a run sits in: a query over the stored activities.
@@ -147,7 +148,7 @@ struct Week {
 /// **The three facts are the core's own arithmetic**: the week the plan's
 /// week reads is the same week, so the two readers cannot disagree about
 /// what the week holds.
-fn week_of(api: &Api, local_date: &str) -> ApiResult<Week> {
+pub fn week_of(api: &Api, local_date: &str) -> ApiResult<Week> {
     let day = super::core_date(local_date)?;
     let start = super::week_start(day);
     let end = start.add_days(6);
@@ -235,6 +236,17 @@ fn missing_of(ladder: &Ladder, max_heart_rate: Option<f64>) -> Vec<String> {
 /// The key is the core's own name for the value — the `serde` spelling of
 /// the enum — so a role the vocabulary grows later travels under its own
 /// name, and this route never has to learn about it.
+/// The role in the core's own words, when the vocabulary has them.
+fn role_label(role: stride_core::classify::RunRole) -> Option<String> {
+    let id = match role {
+        stride_core::classify::RunRole::Easy => "statement.run.easy",
+        stride_core::classify::RunRole::Long => "statement.run.long",
+        stride_core::classify::RunRole::Quality => "statement.run.quality",
+        stride_core::classify::RunRole::Race => "statement.run.race",
+    };
+    stride_core::strings::render(id, &[])
+}
+
 fn key_of<T: Serialize>(value: T) -> String {
     match serde_json::to_value(value) {
         Ok(Value::String(key)) => key,

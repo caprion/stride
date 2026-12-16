@@ -816,6 +816,11 @@ export const catalogue = {
   'activity.effort.heading': { type: 'status', text: 'Effort' },
   'activity.splits.heading': { type: 'status', text: 'Splits' },
   'activity.form.heading': { type: 'status', text: 'The difference' },
+  'activity.classification.heading': {
+    type: 'status',
+    text: 'What kind of run this was',
+  },
+  'activity.classification.checks': { type: 'status', text: 'The checks' },
   'activity.elevation.heading': { type: 'status', text: 'Elevation' },
   'activity.route.heading': { type: 'status', text: 'Route' },
   /*

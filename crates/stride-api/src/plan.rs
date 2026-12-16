@@ -301,6 +301,8 @@ pub fn session_of(plan: &ActivePlan, result: &CoreSessionResult, today: Date) ->
         sentence,
         target: render::distance(result.session.target_distance_m),
         actual: render::distance(result.actual),
+        run_kind: None,
+        kind_comparison: None,
         status: status_name(result.status).to_string(),
         source: plan.source_name().to_string(),
     }

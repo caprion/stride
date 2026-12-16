@@ -454,6 +454,19 @@ fn kinds_of(facts: &[WeekFact], context: &WeekContext) -> Vec<(Date, Option<RunR
 
 /// The kind of a run, against the kind the plan prescribed.
 ///
+/// **The reading is the core's own**, and it is the same reading whoever
+/// asks: the plan's week and the app's week strip both come here, so the
+/// two cannot disagree about what kind of run a day held.
+pub fn kind_reading(
+    planned: &SessionKind,
+    role: RunRole,
+    source: PlanSource,
+) -> Option<KindReading> {
+    kind_of(planned, role, source)
+}
+
+/// The kind of a run, against the kind the plan prescribed.
+///
 /// The plan's own kinds and the classifier's roles are **different axes**:
 /// one is what the plan prescribed and the other is what the run was. So
 /// the plan's kind is read into the vocabulary the run is read in — the

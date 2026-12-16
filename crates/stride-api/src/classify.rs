@@ -136,3 +136,39 @@ fn step_of(step: &FitStep) -> Step {
 fn lap_distance(lap: &FitLap) -> f64 {
     lap.running_distance_m.unwrap_or(lap.distance_m)
 }
+
+/**
+ * The classification of one run, read the way the route reads it.
+ *
+ * **One reading, two readers.** The route that answers "what kind of run
+ * was this" and the plan's week that answers "what kind of run did that
+ * day hold" both come here, so they cannot disagree: the same file, the
+ * same week, the same ladder, the same decision.
+ */
+pub fn classify_run(
+    api: &crate::state::Api,
+    summary: &stride_store::ActivitySummary,
+) -> crate::error::ApiResult<Option<stride_core::classify::Classification>> {
+    use stride_core::classify::{ClassifyContext, DeclaredRace};
+
+    let today = crate::routes::today(api)?;
+    let facts = crate::athlete::Facts::read(api, today)?;
+    let ladder = facts.ladder();
+    let run_facts = run_facts(api, summary);
+    let week = crate::routes::classification::week_of(api, &summary.local_date)?;
+    let declared_race = facts.race.as_ref().map(|race| DeclaredRace {
+        distance_m: race.distance_m,
+        date: race.date,
+    });
+    let context = ClassifyContext {
+        ladder: Some(ladder),
+        max_heart_rate: facts.max_heart_rate(),
+        week_distance_m: week.distance_m,
+        week_longest_m: week.longest_m,
+        week_runs: week.runs,
+        week_complete: week.complete,
+        declared_race,
+        median_steady_pace_s: None,
+    };
+    Ok(Some(stride_core::classify::classify(&run_facts, &context)))
+}

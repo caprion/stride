@@ -159,6 +159,21 @@ export interface PlanSession {
   target: RenderedValue | null
   /** What was actually run, as the core renders it: "8.4 km". */
   actual: RenderedValue | null
+  /**
+   * The kind of run that happened on this session's day.
+   *
+   * "a long run" — and nothing at all when the day held no run, or when
+   * the run's kind could not be read.
+   */
+  run_kind: string | null
+  /**
+   * The kind comparison: what happened against what the plan prescribed.
+   *
+   * **A statement, not a mark.** The run's kind is a fact about the run
+   * and the plan's kind is a fact about the plan; the two are different
+   * axes, and the week says how they stand together.
+   */
+  kind_comparison: string | null
   status: 'done' | 'planned' | 'not_done'
   source: 'baseline' | 'prescribed' | 'typed'
 }
@@ -293,6 +308,94 @@ export interface PlanShift {
   line: string | null
   /** The sessions that are not in this week. */
   dropped: string[]
+}
+
+/**
+ * What kind of run a run was.
+ *
+ * The classifier's answer: the role, the evidence that says why, and the
+ * checks — the measured value beside the band it was read against. The
+ * role is the core's own name for it, so a role the vocabulary grows
+ * later travels under that name.
+ */
+export interface RunClassification {
+  /** The run's id. */
+  activity_id: number
+  /** The run's own day, in the athlete's calendar. */
+  local_date: string
+  /** The role the run was given: "easy", "long", "quality", "race". */
+  role: string
+  /**
+   * The role in the core's own words: "a long run".
+   *
+   * Absent when the vocabulary has no words for the role yet, and the key
+   * is then the name to show.
+   */
+  role_label: string | null
+  /** The finer reading inside the role. */
+  sublabel: string | null
+  /** How much the evidence supports the decision: "high", "medium", "low". */
+  confidence: string
+  /** The rule that decided it: the first rule of the cascade that matched. */
+  rule: string
+  /** The sentences that say why, in the core's own words. */
+  evidence: string[]
+  /** The measurements, beside the bands they were read against. */
+  checks: ClassificationCheck[]
+  /** The week the run sits in — the context the decision was read in. */
+  week: ClassificationWeek
+  /** The line the decision was read against. */
+  source: string | null
+  /** The lines behind a click: the race the paces come from, the zone model. */
+  sources: ClassificationSource[]
+  /** What the ladder could not read. */
+  missing: string[]
+  /** When this answer was produced. */
+  generated_at: string
+}
+
+/** One measured value beside the band it was read against. */
+export interface ClassificationCheck {
+  /** What was measured. */
+  what: string
+  /** The band it is read against. */
+  range: string
+  /** The measurement. */
+  actual: string
+  /** Where the measurement sits against the band. */
+  position: 'inside' | 'above' | 'below' | 'faster' | 'slower'
+  /** A note the measurement earned, when it earned one. */
+  note: string | null
+  /** Where the band comes from. */
+  cite: string
+}
+
+/** The week a run's decision was read in. */
+export interface ClassificationWeek {
+  /** The Monday the week starts on. */
+  from: string
+  /** The Sunday the week ends on. */
+  to: string
+  /** The week's distance. */
+  distance: RenderedValue
+  /** The distance of the week's longest run. */
+  longest: RenderedValue
+  /** How many runs the week holds. */
+  runs: number
+  /** The line: "the week of 7 Dec 2026 — 29.8 km, longest 13.1 km". */
+  line: string
+}
+
+/** One line behind a click: where a number came from. */
+export interface ClassificationSource {
+  /** The kind of source: the race, the zone model. */
+  kind: string
+  /** The line itself. */
+  line: string
+  /** The day the source was read, when it has one. */
+  date: string | null
+  /** The day, as the surface prints it. */
+  date_label: string | null
 }
 
 /** One session of the adopted plan. */
