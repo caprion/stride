@@ -74,6 +74,7 @@ import type {
   UpdateSettings,
   VitalsSnapshot,
   YearInsight,
+  RunClassification,
 } from '../lib/types'
 import type { ApiErrorKind } from '../lib/transport'
 import answersData from './answers.json'
@@ -2611,6 +2612,9 @@ export function fixtureResponse(
         return { ...activityDetailFixture, geo_points: SYNTHETIC_ROUTE }
       }
       return activityDetailFixture
+    case '/activities/101/classification':
+      return routerAnswers['/activities/101/classification'] as RunClassification
+
     case '/activities/101/film':
       // The film's own series: the state the surface is reviewed in. The
       // router's answer for the seeded store — the honest one, with no

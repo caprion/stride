@@ -121,6 +121,30 @@ function SessionRow({ entry }: { entry: AdoptedSession }) {
             {entry.difference}
           </span>
         ) : null}
+        {/*
+          What kind of run the day actually held, and how that stands
+          against the kind the plan prescribed.
+
+          **A statement, not a mark.** The run's kind is a fact about the
+          run and the plan's kind is a fact about the plan; the two are
+          different axes, and the week says how they stand together.
+        */}
+        {entry.run_kind ? (
+          <span
+            className="ml-1.5 text-[12px] text-ink-soft"
+            data-testid={`plan-week-kind-${entry.date}`}
+          >
+            {entry.run_kind}
+          </span>
+        ) : null}
+        {entry.kind_comparison ? (
+          <span
+            className="ml-1.5 text-[12px] text-ink-muted"
+            data-testid={`plan-week-kind-comparison-${entry.date}`}
+          >
+            {entry.kind_comparison}
+          </span>
+        ) : null}
       </span>
       <span className="shrink-0 text-right">
         {entry.pace ? (

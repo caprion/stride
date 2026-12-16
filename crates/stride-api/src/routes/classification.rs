@@ -73,43 +73,19 @@ pub fn classification(api: &Api, request: &Request) -> ApiResult<Value> {
     };
     let summary = run.summary();
 
-    // The athlete's own facts: the race the training paces come from and
-    // the zone model the heart-rate bands come from.
+    // The reading: the run's own facts, the week it sits in, the
+    // athlete's ladder, and the core's decision about all three.
+    //
+    // **One reading, two readers** — the plan's week asks the same
+    // question of the same day, and it comes through here.
+    let reading = crate::classify::classify_run(api, &summary)?;
+    let decision = reading.decision;
+
+    // The athlete's own facts, for the lines behind a click: the race the
+    // training paces come from and the zone model the bands come from.
     let today = super::today(api)?;
     let facts = crate::athlete::Facts::read(api, today)?;
     let ladder = facts.ladder();
-
-    // The run's own facts: the row's, and the file's. The file is decoded
-    // through the cache — the one place a FIT file is decoded — and the
-    // reading is the one every reader of the classifier shares.
-    let run_facts = crate::classify::run_facts(api, &summary);
-
-    // The week the run sits in: the long-run rule reads it.
-    let day_of_run = super::core_date(&summary.local_date)?;
-    let week = crate::classify::week_of(api, day_of_run)?;
-
-    // The athlete's **declared** race: a run is a race when it is that
-    // distance on that day, so a run that only looks like one is not one.
-    let declared_race = facts
-        .race
-        .as_ref()
-        .map(|race| stride_core::classify::DeclaredRace {
-            distance_m: race.distance_m,
-            date: race.date,
-        });
-
-    // The window's median steady pace: the statistic the faster-run reading
-    // is read against. **It is the measure engine's own**, computed here
-    // and handed over — the classifier reads it and derives none of it.
-    let median_steady_pace_s = crate::measure::median_steady_pace(api, today)?;
-
-    let context = week.context(
-        &ladder,
-        facts.max_heart_rate(),
-        declared_race,
-        median_steady_pace_s,
-    );
-    let decision = stride_core::classify::classify(&run_facts, &context);
 
     // Where the numbers the decision was read against came from.
     let (source, sources) = super::source_lines(&facts, &ladder);
@@ -118,6 +94,7 @@ pub fn classification(api: &Api, request: &Request) -> ApiResult<Value> {
         activity_id: id,
         local_date: summary.local_date.clone(),
         role: key_of(decision.role),
+        role_label: role_label(decision.role),
         sublabel: decision.sublabel.clone(),
         // The reading beside the role: a faster run is still an easy run
         // or a long run, and the reading says what it was in the window it
@@ -127,7 +104,7 @@ pub fn classification(api: &Api, request: &Request) -> ApiResult<Value> {
         rule: key_of(decision.rule),
         evidence: decision.evidence.clone(),
         checks: decision.checks.iter().map(check_row).collect(),
-        week: week_row(&week),
+        week: week_row(&reading.week),
         source,
         sources,
         missing: missing_of(&ladder, facts.max_heart_rate()),
@@ -196,6 +173,17 @@ fn missing_of(ladder: &Ladder, max_heart_rate: Option<f64>) -> Vec<String> {
 /// The key is the core's own name for the value — the `serde` spelling of
 /// the enum — so a role the vocabulary grows later travels under its own
 /// name, and this route never has to learn about it.
+/// The role in the core's own words, when the vocabulary has them.
+fn role_label(role: stride_core::classify::RunRole) -> Option<String> {
+    let id = match role {
+        stride_core::classify::RunRole::Easy => "statement.run.easy",
+        stride_core::classify::RunRole::Long => "statement.run.long",
+        stride_core::classify::RunRole::Quality => "statement.run.quality",
+        stride_core::classify::RunRole::Race => "statement.run.race",
+    };
+    stride_core::strings::render(id, &[])
+}
+
 fn key_of<T: Serialize>(value: T) -> String {
     match serde_json::to_value(value) {
         Ok(Value::String(key)) => key,

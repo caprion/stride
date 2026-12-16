@@ -54,6 +54,7 @@ fn the_classification_carries_the_five_things_a_decision_carries() {
             "missing",
             "reading",
             "role",
+            "role_label",
             "rule",
             "source",
             "sources",
@@ -65,6 +66,8 @@ fn the_classification_carries_the_five_things_a_decision_carries() {
 
     // The role, the sublabel, the confidence, the evidence and the checks.
     assert_eq!(body["role"].as_str(), Some("long"));
+    // The core's own words for the role, beside the key.
+    assert_eq!(body["role_label"].as_str(), Some("a long run"));
     assert_eq!(body["rule"].as_str(), Some("long"));
     assert_eq!(body["confidence"].as_str(), Some("high"));
     assert!(body["sublabel"].is_null());
@@ -168,6 +171,8 @@ fn the_role_is_read_from_the_week_the_run_sits_in_and_never_stored() {
     // The long one is the longest of its week: it is the week's long run.
     let body = harness.ok_get(&format!("/activities/{long}/classification"));
     assert_eq!(body["role"].as_str(), Some("long"));
+    // The core's own words for the role, beside the key.
+    assert_eq!(body["role_label"].as_str(), Some("a long run"));
     assert_eq!(body["week"]["runs"].as_u64(), Some(2));
 
     // The short one is not: it is the rest of the week.

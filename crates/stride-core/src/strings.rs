@@ -2196,13 +2196,13 @@ pub static CATALOGUE: [Entry; 421] = [
         id: "statement.plan.week.kind.same",
         kind: StringKind::Statement,
         role: None,
-        template: "{run} \u{00b7} the kind the plan prescribed",
+        template: "{run} \u{2014} the kind the plan prescribed",
     },
     Entry {
         id: "statement.plan.week.kind.different",
         kind: StringKind::Statement,
         role: None,
-        template: "{run} \u{00b7} a different kind from the planned session",
+        template: "{run} \u{2014} a different kind from the planned session",
     },
     // A baseline is not a prescription: it says what the athlete usually
     // does, and it is compared in its own words.
@@ -2210,13 +2210,13 @@ pub static CATALOGUE: [Entry; 421] = [
         id: "statement.plan.week.kind.same.usual",
         kind: StringKind::Statement,
         role: None,
-        template: "{run} \u{00b7} the kind of the usual session",
+        template: "{run} \u{2014} the kind of the usual session",
     },
     Entry {
         id: "statement.plan.week.kind.different.usual",
         kind: StringKind::Statement,
         role: None,
-        template: "{run} \u{00b7} a different kind from the usual session",
+        template: "{run} \u{2014} a different kind from the usual session",
     },
     Entry {
         id: "statement.plan.adoption.choose",

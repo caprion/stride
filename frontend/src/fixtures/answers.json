@@ -332,6 +332,61 @@
       "story": "12.4 km in 1 h 7 m, at an average of 148 bpm",
       "why": null
     },
+    "/activities/101/classification": {
+      "activity_id": 101,
+      "checks": [
+        {
+          "actual": "148 bpm",
+          "cite": "ch. 7, ch. 8",
+          "note": null,
+          "position": "above",
+          "range": "124 bpm–144 bpm (70–81 % of max)",
+          "what": "Easy average HR"
+        }
+      ],
+      "confidence": "high",
+      "evidence": [
+        "pace 5:24 /km",
+        "average HR 148 bpm (83 % of max)"
+      ],
+      "generated_at": "2026-05-13T06:30:00Z",
+      "local_date": "2026-05-10",
+      "missing": [],
+      "reading": null,
+      "role": "easy",
+      "role_label": "an easy run",
+      "rule": "easy",
+      "source": "your zones · HR_MAX · max heart rate 178 bpm · the watch's configuration as it stood on 10 May 2026 · the runs from that day on",
+      "sources": [
+        {
+          "date": "2026-04-19",
+          "date_label": "19 Apr 2026",
+          "kind": "race",
+          "line": "from your 10K in 41:36 on 19 Apr 2026"
+        },
+        {
+          "date": "2026-05-10",
+          "date_label": "10 May 2026",
+          "kind": "zone_model",
+          "line": "your zones · HR_MAX · max heart rate 178 bpm · the watch's configuration as it stood on 10 May 2026 · the runs from that day on"
+        }
+      ],
+      "sublabel": null,
+      "week": {
+        "distance": {
+          "raw": 52100,
+          "text": "52.1 km"
+        },
+        "from": "2026-05-04",
+        "line": "the week of 4 May 2026 — 52.1 km, longest 16.1 km",
+        "longest": {
+          "raw": 16100,
+          "text": "16.1 km"
+        },
+        "runs": 5,
+        "to": "2026-05-10"
+      }
+    },
     "/activities/101/film": {
       "activity_id": 101,
       "basis": "samples",
@@ -12635,6 +12690,8 @@
         {
           "actual": null,
           "date": "2026-05-11",
+          "kind_comparison": null,
+          "run_kind": null,
           "sentence": "11 May 2026 — 8 km · easy",
           "session_type": "easy",
           "source": "prescribed",
@@ -12648,6 +12705,8 @@
         {
           "actual": null,
           "date": "2026-05-12",
+          "kind_comparison": null,
+          "run_kind": null,
           "sentence": "12 May 2026 — 10 km · easy",
           "session_type": "easy",
           "source": "prescribed",
@@ -12661,6 +12720,8 @@
         {
           "actual": null,
           "date": "2026-05-14",
+          "kind_comparison": null,
+          "run_kind": null,
           "sentence": "14 May 2026 — 5 km · easy",
           "session_type": "easy",
           "source": "prescribed",
@@ -12674,6 +12735,8 @@
         {
           "actual": null,
           "date": "2026-05-15",
+          "kind_comparison": null,
+          "run_kind": null,
           "sentence": "15 May 2026 — 16 km · long",
           "session_type": "long",
           "source": "prescribed",
@@ -12687,6 +12750,8 @@
         {
           "actual": null,
           "date": "2026-05-16",
+          "kind_comparison": null,
+          "run_kind": null,
           "sentence": "16 May 2026 — easy · no distance target",
           "session_type": "easy",
           "source": "prescribed",
@@ -12697,6 +12762,8 @@
         {
           "actual": null,
           "date": "2026-05-17",
+          "kind_comparison": null,
+          "run_kind": null,
           "sentence": "17 May 2026 — 6 km · easy",
           "session_type": "easy",
           "source": "prescribed",
@@ -12711,6 +12778,8 @@
       "planned": {
         "actual": null,
         "date": "2026-05-13",
+        "kind_comparison": null,
+        "run_kind": null,
         "sentence": "Today — 10 km · easy",
         "session_type": "easy",
         "source": "prescribed",
@@ -16456,6 +16525,8 @@
         {
           "actual": null,
           "date": "2026-05-11",
+          "kind_comparison": null,
+          "run_kind": null,
           "sentence": "11 May 2026 — 8 km · easy",
           "session_type": "easy",
           "source": "prescribed",
@@ -16469,6 +16540,8 @@
         {
           "actual": null,
           "date": "2026-05-12",
+          "kind_comparison": null,
+          "run_kind": null,
           "sentence": "12 May 2026 — 10 km · easy",
           "session_type": "easy",
           "source": "prescribed",
@@ -16482,6 +16555,8 @@
         {
           "actual": null,
           "date": "2026-05-13",
+          "kind_comparison": null,
+          "run_kind": null,
           "sentence": "Today — 10 km · easy",
           "session_type": "easy",
           "source": "prescribed",
@@ -16495,6 +16570,8 @@
         {
           "actual": null,
           "date": "2026-05-14",
+          "kind_comparison": null,
+          "run_kind": null,
           "sentence": "14 May 2026 — 5 km · easy",
           "session_type": "easy",
           "source": "prescribed",
@@ -16508,6 +16585,8 @@
         {
           "actual": null,
           "date": "2026-05-15",
+          "kind_comparison": null,
+          "run_kind": null,
           "sentence": "15 May 2026 — 16 km · long",
           "session_type": "long",
           "source": "prescribed",
@@ -16521,6 +16600,8 @@
         {
           "actual": null,
           "date": "2026-05-16",
+          "kind_comparison": null,
+          "run_kind": null,
           "sentence": "16 May 2026 — easy · no distance target",
           "session_type": "easy",
           "source": "prescribed",
@@ -16531,6 +16612,8 @@
         {
           "actual": null,
           "date": "2026-05-17",
+          "kind_comparison": null,
+          "run_kind": null,
           "sentence": "17 May 2026 — 6 km · easy",
           "session_type": "easy",
           "source": "prescribed",
@@ -16934,6 +17017,61 @@
       "start_time": "2026-05-10T07:10:00Z",
       "story": "12.4 km in 1 h 7 m, at an average of 148 bpm",
       "why": null
+    },
+    "/activities/101/classification": {
+      "activity_id": 101,
+      "checks": [
+        {
+          "actual": "148 bpm",
+          "cite": "ch. 7, ch. 8",
+          "note": null,
+          "position": "above",
+          "range": "124 bpm–144 bpm (70–81 % of max)",
+          "what": "Easy average HR"
+        }
+      ],
+      "confidence": "high",
+      "evidence": [
+        "pace 5:24 /km",
+        "average HR 148 bpm (83 % of max)"
+      ],
+      "generated_at": "2026-05-13T06:30:00Z",
+      "local_date": "2026-05-10",
+      "missing": [],
+      "reading": null,
+      "role": "easy",
+      "role_label": "an easy run",
+      "rule": "easy",
+      "source": "your zones · HR_MAX · max heart rate 178 bpm · the watch's configuration as it stood on 10 May 2026 · the runs from that day on",
+      "sources": [
+        {
+          "date": "2026-04-19",
+          "date_label": "19 Apr 2026",
+          "kind": "race",
+          "line": "from your 10K in 41:36 on 19 Apr 2026"
+        },
+        {
+          "date": "2026-05-10",
+          "date_label": "10 May 2026",
+          "kind": "zone_model",
+          "line": "your zones · HR_MAX · max heart rate 178 bpm · the watch's configuration as it stood on 10 May 2026 · the runs from that day on"
+        }
+      ],
+      "sublabel": null,
+      "week": {
+        "distance": {
+          "raw": 52100,
+          "text": "52.1 km"
+        },
+        "from": "2026-05-04",
+        "line": "the week of 4 May 2026 — 52.1 km, longest 16.1 km",
+        "longest": {
+          "raw": 16100,
+          "text": "16.1 km"
+        },
+        "runs": 5,
+        "to": "2026-05-10"
+      }
     },
     "/activities/101/film": {
       "activity_id": 101,

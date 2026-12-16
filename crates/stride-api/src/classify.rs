@@ -26,7 +26,7 @@
 //! over the stored activities**, never a stored fact.
 
 use stride_core::classify::{
-    ClassifyContext, DeclaredRace, Lap, RunFacts, Sample, Step, StepIntensity,
+    Classification, ClassifyContext, DeclaredRace, Lap, RunFacts, Sample, Step, StepIntensity,
 };
 use stride_core::date::Date;
 use stride_core::training_paces::Ladder;
@@ -220,4 +220,56 @@ pub fn week_of(api: &Api, day: Date) -> ApiResult<Week> {
         runs: runs.len(),
         complete,
     })
+}
+
+/// The classification of one run, read the way the route reads it.
+///
+/// **One reading, two readers.** The route that answers "what kind of run
+/// was this" and the plan's week that answers "what kind of run did that
+/// day hold" both come here: the same file, the same week, the same
+/// ladder, the same window statistic, the same decision. They cannot
+/// disagree, because there is only one reading.
+pub fn classify_run(api: &Api, summary: &stride_store::ActivitySummary) -> ApiResult<Reading> {
+    let today = crate::routes::today(api)?;
+    let facts = crate::athlete::Facts::read(api, today)?;
+    let ladder = facts.ladder();
+
+    // The run's own facts: the row's, and the file's.
+    let run_facts = run_facts(api, summary);
+
+    // The week the run sits in: the long-run rule reads it.
+    let day_of_run = crate::routes::core_date(&summary.local_date)?;
+    let week = week_of(api, day_of_run)?;
+
+    // The athlete's **declared** race: a run is a race when it is that
+    // distance on that day, so a run that only looks like one is not one.
+    let declared_race = facts.race.as_ref().map(|race| DeclaredRace {
+        distance_m: race.distance_m,
+        date: race.date,
+    });
+
+    // The window's median steady pace: the statistic the faster-run reading
+    // is read against. **It is the measure engine's own**, computed here
+    // and handed over — the classifier reads it and derives none of it.
+    let median_steady_pace_s = crate::measure::median_steady_pace(api, today)?;
+
+    let context = week.context(
+        &ladder,
+        facts.max_heart_rate(),
+        declared_race,
+        median_steady_pace_s,
+    );
+    Ok(Reading {
+        decision: stride_core::classify::classify(&run_facts, &context),
+        week,
+    })
+}
+
+/// One run's reading: the decision, and the week it was read in.
+#[derive(Clone, Debug)]
+pub struct Reading {
+    /// The core's decision about the run.
+    pub decision: Classification,
+    /// The week the decision was read in.
+    pub week: Week,
 }

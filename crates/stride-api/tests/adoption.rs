@@ -565,14 +565,14 @@ fn the_week_says_what_kind_of_run_happened_against_what_the_plan_prescribed() {
     assert_eq!(sessions[1]["run_kind"], "a long run");
     assert_eq!(
         sessions[1]["kind_comparison"],
-        "a long run \u{00b7} a different kind from the planned session"
+        "a long run \u{2014} a different kind from the planned session"
     );
 
     // The Wednesday: the same kind the plan prescribed.
     assert_eq!(sessions[2]["run_kind"], "a long run");
     assert_eq!(
         sessions[2]["kind_comparison"],
-        "a long run \u{00b7} the kind the plan prescribed"
+        "a long run \u{2014} the kind the plan prescribed"
     );
 
     // The distance comparison stays: it is the neutral one.

@@ -18,6 +18,7 @@ import { SleepComposition } from '../components/SleepComposition'
 import { QueryError } from '../components/QueryError'
 import { RunUpdate } from '../components/RunUpdate'
 import { RunEffortChart } from '../components/RunEffortChart'
+import { RunClassificationCard } from '../components/RunClassification'
 import { PageHeader } from '../ui/layout/PageHeader'
 import { historyReturn } from '../lib/history'
 import { ZONE_COLOURS } from '../lib/zones'
@@ -47,6 +48,16 @@ export function ActivityPage({ id }: { id: string }) {
   const form = useQuery({
     queryKey: ['fitness-fingerprint', id],
     queryFn: () => api.fitnessFingerprint(id),
+  })
+  /**
+   * What kind of run this run was.
+   *
+   * Read on every visit: the role is a function of the run *and* of the
+   * week it sits in, so it is never stored and never stale.
+   */
+  const classification = useQuery({
+    queryKey: ['activity-classification', id],
+    queryFn: () => api.runClassification(id),
   })
   const data = activity.data
   /** The film's samples: one array, held still while the page renders. */
@@ -204,6 +215,8 @@ export function ActivityPage({ id }: { id: string }) {
               ) : null}
             </div>
           </section>
+
+          <RunClassificationCard classification={classification.data} />
 
           {/* ------------------------------------------------------- the story */}
           {/*

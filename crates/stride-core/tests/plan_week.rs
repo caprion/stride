@@ -416,7 +416,7 @@ fn the_kind_of_the_run_is_read_against_the_kind_the_plan_prescribed() {
     assert_eq!(kind.kind.as_deref(), Some("a long run"));
     assert_eq!(
         kind.comparison.as_deref(),
-        Some("a long run \u{00b7} a different kind from the planned session")
+        Some("a long run \u{2014} a different kind from the planned session")
     );
 
     // The Wednesday was prescribed as a long run, and an easy run was run.
@@ -425,7 +425,7 @@ fn the_kind_of_the_run_is_read_against_the_kind_the_plan_prescribed() {
     assert_eq!(kind.kind.as_deref(), Some("an easy run"));
     assert_eq!(
         kind.comparison.as_deref(),
-        Some("an easy run \u{00b7} a different kind from the planned session")
+        Some("an easy run \u{2014} a different kind from the planned session")
     );
 
     // The Thursday's intervals were run at the threshold pace: the kind
@@ -435,7 +435,7 @@ fn the_kind_of_the_run_is_read_against_the_kind_the_plan_prescribed() {
     assert_eq!(kind.kind.as_deref(), Some("a quality session"));
     assert_eq!(
         kind.comparison.as_deref(),
-        Some("a quality session \u{00b7} the kind the plan prescribed")
+        Some("a quality session \u{2014} the kind the plan prescribed")
     );
 
     // And the Friday's recovery run was run easy.
@@ -444,7 +444,7 @@ fn the_kind_of_the_run_is_read_against_the_kind_the_plan_prescribed() {
     assert_eq!(kind.kind.as_deref(), Some("an easy run"));
     assert_eq!(
         kind.comparison.as_deref(),
-        Some("an easy run \u{00b7} the kind the plan prescribed")
+        Some("an easy run \u{2014} the kind the plan prescribed")
     );
 }
 

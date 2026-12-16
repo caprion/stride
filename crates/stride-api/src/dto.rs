@@ -664,6 +664,11 @@ pub struct RunClassification {
     /// The key is the core's own name for the role, so a role the
     /// vocabulary grows later travels under its own name.
     pub role: String,
+    /// The role in the core's own words: "a long run".
+    ///
+    /// Absent when the vocabulary has no words for the role yet, and the
+    /// key is then the name to show.
+    pub role_label: Option<String>,
     /// The finer reading inside the role, in the core's own words.
     pub sublabel: Option<String>,
     /// The reading **beside** the role, in the core's own words.
@@ -1009,6 +1014,18 @@ pub struct PlanSession {
     pub target: Option<RenderedValue>,
     /// What was actually run, as the core renders it.
     pub actual: Option<RenderedValue>,
+    /// The kind of run that happened on this session's day.
+    ///
+    /// "a long run" — and nothing at all when the day held no run, or
+    /// when the run's kind could not be read.
+    pub run_kind: Option<String>,
+    /// The kind comparison: what happened against what the plan
+    /// prescribed.
+    ///
+    /// **A statement, not a mark.** The run's kind is a fact about the run
+    /// and the plan's kind is a fact about the plan; the two are different
+    /// axes, and the week says how they stand together.
+    pub kind_comparison: Option<String>,
     /// `done`, `planned` or `not_done`.
     pub status: String,
     /// Where the plan came from: `baseline`, `prescribed` or `typed`.
