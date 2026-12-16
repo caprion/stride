@@ -55,6 +55,7 @@ import type {
   UpdateSettings,
   VitalsSnapshot,
   YearInsight,
+  RunClassification,
 } from './types'
 import {
   ApiError,
@@ -91,6 +92,13 @@ export const ROUTES = {
    * measured against.
    */
   activityFilm: '/activities/{id}/film',
+  /**
+   * What kind of run a run was.
+   *
+   * The classifier's answer: the role, the evidence that says why, and
+   * the checks — the measured value beside the band it was read against.
+   */
+  activityClassification: '/activities/{id}/classification',
 
   physiologyDaily: '/physiology/daily',
   physiologySleep: '/physiology/sleep',
@@ -303,6 +311,15 @@ export const api = {
    * dated.
    */
   runFilm: (id: number | string) => get<RunFilm>(route('activityFilm', { id })),
+
+  /**
+   * What kind of run this run was.
+   *
+   * Read on every request: the role is a function of the run *and* of the
+   * week it sits in, so it is never stored and never stale.
+   */
+  runClassification: (id: number | string) =>
+    get<RunClassification>(route('activityClassification', { id })),
 
   /**
    * The run's original FIT file, byte for byte.

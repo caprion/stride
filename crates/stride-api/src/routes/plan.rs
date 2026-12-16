@@ -27,6 +27,7 @@ use std::collections::BTreeMap;
 
 use serde_json::Value;
 use stride_core::plan::PlanBlock as CoreBlock;
+use stride_core::plan_week;
 use stride_store::model::{plan_source, plan_status};
 use stride_store::{NewPlanBlock, NewPlanSession};
 
@@ -114,7 +115,21 @@ pub fn week(api: &Api, request: &Request) -> ApiResult<Value> {
     let rendered: Vec<PlanSession> = results
         .iter()
         .filter(|result| result.session.date >= start && result.session.date <= end)
-        .map(|result| plan::session_of(&active, result, day))
+        .map(|result| {
+            let mut row = plan::session_of(&active, result, day);
+            // What kind of run the day actually held, and how that stands
+            // against the kind the plan prescribed.
+            //
+            // **The core's reading**, from the same file and the same
+            // week the run's own page reads: two readers, one answer.
+            row.run_kind = None;
+            row.kind_comparison = None;
+            if let Some(reading) = kind_of_day(api, &row.date, &result.session.kind, &active) {
+                row.run_kind = reading.kind.clone();
+                row.kind_comparison = reading.comparison.clone();
+            }
+            row
+        })
         .collect();
 
     // The week's counts: the api counts the core's statuses, so the app
@@ -378,6 +393,40 @@ pub fn import(api: &Api, request: &Request) -> ApiResult<Value> {
 // ------------------------------------------------------------------ helpers
 
 /// One block, as it travels.
+/// The kind of run a day held, against the kind the plan prescribed.
+///
+/// The day's runs are read through the one seam, and the comparison is the
+/// core's own. A day with no run, or with runs that do not agree on a
+/// kind, has no reading.
+fn kind_of_day(
+    api: &Api,
+    date: &str,
+    planned: &stride_core::plan::SessionKind,
+    active: &plan::ActivePlan,
+) -> Option<plan_week::KindReading> {
+    let runs = api
+        .store()
+        .activities_for_date(date)
+        .ok()?
+        .into_iter()
+        .collect::<Vec<_>>();
+    if runs.is_empty() {
+        return None;
+    }
+    // A day with more than one run has one kind only when they agree on
+    // it: the week does not pick one of them.
+    let mut roles = Vec::new();
+    for summary in &runs {
+        let decision = crate::classify::classify_run(api, summary).ok().flatten()?;
+        roles.push(decision.role);
+    }
+    let first = roles.first().copied()?;
+    if !roles.iter().all(|role| *role == first) {
+        return None;
+    }
+    plan_week::kind_reading(planned, first, active.source)
+}
+
 fn block_of(active: &plan::ActivePlan) -> PlanBlock {
     PlanBlock {
         id: active.stored.as_ref().map(|block| block.id),

@@ -239,6 +239,23 @@ export function PlanWeekPage() {
                   ? ` · ${t('plan.days.actual', { distance: renderedText(planned.actual) })}`
                   : ''}
               </p>
+              {/*
+                What kind of run the day actually held, and how that
+                stands against the kind the plan prescribed.
+
+                **A statement, not a mark.** The run's kind is a fact about
+                the run and the plan's kind is a fact about the plan; the
+                two are different axes, and the week says how they stand
+                together.
+              */}
+              {planned.run_kind ? (
+                <p className="mt-0.5 text-[13.5px] text-ink-soft" data-testid="plan-kind">
+                  {planned.run_kind}
+                  {planned.kind_comparison ? (
+                    <span className="ml-1.5 text-ink-muted">{planned.kind_comparison}</span>
+                  ) : null}
+                </p>
+              ) : null}
             </>
           )
         })()}
