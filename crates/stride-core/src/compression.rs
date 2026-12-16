@@ -218,14 +218,17 @@ impl Compression {
     /// that".
     pub fn gap_line(&self) -> Option<String> {
         let gap = self.gap_s?;
-        let id = if gap > 0.0 {
-            "compression.gap.quicker"
-        } else if gap < 0.0 {
-            "compression.gap.slower"
-        } else {
+        // The direction is the difference **as it is written**: a gap of
+        // four tenths of a second is the same time to the second.
+        let seconds = units::format_whole(gap.abs());
+        let id = if seconds == "0" {
             return strings::render("compression.gap.same", &[]);
+        } else if gap > 0.0 {
+            "compression.gap.quicker"
+        } else {
+            "compression.gap.slower"
         };
-        strings::render(id, &[("seconds", &seconds_text(gap.abs()))])
+        strings::render(id, &[("seconds", &seconds)])
     }
 
     /// What each race held of the maximum, in the core's own words.
@@ -249,13 +252,18 @@ impl Compression {
         let short = self.short?;
         let long = self.long?;
         let drop = self.drop_vdot?;
+        // The direction is the difference **as it is written**: two races
+        // that read the same to one decimal read the same.
         let points = units::format_decimal(drop.abs(), 1);
-        let id = if drop > 0.0 {
+        let id = if points == "0.0" {
+            return strings::render(
+                "compression.drop.same",
+                &[("short", short.label()), ("long", long.label())],
+            );
+        } else if drop > 0.0 {
             "compression.drop.more"
-        } else if drop < 0.0 {
-            "compression.drop.less"
         } else {
-            return strings::render("compression.drop.same", &[]);
+            "compression.drop.less"
         };
         strings::render(
             id,
@@ -433,12 +441,6 @@ fn sign_of(value: f64) -> &'static str {
     } else {
         ""
     }
-}
-
-/// A number of seconds, as the core writes it: "43 s".
-fn seconds_text(seconds: f64) -> String {
-    let value = units::format_whole(seconds);
-    strings::render("value.seconds", &[("value", &value)]).unwrap_or_default()
 }
 
 /// A share of the maximum, as the core writes it: "89.3 %".

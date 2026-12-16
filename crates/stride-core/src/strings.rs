@@ -185,7 +185,7 @@ pub struct Entry {
 /// **A static, not a const**: the catalogue has grown past the size at
 /// which a const array is copied wherever it is named, and a static is
 /// named in place.
-pub static CATALOGUE: [Entry; 439] = [
+pub static CATALOGUE: [Entry; 438] = [
     // The vitals.
     Entry {
         id: "vital.rest.label",
@@ -2961,13 +2961,13 @@ pub static CATALOGUE: [Entry; 439] = [
         id: "compression.gap.quicker",
         kind: StringKind::Statement,
         role: None,
-        template: "you ran {seconds} quicker than that",
+        template: "you ran {seconds} s quicker than that",
     },
     Entry {
         id: "compression.gap.slower",
         kind: StringKind::Statement,
         role: None,
-        template: "you ran {seconds} slower than that",
+        template: "you ran {seconds} s slower than that",
     },
     Entry {
         id: "compression.gap.same",
@@ -3043,14 +3043,8 @@ pub static CATALOGUE: [Entry; 439] = [
         role: None,
         template: "the rig's own relations cannot read a time at that distance",
     },
-    // The reading's own values: a number of seconds, a difference of
-    // seconds, and a difference of fitness numbers.
-    Entry {
-        id: "value.seconds",
-        kind: StringKind::Statement,
-        role: None,
-        template: "{value} s",
-    },
+    // The reading's own values: a difference of seconds and a difference
+    // of fitness numbers.
     Entry {
         id: "value.seconds_difference",
         kind: StringKind::Statement,

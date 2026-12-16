@@ -271,3 +271,31 @@ fn a_race_the_athlete_ran_twice_is_read_at_the_one_the_chain_reads_highest() {
     assert!((short.vdot - faster.vdot).abs() < 1e-9);
     assert_eq!(short.date.to_iso(), "2026-02-14");
 }
+
+#[test]
+fn two_races_that_read_the_same_are_the_same_time_to_the_second() {
+    // The half marathon at the very time the 10K's fitness number
+    // predicts: the chain reads the race back, so the gap is nothing and
+    // the drop is nothing.
+    let vdot = vo2::effort_from_race(vo2::TEN_K, 2_880.0)
+        .expect("an effort")
+        .vdot;
+    let time = vo2::time_for_vdot(vdot, vo2::HALF_MARATHON).expect("a time");
+    let races = vec![
+        race(vo2::HALF_MARATHON, time, "2026-04-19"),
+        race(vo2::TEN_K, 2_880.0, "2026-03-14"),
+    ];
+    let reading = compression::reading(&races, Some(vo2::HALF_MARATHON));
+
+    let gap = reading.gap_s.expect("a gap");
+    assert!(gap.abs() < 1e-6, "the gap was {gap}");
+    let drop = reading.drop_vdot.expect("a drop");
+    assert!(drop.abs() < 1e-6, "the drop was {drop}");
+
+    let lines = reading.lines();
+    assert_eq!(lines[1], "you ran the predicted time to the second");
+    assert_eq!(
+        lines[3],
+        "your 10K and your half marathon carry the same fitness number"
+    );
+}
