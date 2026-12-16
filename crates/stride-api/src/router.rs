@@ -529,6 +529,13 @@ pub const ROUTES: &[Route] = &[
         method: Method::Get,
         handler: crate::routes::pacing_curve::pacing_curve,
     },
+    // The compression reading: what a short race predicts at a long
+    // distance, against what the long race did.
+    Route {
+        pattern: "/insights/compression",
+        method: Method::Get,
+        handler: crate::routes::compression::compression,
+    },
     // The threshold: four candidates, one choice, a dated history.
     Route {
         pattern: "/insights/threshold",

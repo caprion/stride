@@ -34,6 +34,7 @@ reference only).
 | `/plan/adopt` | the **adoption**: the athlete adopts a programme, and the plan that is in force is read back — its programme, its tier, its dates, what it was paced with, and the tier's entry requirement beside the athlete's own weekly mileage (see "The adopted plan" below) |
 | `/insights/{today,progress,load,chips,rolling,streaks,challenges}` | Today and the feed chips; `progress` is the Progress screen's answer, `load` is the training load over the same window (see "The training load" below), `rolling` is the rolling view (see "The rolling view" below), `streaks` is the streak of days and weeks (see "The streaks" below) and `challenges` is the athlete's own challenges, week by week (see "The challenges" below) |
 | `/insights/{paces,pacing-curve,threshold,stimulus}` | the ladder of the training paces, the physiological-cost curve, the threshold's four candidates and the stimulus ledger (see "The four insight routes" below) |
+| `/insights/compression` | the **compression reading**: what a short race predicts at a long distance, against what the long race did — the seconds, the s/km, the share of the maximum each race held and the drop, and no band and no verdict (see "The compression reading" below) |
 
 | `/insights/{today,progress,load,chips,rolling,streaks,year,challenges}` | Today and the feed chips; `progress` is the Progress screen's answer, `load` is the training load over the same window (see "The training load" below), `rolling` is the rolling view (see "The rolling view" below), `streaks` is the streak of days and weeks (see "The streaks" below) and `year` is the year: the months, the calendar of the days and what changed (see "The year" below) |
 
@@ -178,6 +179,7 @@ Two rules hold for every shape below.
 | `/insights/streaks` | `generated_at`, `date`, `days: {current, longest}`, `weeks: {current, longest}` |
 | `/insights/paces` | `generated_at`, `date`, `window: {from, from_label, to, to_label, weeks}`, `source: string \| null`, `sources: {kind, line, date, date_label}[]`, `chain: string \| null`, `race: RaceRow \| null`, `equivalents: {distance, time, vdot_time, pace, difference_s}[]`, `rungs: {kind, label, rule: {id, citation, line}, anchor, pace: PaceRow, finish_pace: PaceRow, heart_rate: HeartRateRow, heart_rate_reserve: HeartRateRow}[]`, `norwegian: {source: string \| null, rules: {id, citation, line}[] , reps: {duration_minutes, anchor, pace: PaceRow, inversion: PaceRow, recovery, inside: string \| null, last: string \| null}[], sessions: {reps, duration_minutes, line}[], budget: string \| null, ceiling: string \| null, fastest: string \| null, inversion: string \| null, caveats: string[], unavailable: string \| null}`, `unavailable: string \| null` |
 | `/insights/pacing-curve` | `generated_at`, `date`, `window: {from, from_label, to, to_label, weeks}`, `source: string \| null`, `sources: {kind, line, date, date_label}[]`, `curve: {minutes, percent_max, pace}[]`, `races: {label, time, minutes, percent_max, pace, date, date_label}[]`, `sessions: {kind, label, from_minutes, to_minutes, pace: PaceRow, from_percent_max, to_percent_max, rule: {id, citation, line}, missing}[]`, `field_test: {minutes, percent_max, pace} \| null`, `equivalents: {distance, time, vdot_time, pace, difference_s}[]`, `unavailable: string \| null` |
+| `/insights/compression` | `generated_at`, `date`, `source: string \| null`, `sources: {kind, line, date, date_label}[]`, `short: {label, time, pace, percent_max, date, date_label} \| null`, `long: {label, time, pace, percent_max, date, date_label} \| null`, `predicted: {time, pace} \| null`, `gap: {seconds, s_per_km} \| null`, `drop: RenderedValue \| null`, `lines: string[]`, `unavailable: string \| null` |
 | `/insights/threshold` | `generated_at`, `date`, `window: {from, from_label, to, to_label, weeks}`, `source: string \| null`, `sources: {kind, line, date, date_label}[]`, `candidates: {source, label, value, heart_rate_bpm, pace: PaceRow \| null, date, date_label, rule, missing}[]`, `in_force: ChoiceRow \| null`, `history: {date, date_label, line, value, base, in_force}[]`, `unavailable: string \| null` |
 | `/insights/stimulus` | `generated_at`, `date`, `window: {from, from_label, to, to_label, weeks}`, `source: string \| null`, `sources: {kind, line, date, date_label}[]`, `kinds: {key, label, time, share, runs, last: {date, date_label, days_before_end} \| null}[]`, `weeks: {week_start, week_start_label, bands: {key, label, time}[]}[]`, `coverage: {runs, with_heart_rate, measured, with_source_zones}`, `longest: {date, date_label, distance, time, share} \| null`, `repeated: {time, runs, last_on, last_on_label} \| null`, `repeated_missing: string \| null`, `source_zones: {zone, time, share, runs}[]`, `source_weeks: {week_start, week_start_label, zones}[]`, `overlap: {from, from_label, to, to_label, runs, app_moving, source_elapsed, difference} \| null`, `overlap_missing: string \| null`, `more_runs: boolean`, `unavailable: string \| null` |
 | `/athlete/races` | `generated_at`, `races: RaceRow[]` |
@@ -1719,3 +1721,55 @@ A twelve-week window is about sixty runs, and the decode cache holds
 sixty-four. A window of a decade does not: it would decode every file on
 every read. That is the per-run facts cache's work, and it is a separate
 slice.
+
+### The compression reading
+
+`/insights/compression` answers one question about the athlete's **own
+declared races**: **what a short race predicts at a long distance, against
+what the long race did.** It is a **statement about two races**, and it is
+the arithmetic — never a band, never a label, never a verdict.
+
+#### What it is read from
+
+| | |
+|---|---|
+| the **short race** | the athlete's declared race below the goal distance |
+| the **long race** | the athlete's declared race at the goal distance |
+| the **goal distance** | the distance of the race the athlete pointed at |
+
+Both races are **declared**: the ones the athlete typed. A race the athlete
+has not typed is not a race — a run's pace is not a declaration, and
+nothing is detected from the training. Where the athlete has run the same
+distance more than once, the race the chain reads the **highest fitness
+number** is the one the reading is read from.
+
+#### What it reports
+
+| | |
+|---|---|
+| `predicted` | what the short race's fitness number predicts at the long distance |
+| `gap` | the prediction against what happened — in seconds and in s/km |
+| `drop` | the two races' fitness numbers, one against the other |
+| `lines` | the reading's own sentences, in the core's words |
+
+Each race carries the **share of the maximum it held** — the cost curve's
+own reading of its duration — beside its time and its pace.
+
+#### What it refuses
+
+- **No band, and no label.** A band calibrated on one set of races
+  describes that set, not the athlete: the same athlete reads differently
+  depending on which of their races the app can see. So the reading is the
+  drop and the two races, and nothing more.
+- **No physiological label.** The rig has no lactate and never converts a
+  pace into a heart rate, so the reading names no threshold and no zone.
+- **No other athlete's races**, and no stored result.
+- **No verdict and no score.** The reading states what two races say.
+
+#### No value
+
+Every missing input says so in the core's own words, and none of them is a
+zero: no goal distance, no race at the goal distance, a race with no time,
+no race below the goal distance, two races more than two years apart, and a
+pair the chain cannot relate. `unavailable` carries the reason, and the
+numbers that could be read are still there.

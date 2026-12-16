@@ -786,3 +786,47 @@ fn the_measure_carries_the_shape_the_app_declares() {
         assert_declared(&declarations, "MeasureBucket", bucket);
     }
 }
+
+/// The compression reading carries the shape the app declares.
+#[test]
+fn the_compression_carries_the_shape_the_app_declares() {
+    let declarations = declarations();
+    let harness = common::Harness::empty("frontend-compression");
+    // The athlete's own two races: the goal race and the shorter one the
+    // reading is read from.
+    harness.write_race(stride_store::NewRaceObservation {
+        distance_m: 21_097.5,
+        time_s: 6_450.0,
+        race_date: "2026-04-19".to_string(),
+        label: "half marathon".to_string(),
+        name: None,
+        source: "typed".to_string(),
+        entered_on: "2026-04-19".to_string(),
+        updated_on: "2026-04-19".to_string(),
+    });
+    harness.write_race(stride_store::NewRaceObservation {
+        distance_m: 10_000.0,
+        time_s: 2_880.0,
+        race_date: "2026-03-14".to_string(),
+        label: "10K".to_string(),
+        name: None,
+        source: "typed".to_string(),
+        entered_on: "2026-03-14".to_string(),
+        updated_on: "2026-03-14".to_string(),
+    });
+
+    let body = harness.ok_get("/insights/compression");
+    assert_declared(&declarations, "CompressionInsight", &body);
+    if let Some(short) = at(&body, &["short"]) {
+        assert_declared(&declarations, "CompressionRaceRow", short);
+    }
+    if let Some(long) = at(&body, &["long"]) {
+        assert_declared(&declarations, "CompressionRaceRow", long);
+    }
+    if let Some(predicted) = at(&body, &["predicted"]) {
+        assert_declared(&declarations, "CompressionPredictionRow", predicted);
+    }
+    if let Some(gap) = at(&body, &["gap"]) {
+        assert_declared(&declarations, "CompressionGapRow", gap);
+    }
+}

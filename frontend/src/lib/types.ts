@@ -3364,3 +3364,68 @@ export interface MeasureInsight {
   /** When the answer was produced. */
   generated_at: string
 }
+
+/**
+ * The compression reading: two of the athlete's own races, and what the
+ * short one predicts for the long one.
+ *
+ * **A statement, and nothing else.** There is no band, no label and no
+ * verdict here: the answer carries the two races, the prediction, the
+ * difference and the drop, and the core's own sentences say what they are.
+ */
+export interface CompressionInsight {
+  /** When the answer was produced. */
+  generated_at: string
+  /** The athlete's local calendar date the answer is about. */
+  date: string
+  /** The one source line the screen names. */
+  source: string | null
+  /** The lines behind the click: the two races the reading was read from. */
+  sources: SourceLine[]
+  /** The short race: the athlete's own, below the goal distance. */
+  short: CompressionRaceRow | null
+  /** The long race: the athlete's own, at the goal distance. */
+  long: CompressionRaceRow | null
+  /** What the short race predicts at the long distance. */
+  predicted: CompressionPredictionRow | null
+  /** The difference between the prediction and what happened. */
+  gap: CompressionGapRow | null
+  /** The drop: the two races' fitness numbers, one against the other. */
+  drop: RenderedValue | null
+  /** The reading's own sentences, in the core's words. */
+  lines: string[]
+  /** Why there is no reading, in the core's own words. */
+  unavailable: string | null
+}
+
+/** One of the athlete's own races, as the reading reads it. */
+export interface CompressionRaceRow {
+  /** The distance's name: "10K". */
+  label: string
+  /** The finish time, as the core renders it. */
+  time: RenderedValue
+  /** The pace the race was run at. */
+  pace: RenderedValue | null
+  /** The share of the maximum the race held. */
+  percent_max: RenderedValue | null
+  /** The day of the race, in the athlete's own calendar. */
+  date: string
+  /** The same day, as the app writes a date. */
+  date_label: string
+}
+
+/** What the short race predicts at the long distance. */
+export interface CompressionPredictionRow {
+  /** The predicted time, as the core renders it. */
+  time: RenderedValue
+  /** The predicted pace, as the core renders it. */
+  pace: RenderedValue | null
+}
+
+/** The difference between the prediction and what happened. */
+export interface CompressionGapRow {
+  /** The difference in seconds, sign and all: "+43 s". */
+  seconds: RenderedValue
+  /** The difference per kilometre of the long race: "+2 s/km". */
+  s_per_km: RenderedValue
+}

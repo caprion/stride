@@ -16,6 +16,7 @@ pub mod app;
 pub mod athlete;
 pub mod challenges;
 pub mod classification;
+pub mod compression;
 pub mod data;
 pub mod export;
 pub mod film;

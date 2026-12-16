@@ -134,6 +134,17 @@ class PhoneRoutesTest {
     )
 
     /**
+     * The compression reading.
+     *
+     * A read of the athlete's own declared races, and a route the router
+     * serves: a copy of the frozen route table that does not name it is a
+     * 404 on the phone.
+     */
+    private val compression = listOf(
+        "/insights/compression",
+    )
+
+    /**
      * The athlete's own facts: the races they typed and the threshold they
      * chose.
      *
@@ -211,6 +222,23 @@ class PhoneRoutesTest {
     }
 
     /**
+     * The compression reading is known, and it carries the athlete's own
+     * data.
+     *
+     * The reading is read from the races the athlete typed, so the
+     * bridge's lock applies to it like to any other read.
+     */
+    @Test
+    fun `the compression reading is known and carries the athlete's data`() {
+        for (route in compression) {
+            val read = PhoneRoutes.decide("GET", route)
+            assertTrue("$route is not known", read.known)
+            assertTrue("$route carries no data", read.carriesData)
+            assertEquals("$route was classified wrongly", PhoneRoutes.Kind.Data, read.kind)
+        }
+    }
+
+    /**
      * The athlete's own facts are known, and they are writes.
      *
      * A route the router serves and the bridge does not name is refused
@@ -233,8 +261,7 @@ class PhoneRoutesTest {
      *
      * The measure is a read of the athlete's own history, so the bridge's
      * lock applies to it like to any other read.
-     */
-    @Test
+     */    @Test
     fun `the measure route is known and carries the athlete's data`() {
         for (route in measures) {
             val read = PhoneRoutes.decide("GET", route)

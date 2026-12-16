@@ -3454,6 +3454,74 @@ pub struct CurveInsight {
     pub unavailable: Option<String>,
 }
 
+/// The compression reading: two of the athlete's own races, and what the
+/// short one predicts for the long one.
+///
+/// **A statement, and nothing else.** There is no band, no label and no
+/// verdict here: the answer carries the two races, the prediction, the
+/// difference and the drop, and the core's own sentences say what they
+/// are.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct CompressionInsight {
+    /// When this answer was produced.
+    pub generated_at: String,
+    /// The athlete's local calendar date the answer is about.
+    pub date: String,
+    /// The one source line the screen names.
+    pub source: Option<String>,
+    /// The lines behind the click: the two races the reading was read from.
+    pub sources: Vec<SourceLine>,
+    /// The short race: the athlete's own, below the goal distance.
+    pub short: Option<CompressionRaceRow>,
+    /// The long race: the athlete's own, at the goal distance.
+    pub long: Option<CompressionRaceRow>,
+    /// What the short race predicts at the long distance.
+    pub predicted: Option<CompressionPredictionRow>,
+    /// The difference between the prediction and what happened.
+    pub gap: Option<CompressionGapRow>,
+    /// The drop: the two races' fitness numbers, one against the other.
+    pub drop: Option<RenderedValue>,
+    /// The reading's own sentences, in the core's words.
+    pub lines: Vec<String>,
+    /// Why there is no reading, in the core's own words.
+    pub unavailable: Option<String>,
+}
+
+/// One of the athlete's own races, as the reading reads it.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct CompressionRaceRow {
+    /// The distance's name: "10K".
+    pub label: String,
+    /// The finish time, as the core renders it.
+    pub time: RenderedValue,
+    /// The pace the race was run at.
+    pub pace: Option<RenderedValue>,
+    /// The share of the maximum the race held.
+    pub percent_max: Option<RenderedValue>,
+    /// The day of the race, in the athlete's own calendar.
+    pub date: String,
+    /// The same day, as the api writes a date.
+    pub date_label: String,
+}
+
+/// What the short race predicts at the long distance.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct CompressionPredictionRow {
+    /// The predicted time, as the core renders it.
+    pub time: RenderedValue,
+    /// The predicted pace, as the core renders it.
+    pub pace: Option<RenderedValue>,
+}
+
+/// The difference between the prediction and what happened.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct CompressionGapRow {
+    /// The difference in seconds, sign and all: "+43 s".
+    pub seconds: RenderedValue,
+    /// The difference per kilometre of the long race: "+2 s/km".
+    pub s_per_km: RenderedValue,
+}
+
 /// One candidate: a value, a date, and the rule that computed it.
 ///
 /// **The note that says what the candidate cannot know is not here.**
