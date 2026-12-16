@@ -150,7 +150,7 @@ fn without_a_race_there_is_no_pace_and_the_reason_is_the_core_s_own() {
 #[test]
 fn a_session_carries_its_shape_beside_its_words() {
     let shape = SessionShape::Reps(the_plan_sessions_shape());
-    let session = PlanSession::with_shape(
+    let planned = PlanSession::with_shape(
         Date::parse("2026-05-12").expect("a date"),
         SessionKind::Quality,
         Some(8_000.0),
@@ -158,8 +158,8 @@ fn a_session_carries_its_shape_beside_its_words() {
     );
     // The label is the core's own rendering, and the shape does not touch
     // it: the words stay as they were.
-    assert_eq!(session.label, "8 km · quality");
-    assert!(session.shape.is_some());
+    assert_eq!(planned.label, "8 km · quality");
+    assert!(planned.shape.is_some());
 }
 
 #[test]
