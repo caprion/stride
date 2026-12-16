@@ -431,6 +431,44 @@ the measure layer classifies the runs that happened, the importer classifies
 the days that were planned. If the classifier is written once, both are
 right by construction.
 
+### The dates a plan file carries, and the shift that makes it usable
+
+A plan file carries the days it was written for. The RunStrong block runs
+from **17 January 2027 to 13 March 2027** — written months before it is
+imported, and imported months before it starts.
+
+**So the shift is the whole job of an imported plan.** The rig already has
+the machinery: a plan's race week is moved to the day the athlete races
+(`PlanShift`, and the app already carries it). The block's race is a 10K on
+13 March; if the athlete declares that race, the block shifts so its race
+week lands on it, and the eight weeks that lead to it move with it.
+
+Two facts follow, and both are the athlete's to give, not the app's:
+
+- **the race has to be declared** — the rig holds the races the athlete
+  typed, and a plan file cannot supply a time. The rig's own race form asks
+  for a distance, a time and the day it was run; without a declared race
+  there is nothing for the race week to land on, and the plan would sit
+  where the file put it, in the future.
+- **a run's pace is not a declaration.** The rig never decides that a run
+  was a race because it looked like one; that is the same rule the
+  classifier's race reading follows.
+
+### The strength block: slots, and the slice that carries them
+
+The strength block's sessions carry a **shape** — "Primer (1 exercises),
+Main Hip Hinge (3 exercises), Upper Pull (1 exercises), Accessory (Quad)
+(1 exercises), Calf Isometrics (1 exercises)" — and the shape is what makes
+a strength session a plan rather than a note.
+
+Reading the shape as data is its own slice (the session's repetitions, its
+duration, its recovery and its anchor), because the rig's own method already
+answers in those terms: the Norwegian rep table gives a repetition's length,
+its anchor race and its recovery, and the plan's quality sessions are paced
+by exactly that. Until the session can carry the shape, the strength block
+is imported faithfully as **the athlete's own words** — which is right, and
+is not yet a plan the rig can pace.
+
 ### The plan is measured against the athlete's own mileage, never against a rule
 
 The rig's catalogue states a programme's entry requirement **beside** the
