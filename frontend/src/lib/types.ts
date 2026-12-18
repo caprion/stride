@@ -276,6 +276,20 @@ export interface PlanWeek {
  * plan's own source, what it was paced with, the tier's entry requirement
  * beside the athlete's own mileage, and the week's totals.
  */
+/**
+ * The plan's weeks, as the api counts them.
+ *
+ * One row per week of the block in force: the week it starts and how its
+ * sessions stand. The app draws the block's weeks from this and asks for
+ * the one it shows.
+ */
+export interface PlanAdherence {
+  /** The counts of the whole block. */
+  counts: { done: number; planned: number; not_done: number }
+  /** The weeks of the block, in the block's own order. */
+  weeks: { week_start: string; done: number; planned: number; not_done: number }[]
+}
+
 export interface PlanWeekAgainst {
   /**
    * Where the week stands.

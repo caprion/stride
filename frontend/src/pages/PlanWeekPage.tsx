@@ -19,7 +19,7 @@
  */
 
 import { useQuery } from '@tanstack/react-query'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { format, parseISO } from 'date-fns'
 import { api } from '../lib/api'
 import { ApiError } from '../lib/transport'
@@ -81,8 +81,37 @@ const DOT: Record<PlanSession['status'], string> = {
   not_done: 'bg-ink-faint',
 }
 
+/**
+ * The week the page shows.
+ *
+ * The day in the address bar asks for a week; the block's own weeks say
+ * which weeks there are. **A day outside the block shows the nearest week
+ * of the block** — the plan is in force, and an empty week is not the same
+ * fact as no plan.
+ */
+function weekToShow(
+  asked: string | undefined,
+  weeks: { week_start: string }[],
+): string | undefined {
+  if (weeks.length === 0) return asked
+  const first = weeks[0]?.week_start
+  const last = weeks[weeks.length - 1]?.week_start
+  if (!asked) return first
+  if (first && asked < first) return first
+  if (last && asked > last) return last
+  return asked
+}
+
 export function PlanWeekPage() {
-  const plan = useQuery({ queryKey: ['plan-week'], queryFn: api.planWeek })
+  const [params] = useSearchParams()
+  const asked = params.get('date') ?? undefined
+  const adherence = useQuery({ queryKey: ['plan-adherence'], queryFn: api.planAdherence })
+  const weeks = adherence.data?.weeks ?? []
+  const shown = weekToShow(asked, weeks)
+  const plan = useQuery({
+    queryKey: ['plan-week', shown],
+    queryFn: () => (shown ? api.planWeekOf(shown) : api.planWeek()),
+  })
   const settings = useQuery({ queryKey: ['settings'], queryFn: api.settings })
   const data = plan.data
 
@@ -177,6 +206,31 @@ export function PlanWeekPage() {
           {sourceWhy(data.source)}
         </p>
       </div>
+
+      {/* ------------------------------------------ the block's own weeks */}
+      {weeks.length > 1 ? (
+        <nav
+          className="card mt-3 flex flex-wrap gap-1.5 py-2.5"
+          aria-label={t('plan.heading')}
+          data-testid="plan-weeks"
+        >
+          {weeks.map((week) => {
+            const current = week.week_start === data.week_start
+            return (
+              <Link
+                key={week.week_start}
+                to={`/plan?date=${week.week_start}`}
+                className={`tap rounded-md px-2 py-1 text-[12px] font-semibold ${
+                  current ? 'bg-brand-500 text-white' : 'bg-surface-soft text-ink-soft'
+                }`}
+                data-testid={`plan-week-${week.week_start}`}
+              >
+                {formatDateShort(week.week_start)}
+              </Link>
+            )
+          })}
+        </nav>
+      ) : null}
 
       {/* -------------------------------------------------- the week strip */}
       <section className="card mt-3 py-3" data-testid="plan-week">
