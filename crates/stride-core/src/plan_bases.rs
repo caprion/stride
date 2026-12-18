@@ -659,7 +659,7 @@ fn weekday_of(text: &str) -> Option<Weekday> {
 /// The crate's own test reads the same file with a second, independent
 /// parser and holds the two to the same catalogue, so a fault here cannot
 /// quietly change the programme the athlete adopts.
-mod json {
+pub(crate) mod json {
     /// A JSON value.
     #[derive(Clone, Debug, PartialEq)]
     pub enum Value {

@@ -20,6 +20,7 @@ pub mod heart_rates;
 pub mod heatmap;
 pub mod load;
 pub mod measure;
+pub mod method_rules;
 pub mod movement;
 pub mod norwegian;
 pub mod pace;

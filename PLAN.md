@@ -809,6 +809,27 @@ the plan of record says so.
   The band's two edges are five seconds per mile apart — 3.11 s/km — and the
   shortest-distance branch is 6.21 s/km wide.
 
+### Note — the methods' own rules, as data the core reads (2026-12-18)
+
+This note travels with a change to the core. No route is added and the
+contract's route table is unchanged by it.
+
+* **The rules were prose.** The book's week and session rules — the
+  hard/easy pattern, the recovery week, the mileage progression, the long
+  run's own lengths, the VO₂max workout, the taper — lived in
+  `exploration/pfitzinger-spine.md`, which no plan could be measured
+  against. They now live in `crates/stride-core/src/method_rules.json`, each
+  with the chapter it is printed in, and the core reads them
+  (`crates/stride-core/src/method_rules.rs`). The exploration copy is the
+  verification copy, and a test in the crate holds the two in step.
+* **A finding is a fact.** `method_rules::check_week` reads a planned week
+  against the rules and names the rule, the chapter and the numbers. It
+  never grades the athlete, never says what to do, and never invents a rule
+  the book does not print.
+* **The plan maker reads the same file.** The plan's own generator reads
+  `method_rules.json` rather than carrying its own numbers, so the plan and
+  the app cannot disagree about what the book says.
+
 ### Proposed amendment — the zone model is a dated fact (2026-11-15)
 
 **Proposal, not approved.** The approvals below are the user's to give. This
