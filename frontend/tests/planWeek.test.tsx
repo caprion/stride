@@ -163,3 +163,35 @@ describe('the plan’s week', () => {
     expect(screen.queryByTestId('plan-adopted-week')).toBeNull()
   })
 })
+
+describe('the plan’s weeks', () => {
+  /** The block's own weeks, as the api counts them. */
+  const WEEKS = {
+    counts: { done: 0, planned: 84, not_done: 0 },
+    weeks: [
+      { week_start: '2026-12-21', done: 0, planned: 7, not_done: 0 },
+      { week_start: '2026-12-28', done: 0, planned: 7, not_done: 0 },
+    ],
+  }
+
+  it('lists the block’s weeks, and each one asks for its week', async () => {
+    vi.spyOn(api, 'planAdherence').mockResolvedValue(WEEKS)
+    const week = vi.spyOn(api, 'planWeekOf').mockResolvedValue(WEEK)
+    renderApp('/plan')
+
+    const weeks = await screen.findByTestId('plan-weeks')
+    expect(weeks.textContent).toContain('21 Dec')
+    expect(weeks.textContent).toContain('28 Dec')
+    // The week shown is the block's first week: the athlete is in it.
+    expect(week).toHaveBeenCalledWith('2026-12-21')
+  })
+
+  it('a day in the address bar chooses the week', async () => {
+    vi.spyOn(api, 'planAdherence').mockResolvedValue(WEEKS)
+    const week = vi.spyOn(api, 'planWeekOf').mockResolvedValue(WEEK)
+    renderApp('/plan?date=2026-12-28')
+
+    await screen.findByTestId('plan-weeks')
+    expect(week).toHaveBeenCalledWith('2026-12-28')
+  })
+})

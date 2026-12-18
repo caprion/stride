@@ -32,6 +32,7 @@ import type {
   LoadInsight,
   NoteResult,
   PacesInsight,
+  PlanAdherence,
   PlanImportResult,
   PlanWeek,
   ProgressInsight,
@@ -366,10 +367,18 @@ export const api = {
 
   planCurrent: () => get<unknown>(ROUTES.planCurrent),
   planToday: () => get<unknown>(ROUTES.planToday),
+  /** The plan's week: the week the athlete is in. */
   planWeek: () => get<PlanWeek>(ROUTES.planWeek),
+  /**
+   * The plan's week, for a day.
+   *
+   * The day is an argument: the answer is the week that day sits in, so
+   * any week of a block can be asked for by name.
+   */
+  planWeekOf: (date: string) => get<PlanWeek>(ROUTES.planWeek, { date }),
   planBlocks: () => get<unknown>(ROUTES.planBlocks),
   planSources: () => get<unknown>(ROUTES.planSources),
-  planAdherence: () => get<unknown>(ROUTES.planAdherence),
+  planAdherence: () => get<PlanAdherence>(ROUTES.planAdherence),
   planResults: () => get<unknown>(ROUTES.planResults),
   planImport: (payload: unknown) => post<PlanImportResult>(ROUTES.planImport, payload),
 
