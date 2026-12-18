@@ -790,6 +790,25 @@ use.
   verdict: a reason still says what is missing and never what to do
   about it.
 
+### Note — the threshold band's arithmetic (2026-12-18)
+
+This note travels with a change to the core and with a change to the app's
+captured answers: **the threshold band the surfaces print was wrong**, and
+the plan of record says so.
+
+* **The arithmetic was wrong.** The book states the offsets in **seconds per
+  mile** — "10 to 15 seconds per mile slower than 10K race pace" — and the
+  engine multiplied by the metres in a mile instead of dividing by them, so
+  10 s/mi became 16.1 s/**km**. The band the app printed for a 10K athlete
+  was 5:49–5:57 /km; the book's rule gives **5:39–5:42 /km**. The captured
+  answers carried the wrong number, and the correction is recorded with it:
+  the capture now says 4:16–4:19 for the canonical athlete — the number the
+  engine computes with the book's arithmetic — and the percentages of
+  maximum that hang off that band with it.
+* **The test that pinned the wrong number is now a test of the arithmetic.**
+  The band's two edges are five seconds per mile apart — 3.11 s/km — and the
+  shortest-distance branch is 6.21 s/km wide.
+
 ### Proposed amendment — the zone model is a dated fact (2026-11-15)
 
 **Proposal, not approved.** The approvals below are the user's to give. This
