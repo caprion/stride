@@ -6585,10 +6585,10 @@
           "kind": "lactate_threshold",
           "label": "Threshold (LT)",
           "pace": {
-            "fast_s_per_km": 265.69344,
+            "fast_s_per_km": 255.81371192237333,
             "missing": null,
-            "slow_s_per_km": 273.74016,
-            "value": "4:26–4:34 /km"
+            "slow_s_per_km": 258.92056788356,
+            "value": "4:16–4:19 /km"
           },
           "rule": {
             "citation": "ch. 1, ch. 7",
@@ -6961,17 +6961,17 @@
         {
           "from_minutes": 20.0,
           "from_percent_max": {
-            "raw": 84.37126861072299,
-            "text": "84.4 %"
+            "raw": 88.41658635587265,
+            "text": "88.4 %"
           },
           "kind": "threshold",
           "label": "Lactate threshold",
           "missing": null,
           "pace": {
-            "fast_s_per_km": 265.69344,
+            "fast_s_per_km": 255.81371192237333,
             "missing": null,
-            "slow_s_per_km": 273.74016,
-            "value": "4:26–4:34 /km"
+            "slow_s_per_km": 258.92056788356,
+            "value": "4:16–4:19 /km"
           },
           "rule": {
             "citation": "ch. 1, ch. 7",
@@ -6980,8 +6980,8 @@
           },
           "to_minutes": 40.0,
           "to_percent_max": {
-            "raw": 81.31362524713983,
-            "text": "81.3 %"
+            "raw": 87.10770332164938,
+            "text": "87.1 %"
           }
         },
         {
@@ -23285,10 +23285,10 @@
           "kind": "lactate_threshold",
           "label": "Threshold (LT)",
           "pace": {
-            "fast_s_per_km": 265.69344,
+            "fast_s_per_km": 255.81371192237333,
             "missing": null,
-            "slow_s_per_km": 273.74016,
-            "value": "4:26–4:34 /km"
+            "slow_s_per_km": 258.92056788356,
+            "value": "4:16–4:19 /km"
           },
           "rule": {
             "citation": "ch. 1, ch. 7",
@@ -23661,17 +23661,17 @@
         {
           "from_minutes": 20.0,
           "from_percent_max": {
-            "raw": 84.37126861072299,
-            "text": "84.4 %"
+            "raw": 88.41658635587265,
+            "text": "88.4 %"
           },
           "kind": "threshold",
           "label": "Lactate threshold",
           "missing": null,
           "pace": {
-            "fast_s_per_km": 265.69344,
+            "fast_s_per_km": 255.81371192237333,
             "missing": null,
-            "slow_s_per_km": 273.74016,
-            "value": "4:26–4:34 /km"
+            "slow_s_per_km": 258.92056788356,
+            "value": "4:16–4:19 /km"
           },
           "rule": {
             "citation": "ch. 1, ch. 7",
@@ -23680,8 +23680,8 @@
           },
           "to_minutes": 40.0,
           "to_percent_max": {
-            "raw": 81.31362524713983,
-            "text": "81.3 %"
+            "raw": 87.10770332164938,
+            "text": "87.1 %"
           }
         },
         {

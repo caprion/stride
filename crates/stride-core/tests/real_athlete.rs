@@ -285,9 +285,11 @@ fn the_real_athlete_s_own_numbers_are_the_ones_the_surfaces_print() {
 
     // The ladder's rungs.
     let rung = |kind| ladder.rung(kind).expect("a rung");
+    // The threshold band: the 10K pace plus the book's 10-15 s/mi, which is
+    // +6.2 to +9.3 s/km — 5:39 to 5:42 on the athlete's own 10K.
     assert_eq!(
         rung(RungKind::LactateThreshold).pace.render(),
-        Some("5:49–5:57 /km".to_string())
+        Some("5:39–5:42 /km".to_string())
     );
     assert_eq!(
         rung(RungKind::GoalRace).pace.render(),
@@ -335,7 +337,7 @@ fn the_real_athlete_s_own_numbers_are_the_ones_the_surfaces_print() {
     assert_eq!(sessions[0].minutes, Some((20.0, 40.0)));
     assert_eq!(
         sessions[0].pace.and_then(|band| band.render()),
-        Some("5:49–5:57 /km".to_string())
+        Some("5:39–5:42 /km".to_string())
     );
     assert_eq!(
         sessions[1].pace.and_then(|band| band.render()),

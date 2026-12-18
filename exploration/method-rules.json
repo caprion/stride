@@ -1,0 +1,81 @@
+{
+  "schema": "stride.method-rules/v1",
+  "status": "the core's rules — the methods' own week and session rules, read from the spine's tables. The rules are data: the core reads them, the plan maker reads the same file, and the two cannot disagree.",
+  "written": "2026-12-18",
+  "source": {
+    "book": "Pete Pfitzinger & Philip Latter, Faster Road Racing: 5K to Half Marathon, 2nd ed. (Human Kinetics, 2015)",
+    "spine": "exploration/pfitzinger-spine.md §1.1, §1.4",
+    "read": "cell by cell from the spine's own tables; every number carries the chapter it is printed in"
+  },
+  "units": {
+    "distance": "metres",
+    "time": "seconds",
+    "share": "a fraction of one"
+  },
+  "rules": [
+    {
+      "id": "book.hard_easy_pattern",
+      "citation": "ch. 2, \"Hard/Easy Training Patterns\"",
+      "about": "one hard day, then one easy day or a day off; two hard days in a row are allowed when the two are different types",
+      "pattern": ["hard", "easy", "hard", "easy", "hard", "easy", "easy"],
+      "two_hard_in_a_row": "different types"
+    },
+    {
+      "id": "book.recovery_week",
+      "citation": "ch. 2, \"Recovery Weeks\"",
+      "about": "no more than 80 % of the normal training volume; the long run no more than 80 % of its normal distance; no VO2max and no tempo; a short speed session is fine",
+      "volume_share_max": 0.8,
+      "long_run_share_max": 0.8,
+      "vo2max": false,
+      "tempo": false,
+      "speed_session": true
+    },
+    {
+      "id": "book.mileage_progression",
+      "citation": "ch. 1, ch. 8",
+      "about": "no more than 10 % per week, and no more than three weeks in a row of increases",
+      "weekly_growth_max": 0.1,
+      "consecutive_increases_max": 3,
+      "extra_miles_per_session_max": 1
+    },
+    {
+      "id": "book.long_run",
+      "citation": "ch. 1, ch. 7",
+      "about": "a long run is any run of 17 miles or longer; a medium-long run is 11 to 16 miles",
+      "long_run_min_m": 27358.85,
+      "medium_long_min_m": 17702.78,
+      "medium_long_max_m": 25749.5
+    },
+    {
+      "id": "book.vo2max_workout",
+      "citation": "ch. 1, ch. 7",
+      "about": "repetitions of 600 m to 2,000 m; the optimal duration is two to six minutes; no repetition longer than 1,600 m; 5,000 to 8,000 m in the session; the recovery jog is 50 to 90 % of the interval time",
+      "rep_distance_min_m": 600,
+      "rep_distance_max_m": 2000,
+      "rep_longest_m": 1600,
+      "rep_duration_min_s": 120,
+      "rep_duration_max_s": 360,
+      "total_distance_min_m": 5000,
+      "total_distance_max_m": 8000,
+      "recovery_share_min": 0.5,
+      "recovery_share_max": 0.9
+    },
+    {
+      "id": "book.taper",
+      "citation": "ch. 6",
+      "about": "two weeks is optimal; a mileage reduction of 20 to 60 %; keep the intensity in smaller doses; higher-intensity training every three to four days",
+      "weeks": 2,
+      "volume_cut_min": 0.2,
+      "volume_cut_max": 0.6,
+      "higher_every_days_min": 3,
+      "higher_every_days_max": 4
+    },
+    {
+      "id": "norwegian.quality_budget",
+      "citation": "Norwegian Singles §2.2",
+      "about": "the quality minutes of a week, as a share of the week's running time",
+      "share_min": 0.2,
+      "share_max": 0.25
+    }
+  ]
+}

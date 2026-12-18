@@ -790,6 +790,46 @@ use.
   verdict: a reason still says what is missing and never what to do
   about it.
 
+### Note — the threshold band's arithmetic (2026-12-18)
+
+This note travels with a change to the core and with a change to the app's
+captured answers: **the threshold band the surfaces print was wrong**, and
+the plan of record says so.
+
+* **The arithmetic was wrong.** The book states the offsets in **seconds per
+  mile** — "10 to 15 seconds per mile slower than 10K race pace" — and the
+  engine multiplied by the metres in a mile instead of dividing by them, so
+  10 s/mi became 16.1 s/**km**. The band the app printed for a 10K athlete
+  was 5:49–5:57 /km; the book's rule gives **5:39–5:42 /km**. The captured
+  answers carried the wrong number, and the correction is recorded with it:
+  the capture now says 4:16–4:19 for the canonical athlete — the number the
+  engine computes with the book's arithmetic — and the percentages of
+  maximum that hang off that band with it.
+* **The test that pinned the wrong number is now a test of the arithmetic.**
+  The band's two edges are five seconds per mile apart — 3.11 s/km — and the
+  shortest-distance branch is 6.21 s/km wide.
+
+### Note — the methods' own rules, as data the core reads (2026-12-18)
+
+This note travels with a change to the core. No route is added and the
+contract's route table is unchanged by it.
+
+* **The rules were prose.** The book's week and session rules — the
+  hard/easy pattern, the recovery week, the mileage progression, the long
+  run's own lengths, the VO₂max workout, the taper — lived in
+  `exploration/pfitzinger-spine.md`, which no plan could be measured
+  against. They now live in `crates/stride-core/src/method_rules.json`, each
+  with the chapter it is printed in, and the core reads them
+  (`crates/stride-core/src/method_rules.rs`). The exploration copy is the
+  verification copy, and a test in the crate holds the two in step.
+* **A finding is a fact.** `method_rules::check_week` reads a planned week
+  against the rules and names the rule, the chapter and the numbers. It
+  never grades the athlete, never says what to do, and never invents a rule
+  the book does not print.
+* **The plan maker reads the same file.** The plan's own generator reads
+  `method_rules.json` rather than carrying its own numbers, so the plan and
+  the app cannot disagree about what the book says.
+
 ### Proposed amendment — the zone model is a dated fact (2026-11-15)
 
 **Proposal, not approved.** The approvals below are the user's to give. This

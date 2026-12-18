@@ -864,15 +864,15 @@ fn threshold_band(
         let ten_k = pace_at(vo2::TEN_K)?;
         let offsets = LT_SHORT_OFFSET_S_PER_MI;
         Some(PaceBand::between(
-            ten_k + offsets.fast * METRES_PER_MILE / 1_000.0,
-            ten_k + offsets.slow * METRES_PER_MILE / 1_000.0,
+            ten_k + offsets.fast * 1_000.0 / METRES_PER_MILE,
+            ten_k + offsets.slow * 1_000.0 / METRES_PER_MILE,
         ))
     } else {
         let five_k = pace_at(vo2::FIVE_K)?;
         let offsets = LT_SHORTER_OFFSET_S_PER_MI;
         Some(PaceBand::between(
-            five_k + offsets.fast * METRES_PER_MILE / 1_000.0,
-            five_k + offsets.slow * METRES_PER_MILE / 1_000.0,
+            five_k + offsets.fast * 1_000.0 / METRES_PER_MILE,
+            five_k + offsets.slow * 1_000.0 / METRES_PER_MILE,
         ))
     }
 }
@@ -1400,6 +1400,31 @@ mod tests {
     }
 
     #[test]
+    fn the_books_offsets_are_read_as_seconds_per_mile() {
+        // The book states the offsets per mile: 10 to 15 s/mi is 6.21 to
+        // 9.32 s/km. The two edges are therefore five seconds per mile
+        // apart — 3.11 s/km — and not eight seconds per kilometre apart.
+        let mut ten_k_input = canonical_input();
+        ten_k_input.goal_distance_m = Some(vo2::TEN_K);
+        let ten_k_ladder = ladder(&ten_k_input);
+        let band = ten_k_ladder
+            .rung(RungKind::LactateThreshold)
+            .and_then(|rung| rung.pace.band())
+            .expect("a value");
+        assert!((band.slow_s_per_km - band.fast_s_per_km - 3.10686).abs() < 0.01);
+
+        // The shortest-distance branch: 20 to 30 s/mi is 6.21 s/km wide.
+        let mut five_k_input = canonical_input();
+        five_k_input.goal_distance_m = Some(vo2::FIVE_K);
+        let five_k_ladder = ladder(&five_k_input);
+        let band = five_k_ladder
+            .rung(RungKind::LactateThreshold)
+            .and_then(|rung| rung.pace.band())
+            .expect("a value");
+        assert!((band.slow_s_per_km - band.fast_s_per_km - 6.21371).abs() < 0.01);
+    }
+
+    #[test]
     fn a_shorter_distance_athlete_gets_the_books_offset_branch() {
         let mut input = canonical_input();
         input.goal_distance_m = Some(vo2::TEN_K);
@@ -1408,8 +1433,9 @@ mod tests {
             .rung(RungKind::LactateThreshold)
             .and_then(|rung| rung.pace.band())
             .expect("a value");
-        // The 10K pace plus 10–15 s/mi, which is +16 to +24 s/km.
-        assert!((band.fast_s_per_km - (249.6 + 16.09344)).abs() < 0.05);
-        assert!((band.slow_s_per_km - (249.6 + 24.14016)).abs() < 0.05);
+        // The 10K pace plus 10–15 s/mi, which is +6.2 to +9.3 s/km: a
+        // second per mile is a second per 1.609 km, not per kilometre.
+        assert!((band.fast_s_per_km - (249.6 + 10.0 * 1_000.0 / METRES_PER_MILE)).abs() < 0.05);
+        assert!((band.slow_s_per_km - (249.6 + 15.0 * 1_000.0 / METRES_PER_MILE)).abs() < 0.05);
     }
 }
