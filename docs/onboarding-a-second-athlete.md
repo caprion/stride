@@ -200,12 +200,12 @@ Four candidates, one choice, dated (D19). The choice names the **base** it was
 made for (`pfitzinger` | `eighty_twenty`), and the value comes from the
 candidate — so the choice and the candidate cannot disagree.
 
-### What each choice takes today
+### What each choice takes
 
 | candidate | what it needs | where it happens | what it yields | what is missing |
 |---|---|---|---|---|
 | **the watch's own zone model** | a Garmin key, and a sync that has read the model | automatic, once, dated | the fifth zone's floor — a heart rate | nothing in the app; it needs a sync to have happened |
-| **from a race** | a typed race | **the rig's own page only** | the hour-pace band — 15K pace to 10-mile pace | **the app's door** |
+| **from a race** | a typed race | **before this change, the rig's own page only**; now also Settings › Training | the hour-pace band — 15K pace to 10-mile pace | nothing now that the app has the door |
 | **from a field test** | a synced run, pointed at by the athlete (`?run=`) | the app, on the threshold card | a heart rate and a pace over the **last 30 minutes of a 45-minute trial** | the athlete must find a run by id; there is no "this was my test" marking |
 | **typed** | a number and a label from the closed list of five | Settings › Training | a heart rate, a pace band, or both | nothing |
 
