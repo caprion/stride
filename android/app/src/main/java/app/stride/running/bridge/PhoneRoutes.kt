@@ -161,6 +161,7 @@ object PhoneRoutes {
         "/activities/{id}/fit",
         "/activities/{id}/film",
         "/activities/{id}/classification",
+        "/activities/{id}/judgement",
         "/measures/{measure}",
         "/activities/{id}/note",
         "/activities/{id}/update",

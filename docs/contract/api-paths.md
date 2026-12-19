@@ -56,6 +56,7 @@ reference only).
 | `/settings/import` | read an export back into the database (the rig's own) |
 | `/activities/{id}/note` | the athlete's note on a run — the only free text the product stores |
 | `/activities/{id}/classification` | the run's **classification**: what kind of run it was — the role, the sublabel, the confidence, the evidence and the checks — read at request time against the run's own file and the week the run sits in (see "The run's classification" below) |
+| `/activities/{id}/judgement` | the run against **the plan's own target for the day**: the marker, the checks, the commentary and the values that are missing (see "The run's judgement" below) |
 | `/measures/{measure}` | a **named measure** over a window, against a comparison: the series, the comparison series and the sample size of every bucket (see "The measure" below) |
 | `/activities/{id}/update` | the run's **update**: the model's own reading of the run, attributed to the writer and the reviewer, with the checks it passed and the hash of the payload it was written from (see "The run update" below) |
 | `/activities/{id}/update/payload` | the **payload** of a run: the facts a model may read, and nothing else (see "The run update" below) |
@@ -165,6 +166,7 @@ Two rules hold for every shape below.
 | `/settings/import` | `activities`, `wellness`, `plan_blocks`, `plan_sessions`, `notes`, `rows`, `generated_at` |
 | `/activities/{id}/note` | `note: string \| null`, `generated_at` |
 | `/activities/{id}/classification` | `activity_id`, `local_date`, `role`, `sublabel: string \| null`, `reading: string \| null`, `confidence`, `rule`, `evidence: string[]`, `checks: {what, range, actual, position, note, cite}[]`, `week: {from, to, distance, longest, runs, line}`, `source: string \| null`, `sources: {kind, line, date, date_label}[]`, `missing: string[]`, `generated_at` |
+| `/activities/{id}/judgement` | `activity_id`, `local_date`, `state`, `session: {date, kind, target, shape} \| null`, `marker: {what, range, actual, position, note, cite} \| null`, `checks: {what, range, actual, position, note, cite}[]`, `commentary: {lens, sentence, cite}[]`, `missing: string[]`, `generated_at` |
 | `/measures/{measure}` | `measure`, `label`, `metric`, `filter`, `aggregate`, `grouping`, `window: {from, to, label, days}`, `comparison: {kind, label, window: {from, to, label, days} \| null}`, `buckets: {key, label, values: {label, value: RenderedValue \| null}[], sample_size}[]`, `comparison_buckets: {key, label, values: {label, value: RenderedValue \| null}[], sample_size}[]`, `sample_size`, `comparison_sample_size`, `headline: string \| null`, `unavailable: string \| null`, `source: string \| null`, `sources: {kind, line, date, date_label}[]`, `generated_at` |
 | `/insights/today` | `generated_at`, `date`, `planned`, `options`, `last_run`, `distance_comparison: string \| null`, `week: {distance, sessions, days: {date, sessions}[], previous: {from, to, distance, sessions}, difference: RenderedValue \| null}` |
 
@@ -1662,6 +1664,59 @@ The api writes none of its own.
 A run with no typed race and no zone model is still classified: the rules
 that read the ladder say so, and nothing is guessed. The answer names what
 could not be read in `missing`, and the run's own facts are still answered.
+
+### The run's judgement
+
+`/activities/{id}/judgement` answers one question about one run: **how did
+it stand against the session the plan asked for?** It carries the
+**marker**, the **checks**, the **commentary** and the **missing** values.
+
+**A judgement is a set of facts, not a mark.** There is no score, no
+grade and no verdict anywhere in the answer: a check says where a number
+sits against a band, and that is all it says. The app never tells the
+athlete what to do.
+
+#### The lenses it reads
+
+| lens | what it reads | where it is printed |
+|---|---|---|
+| the plan | the session's own target — its distance, and its pace when the plan gave the session one | the plan's week |
+| the guide | the **Norwegian Singles** rep table: the row for the plan's repetition length, the band it resolves to for this athlete, the repetitions the watch recorded and the recovery between them | Norwegian Singles §2.2 |
+| the method | the guide's **easy-day cap**, at 70 % of the athlete's own maximum heart rate | Norwegian Singles §1.3 |
+| the week | the week's distance, against the plan's own week | the plan's week |
+
+**The lenses never merge.** Each line is one model's own reading, and two
+models that disagree are two lines — the rig prints the gap and does not
+average it. Every band is resolved from the athlete's own race: the
+population model is not the individual.
+
+#### What the answer says
+
+| field | what it is |
+|---|---|
+| `state` | `judged`, `no_plan` or `no_session` — where the run stands against the plan |
+| `session` | the plan's session for the run's day: its `date`, its `kind`, its `target` and its `shape`; `null` when the plan holds no session for that day |
+| `marker` | the one check the answer leads with, in the check's own shape; `null` when no lens had both sides of a comparison |
+| `checks` | every measurement the lenses produced, each one a measured value beside the band it was read against: `what`, `range`, `actual`, `position` (`inside`, `above`, `below`, `faster` or `slower`), the `note` the measurement earned, and the `cite` — where the band is printed |
+| `commentary` | one short line per lens: the `lens` it came from, the `sentence` and the `cite` — where that lens is printed |
+| `missing` | the values that are not there, each with its reason — never a zero |
+
+#### The marker is chosen by a stated rule
+
+The marker is **not** a grade and not the worst news in the answer: it is
+the check that answers the session's own question, in a fixed order — the
+session's own pace, then the repetitions' pace, then the easy-day cap,
+then the session's distance. The week's check is never the marker: it is
+about the week, not about this session.
+
+#### The repetitions are the watch's own
+
+The repetitions come from the **workout steps in the run's own file**, and
+they are there only when the watch recorded the session as a workout. A
+run whose average pace is not a repetition is never read as one: without
+the steps, the repetition checks are absent and the answer says why. The
+guide's row for the plan's repetition length is printed either way,
+because the row is the guide's and not the run's.
 
 ### The measure
 

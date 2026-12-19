@@ -185,7 +185,7 @@ pub struct Entry {
 /// **A static, not a const**: the catalogue has grown past the size at
 /// which a const array is copied wherever it is named, and a static is
 /// named in place.
-pub static CATALOGUE: [Entry; 444] = [
+pub static CATALOGUE: [Entry; 449] = [
     // The vitals.
     Entry {
         id: "vital.rest.label",
@@ -3094,6 +3094,37 @@ pub static CATALOGUE: [Entry; 444] = [
         kind: StringKind::Statement,
         role: None,
         template: "{sign}{value} VDOT points",
+    },
+    // The run against the plan's own target for the day.
+    Entry {
+        id: "statement.judgement.distance",
+        kind: StringKind::Statement,
+        role: None,
+        template: "{actual} against the plan's {target} target",
+    },
+    Entry {
+        id: "statement.judgement.repetitions",
+        kind: StringKind::Statement,
+        role: None,
+        template: "the {count} repetitions ran {from} to {to}, {gap} /km apart",
+    },
+    Entry {
+        id: "status.judgement.no_plan",
+        kind: StringKind::Status,
+        role: None,
+        template: "no plan is in force — the run has no session to be read against",
+    },
+    Entry {
+        id: "status.judgement.no_session",
+        kind: StringKind::Status,
+        role: None,
+        template: "the plan holds no session on this day — the run has nothing to be read against",
+    },
+    Entry {
+        id: "status.judgement.no_hr",
+        kind: StringKind::Status,
+        role: None,
+        template: "no heart rate on the run — the heart-rate checks have no value",
     },
 ];
 

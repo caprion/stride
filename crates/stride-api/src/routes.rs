@@ -22,6 +22,7 @@ pub mod export;
 pub mod film;
 pub mod heatmap;
 pub mod insight;
+pub mod judgement;
 pub mod load;
 pub mod measures;
 pub mod norwegian;

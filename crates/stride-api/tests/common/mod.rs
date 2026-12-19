@@ -193,6 +193,39 @@ impl Harness {
         block_id
     }
 
+    /// Write a plan block with no sessions of its own.
+    ///
+    /// The block is the plan's own, and its sessions are written one by
+    /// one — so a test can give a session its own pace band or its own
+    /// shape.
+    pub fn write_plan_block(&self, name: &str, source: &str, start_date: &str) -> i64 {
+        let block = NewPlanBlock {
+            name: name.to_string(),
+            source: source.to_string(),
+            start_date: start_date.to_string(),
+            end_date: None,
+            goal: None,
+            status: "active".to_string(),
+            notes: None,
+            created_at: instant(),
+        };
+        match self.store.upsert_plan_block(&block) {
+            Ok(id) => id,
+            Err(_) => panic!("the plan block could not be written"),
+        }
+    }
+
+    /// Write one session of a plan.
+    ///
+    /// The session's own pace band and its shape are additional: a
+    /// session may carry either, both or neither.
+    pub fn write_plan_session(&self, planned: NewPlanSession) -> i64 {
+        match self.store.upsert_plan_session(&planned) {
+            Ok(id) => id,
+            Err(error) => panic!("the plan session could not be written: {error}"),
+        }
+    }
+
     /// Call a route and read the body.
     pub fn get(&self, path: &str) -> Value {
         let answer = self.router.call("GET", path, None);

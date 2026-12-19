@@ -451,6 +451,11 @@
     { "id": "compression.missing.too_far_apart", "kind": "status", "role": null, "template": "the two races are more than two years apart — the app has no age and no season, so it cannot compare them" },
     { "id": "compression.missing.no_prediction", "kind": "status", "role": null, "template": "the rig's own relations cannot read a time at that distance" },
     { "id": "value.seconds_difference", "kind": "statement", "role": null, "template": "{sign}{value} s" },
-    { "id": "value.vdot_difference", "kind": "statement", "role": null, "template": "{sign}{value} VDOT points" }
+    { "id": "value.vdot_difference", "kind": "statement", "role": null, "template": "{sign}{value} VDOT points" },
+    { "id": "statement.judgement.distance", "kind": "statement", "role": null, "template": "{actual} against the plan's {target} target" },
+    { "id": "statement.judgement.repetitions", "kind": "statement", "role": null, "template": "the {count} repetitions ran {from} to {to}, {gap} /km apart" },
+    { "id": "status.judgement.no_plan", "kind": "status", "role": null, "template": "no plan is in force — the run has no session to be read against" },
+    { "id": "status.judgement.no_session", "kind": "status", "role": null, "template": "the plan holds no session on this day — the run has nothing to be read against" },
+    { "id": "status.judgement.no_hr", "kind": "status", "role": null, "template": "no heart rate on the run — the heart-rate checks have no value" }
   ]
 }
