@@ -3381,6 +3381,49 @@ the sentences the answer carries ·
 `frontend/src/lib/types.ts` — the app's copy of the shape, and no screen ·
 `android/.../PhoneRoutes.kt` — the phone's copy of the frozen route table.
 
+### Amendment — the method's own books, and what they can judge (2026-12-19)
+
+Two books are now on the machine, and the rig's judgements read them.
+
+**James Copeland**, *Norwegian Singles Method: Subthreshold Running Kept
+Simple* (2025), is **the source** of the community guide at
+norwegiansingles.run that `norwegian.rs` was written from. **Brad Culp**,
+*Norwegian Method* (2024), is the history and the principles of the method.
+The readings are in `exploration/norwegian-method-books.md`, with the page
+each principle is printed on.
+
+**Marius Bakken's book is not on the machine.** *LØPING!* and *The
+Norwegian Method Applied* are known only through the publisher's preview
+and two coaches' readings, so every number that comes from Bakken is a
+**reading of a book we do not hold**, and it is labelled as one. The rule
+the rig follows: **a quotation cites the book it came from**, and a rule
+the rig cannot quote is read from a source we hold or not stated at all.
+
+**What the books add to the judgement.**
+
+*Copeland's heart-rate guardrail* (ch. 2, pp. 80–81): the **pattern** is
+judged — the first repetition's heart rate, the last one's, and the gap
+between them — and the guardrail's own number is **named as missing**,
+because it is a rule about the lactate threshold heart rate and the rig has
+no LTHR. The athlete's own threshold choice is a different rule, and two
+rules are never merged.
+
+*Culp's zone split* (ch. 6, p. 61): the athlete's **own** split of the
+week's running time, in their own heart-rate bands, is printed **beside**
+the Norwegian model's own split, in its own lactate zones. Two models side
+by side, the gap between them a fact about two models, and never merged.
+
+**The files it touches.** `exploration/norwegian-method-books.md` — the
+readings ·
+`crates/stride-core/src/norwegian.rs` — the books' citations and the
+model's own split ·
+`crates/stride-core/src/judgement.rs` — the two new readings ·
+`crates/stride-core/src/strings.rs` and `crates/stride-core/strings.json` —
+the sentences the readings carry ·
+`crates/stride-api/src/routes/judgement.rs` — the week's own bands ·
+`docs/judgement.md` and `docs/contract/api-paths.md` — the lenses and
+where they are printed.
+
 ### Amendment — the plan session carries its shape (2026-12-16)
 
 The frozen schema gains **five columns** on `plan_sessions`, and **the

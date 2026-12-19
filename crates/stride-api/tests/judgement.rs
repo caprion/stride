@@ -212,6 +212,45 @@ fn a_day_the_plan_says_nothing_about_is_not_a_judgement() {
 }
 
 #[test]
+fn the_athlete_s_own_split_is_printed_beside_the_model_s_own() {
+    let harness = common::Harness::empty("judgement-split");
+    harness.write_race(common::race());
+    harness.write_zone_model(common::zone_model());
+    let block = harness.write_plan_block("the 10K block", "prescribed", "2026-05-11");
+    harness.write_plan_session(session(block, "2026-05-12", "easy", Some(8_000.0), None));
+    // The run's own file: the heart-rate samples the zone time is
+    // measured from.
+    let id = harness.write_run(common::run_with_fit(
+        "an-easy-run",
+        "2026-05-12",
+        "real_garmin_run.fit",
+    ));
+
+    let body = harness.ok_get(&format!("/activities/{id}/judgement"));
+    let commentary = body["commentary"].as_array().expect("the commentary");
+    // The athlete's own split, in their own bands.
+    let own = commentary
+        .iter()
+        .find(|line| {
+            line["sentence"]
+                .as_str()
+                .unwrap_or_default()
+                .contains("the week's running time")
+        })
+        .expect("the athlete's own split");
+    assert!(own["sentence"].as_str().unwrap_or_default().contains("Z1"));
+    // The model's own split, with the book's own citation.
+    let model = commentary
+        .iter()
+        .find(|line| line["cite"] == "Norwegian Method, ch. 6 (p. 61)")
+        .expect("the model's own split");
+    assert!(model["sentence"]
+        .as_str()
+        .unwrap_or_default()
+        .contains("zone 3"));
+}
+
+#[test]
 fn a_run_that_is_not_there_is_not_found() {
     let harness = common::Harness::empty("judgement-missing-run");
     let answer = harness

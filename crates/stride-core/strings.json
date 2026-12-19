@@ -455,6 +455,10 @@
     { "id": "statement.judgement.distance", "kind": "statement", "role": null, "template": "{actual} against the plan's {target} target" },
     { "id": "statement.judgement.repetitions", "kind": "statement", "role": null, "template": "the {count} repetitions ran {from} to {to}, {gap} /km apart" },
     { "id": "status.judgement.no_plan", "kind": "status", "role": null, "template": "no plan is in force — the run has no session to be read against" },
+    { "id": "statement.judgement.repetition_hr", "kind": "statement", "role": null, "template": "the repetitions ran from {first} to {last}, {gap} bpm apart" },
+    { "id": "statement.judgement.split", "kind": "statement", "role": null, "template": "the week's running time: {low} in {low_band}, {moderate} in {moderate_band}, {high} in {high_band}" },
+    { "id": "statement.judgement.split.model", "kind": "statement", "role": null, "template": "the Norwegian model's own split: roughly {low} % in zone 1, almost {moderate} % in zone 2, {high} % in zone 3" },
+    { "id": "status.judgement.no_lthr", "kind": "status", "role": null, "template": "no lactate threshold heart rate — the heart-rate guardrail has no number to read against" },
     { "id": "status.judgement.no_session", "kind": "status", "role": null, "template": "the plan holds no session on this day — the run has nothing to be read against" },
     { "id": "status.judgement.no_hr", "kind": "status", "role": null, "template": "no heart rate on the run — the heart-rate checks have no value" }
   ]
