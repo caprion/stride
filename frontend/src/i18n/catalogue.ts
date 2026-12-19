@@ -806,6 +806,16 @@ export const catalogue = {
   'plan.sources.heading': { type: 'status', text: 'Sources' },
   'plan.import': { type: 'status', text: 'Import a plan' },
   'plan.import.done': { type: 'status', text: 'The plan is imported' },
+  'plan.import.reading': { type: 'status', text: 'Reading the file' },
+  'plan.import.preview.heading': { type: 'status', text: 'What the file holds' },
+  'plan.import.preview.name': { type: 'status', text: 'The name of the plan' },
+  'plan.import.preview.days': { type: 'status', text: 'The days' },
+  'plan.import.preview.sessions': { type: 'status', text: 'The sessions' },
+  'plan.import.preview.kinds': { type: 'status', text: 'The kinds' },
+  'plan.import.preview.shifted': { type: 'status', text: 'The plan moved onto' },
+  'plan.import.preview.week': { type: 'status', text: 'The first week' },
+  'plan.import.confirm': { type: 'status', text: 'Import the plan' },
+  'plan.import.dismiss': { type: 'status', text: 'Not now' },
   'plan.days.actual': { type: 'status', text: '{distance} run' },
 
   // --------------------------------------------------------- activity

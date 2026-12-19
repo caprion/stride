@@ -19,7 +19,7 @@ somebody else uses it.
 | **One rig per athlete, or one for several?** | **One rig per athlete.** The trust model, the key and the database are all singular by construction, and the contract's own voice is singular. A second athlete gets a second rig — a second data directory, a second service and a second tailnet address — and the athlete's own Garmin key enters through the app, not through Key Vault. |
 | **What happens before there is any data?** | The app opens on Today with a card that names the **four things only the athlete can give it** — a race, a threshold, the heart rates, a programme — side by side, unranked, each one optional, each with the place it is entered. **The app refuses nothing.** Every dependent answer is already a *no value with a reason* (`pace.missing.race`, `threshold.missing.*`, `statement.plan.adoption.none`), and the first run's job is to name the doors, not to gate them. |
 | **The threshold, set by the athlete?** | Four candidates, one choice, dated. The candidate that **could not** be made before this change is **from a race** — the app had no door for a race; only the rig's own page had one. The book's **30-minute field test** stays a *named published alternative* and is not computed (one rule per candidate, D19.1); the **talk test** is not a threshold input at all — it is advice-shaped, and it cannot produce a number a candidate could carry. A new choice changes what is in force now and rewrites nothing: an adopted plan keeps the number it was paced with and says so. |
-| **"Upload their data"?** | Two different things. **Their plan** is imported by the reader (markdown, CSV, JSON, Garmin's own CSV) — and what is missing for a stranger's file is a **preview**, a **refusal the athlete can read**, and the **naming of the block**. **Their activities** can honestly mean two things: the **bounded, resumable Garmin sync** (repeated pulls, not one action), and **FIT files the athlete already has** (the corpus reads vendor exports too). It cannot mean *another service's copy of the athlete*, and the Strava API path is not built — its credentials are provisioned and no route reads them. |
+| **"Upload their data"?** | Two different things. **Their plan** is imported by the reader (markdown, CSV, JSON, Garmin's own CSV) — and the slice adds the three things a **stranger's** file needs: a **preview** (the same read, writing nothing), a **refusal the athlete can read** (the reader's own sentence), and the **naming of the block** (the plan's own name, else the file's name without its extension). It also fixes what the slice found: **the app could not import a plan at all** — it sent the file in a shape the route does not read. **Their activities** can honestly mean two things: the **bounded, resumable Garmin sync** (repeated pulls, not one action), and **FIT files the athlete already has** (the corpus reads vendor exports too). It cannot mean *another service's copy of the athlete*, and the Strava API path is not built — its credentials are provisioned and no route reads them. |
 | **What must the app never do to a stranger?** | The three scans and the voice contract, unchanged. A stranger adds one rule of their own: the second athlete's fixtures are **synthetic**, their key never enters the tree, and their rig's export carries only their own facts. |
 
 ---
@@ -297,32 +297,40 @@ race of the same distance; it holds the sessions as dated intent; and it keeps
 the session's **shape** (reps, recovery, the anchor) beside the athlete's own
 words.
 
-What is missing for a **stranger's** file — a file the rig has never seen, in
-a shape the rig may not read, written by somebody else's programme:
+What was missing for a **stranger's** file — a file the rig has never seen, in
+a shape the rig may not read, written by somebody else's programme — and what
+the second slice in §6 adds:
 
-**1. A preview before the import.** Today `POST /plan/import` reads and writes
-in one step: the athlete picks a file and the block is in the log. Nothing
-shows what was read — the block's name, its first and last day, the sessions
-and their kinds, the shift onto the race week — before it lands. For a plan
-the rig has never seen, the preview is the difference between *importing a
-plan* and *importing a stranger's guess at one*. The preview is a **read-only
-second pass over the same reader**: it writes nothing, and it is the same
-code path, so the preview and the import cannot disagree.
+**1. A preview before the import.** Before this change `POST /plan/import`
+read and wrote in one step: the athlete picked a file and the block was in
+the log. Nothing showed what was read — the block's name, its first and last
+day, the sessions and their kinds, the shift onto the race week — before it
+landed. For a plan the rig has never seen, the preview is the difference
+between *importing a plan* and *importing a stranger's guess at one*. The
+preview is a **read-only second pass over the same reader**: it writes
+nothing, and it is the same code path, so the preview and the import cannot
+disagree. **Shipped.**
 
-**2. A refusal the athlete can read.** The reader already refuses well: *the
+**2. A refusal the athlete can read.** The reader already refused well: *the
 markdown plan could not be read: line 3 has no date* — the refusal says where
 the reading stopped, and the api's own voice test lints every sentence in the
-crate. But the **app throws that sentence away** and shows a generic *the
+crate. But the **app threw that sentence away** and showed a generic *the
 import failed*. The reason is the most useful thing in a refusal, and it is
-already written. It should be shown.
+already written. It should be shown. **Shipped.**
 
-**3. The naming of the block.** Today the name is the first of: the `name` in
-the request body, the plan's own name from the file, the **file name**, or
+**3. The naming of the block.** The name was the first of: the `name` in the
+request body, the plan's own name from the file, the **file name**, or
 *"Imported plan"*. A stranger's file usually carries no name of its own, and
 its file name may be `plan_v3_final(2).csv`. The block's name should be **the
 plan's own name when the file carries one, else the file's name without its
 extension** — and the preview is where the athlete sees the name and can
-change it before the block lands.
+change it before the block lands. **Shipped.**
+
+**4. And the app could not import a plan at all.** The finding that changed
+the slice: the app sent the file as base64 under `file`, while the route
+reads the plan's own **text** under `content`. Every import the app
+attempted was refused with *the import has no plan in it*. The app now sends
+what the route reads, and the reader is reached at all.
 
 ### 4.2 Their existing activities
 
@@ -436,6 +444,22 @@ and the place it is entered are the app's chrome; **what is in force behind a
 door is the core's own wording** — the threshold's value, the declaration's
 rates, the plan's source line — so the card states facts and never invents
 one.
+
+### Slice C — the plan import: read, then write
+
+**C1 · The app sends what the route reads.** The file's own text and its
+name; the route reads the format from the file's name. The app holds no copy
+of the reader.
+
+**C2 · The preview.** A read-only pass over the same reader: the block's
+name, its days, the kinds the file holds and its first seven days, and
+**nothing written**. The preview is where the athlete names the block.
+
+**C3 · The refusal, shown.** The reader's own sentence — where the reading
+stopped — instead of a generic failure.
+
+**C4 · The name.** The plan's own name, else the file's name without its
+extension.
 
 ### What the slice does not do
 

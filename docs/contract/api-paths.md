@@ -201,7 +201,7 @@ Two rules hold for every shape below.
 | `/insights/heatmap` | `generated_at`, `date`, `runs`, `runs_outside`, `more_runs`, `cell_size: RenderedValue \| null`, `cells: {x, y, south, west, north, east, runs}[]`, `extent: {south, west, north, east} \| null`, `unavailable: string \| null` |
 | `/auth/status` | `connected`, `method`, `key_source`, `key_last4`, `last_sync_at`, `generated_at` |
 | `/auth/garmin/fit-import` | `imported`, `duplicate`, `activity_id`, `date`, `distance`, `generated_at` |
-| `/plan/import` | `imported`, `block_id`, `sessions`, `generated_at` |
+| `/plan/import` | `imported`, `block_id`, `sessions`, `preview`, `generated_at` |
 | `/compare` | `basis_text`, `metrics: {key, label_key, a, b, delta}[]`, `a: CompareRun`, `b: CompareRun`, `series: {a: {offset_s, pace, heart_rate}[], b: …}` |
 | `/compare/candidates` | a list of `{id, label, date, distance}` |
 | `/sync/status` | `last_sync_at: string \| null`, `last_error: string \| null`, `activity_count: number`, `cursor`, `pulled`, `skipped`, `deleted`, `more_pending: boolean`, `history: {activities, wellness} \| null` |
@@ -221,7 +221,7 @@ other**: a contract that is not checked is a document, not a gate.
 
 The routes the app does not read — `/physiology/{daily,hrv,latest,sources}`,
 `/stats/*`, `/plan/{current,today,blocks,sources,adherence,results}`,
-`/fitness/trends`, `/insights/chips`, `/athlete/races`, `/health/daily`,
+`/fitness/trends`, `/insights/chips`, `/health/daily`,
 `/sync/{runs,history,settings}` and `/auth/garmin/logout` —
 are the router's own, and they are written down in
 `crates/stride-api/src/dto.rs`. They follow the same two rules: a domain
@@ -239,10 +239,17 @@ landed: the app now reads `/insights/{paces,pacing-curve,threshold,stimulus}`
 — the ladder, the cost curve, the threshold and the ledger — and
 `/plan/bases` and `/plan/adopt`, the adoption and the plan in force, and it
 makes the threshold's choice through `/athlete/threshold`. **`/athlete/races`
-stays on the list**: the race is typed on the rig's own page, and the write
-goes through the same route. **No route changed** again — the table above is
+stayed on the list**: the race was typed on the rig's own page, and the write
+went through the same route. **No route changed** again — the table above is
 the table, and what was corrected is the prose about which of its routes the
 app reads.
+
+The list was corrected once more on 2026-12-19, when the app gained the race
+door: the app now reads `/athlete/races` and writes through it, because the
+race is one of the four things only the athlete can give it and the rig's own
+page — the *host's* face, and it is not on the phone — was the only place it
+could be typed. **No route changed**: the route was already there, and the
+answer gained the closed list of labels beside the races.
 
 Each non-null sync history resource has `target_from`, nullable `checked_from`,
 nullable `checked_to` and nullable `next_date`. These describe one contiguous
@@ -802,6 +809,55 @@ The answer names the basis it used in `bands_basis` (`kind`: `declared` or
 `watch`; `label`; `source`; `dated_on`), and `model` carries the watch's
 own model as the other fact. **The two are never mixed inside one
 answer**, and the same rule holds for the ledger's own zone time.
+
+### The plan import
+
+`POST /plan/import` reads a plan and writes it as a block. It takes either a
+**file** — the plan's own text, with the format named in the request or read
+from the file's name — or a **plan the athlete typed** (the `sessions`
+array).
+
+| field | what it carries |
+|---|---|
+| `imported` | whether the block was written |
+| `block_id` | the block that was written; `null` when nothing was written |
+| `sessions` | how many sessions the plan holds |
+| `preview` | what the reader found: the block's own facts and its first seven days |
+| `generated_at` | when this answer was produced |
+
+#### The preview writes nothing
+
+A request with **`preview: true`** is **the same read** and writes nothing:
+the answer carries the preview, `imported` is `false` and `block_id` is
+`null`. The preview and the import cannot disagree, because they are the
+same read — and the athlete sees a file the rig has never seen before it
+lands in the log.
+
+| field | what it carries |
+|---|---|
+| `name` | the block's name, as it would be written |
+| `start_date` · `end_date` | the block's first day, and its last day when the plan carries one |
+| `goal` | the block's own goal, when the plan carries one |
+| `sessions` | how many sessions the plan holds |
+| `kinds` | the kinds the plan holds, in the order they appear — **the file's own words**, never a kind the reader gave it |
+| `shifted` | whether the block moved onto the athlete's own calendar |
+| `anchor` | the day the block was anchored on |
+| `week` | the block's first seven days: each session's `date`, `session_type`, `title` and `target` |
+
+#### The name of the block
+
+The block is named by the **plan's own name** when the file carries one, then
+by the **file's name without its extension** (`plan_v3(2).csv` is
+`plan_v3(2)`), and only then by a default. The preview is where the athlete
+sees the name and changes it before the block lands.
+
+#### What is refused
+
+* a file the reader cannot read — the refusal says **where the reading
+  stopped** ("the plan could not be read: line 3 has no date"), and nothing
+  is written;
+* a format the app does not know;
+* a plan with no sessions in it.
 
 ### The plan's bases
 

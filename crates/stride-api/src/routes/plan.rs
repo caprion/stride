@@ -34,8 +34,8 @@ use stride_store::{NewPlanBlock, NewPlanSession};
 
 use crate::dto::{
     AdherenceWeek, AdoptionInsight, AdoptionWritten, Counts, CurrentPlan, PlanAdherence, PlanBlock,
-    PlanBlocks, PlanImport, PlanResult, PlanResults, PlanSession, PlanSource, PlanSources,
-    PlanToday, PlanWeek,
+    PlanBlocks, PlanImport, PlanPreview, PlanPreviewSession, PlanResult, PlanResults, PlanSession,
+    PlanSource, PlanSources, PlanToday, PlanWeek,
 };
 use crate::error::{ApiError, ApiResult};
 use crate::plan;
@@ -353,14 +353,35 @@ pub fn import(api: &Api, request: &Request) -> ApiResult<Value> {
         None => return Err(ApiError::bad_request("the import has no plan in it")),
     };
 
-    let (sessions, source, name, start_date, end_date, goal) = read_plan(api, &body)?;
+    // **The preview is the same read, and it writes nothing.** The athlete
+    // sees what the reader found — the block's name, its days, the kinds it
+    // holds and its first week — before the block lands, so a file the rig
+    // has never seen is never a surprise.
+    let preview_only = body
+        .get("preview")
+        .and_then(|value| value.as_bool())
+        .unwrap_or(false);
+
+    let read = read_plan(api, &body)?;
+    let preview = preview_of(&read);
+
+    if preview_only {
+        let response = PlanImport {
+            imported: false,
+            block_id: None,
+            sessions: read.sessions.len(),
+            preview: Some(preview),
+            generated_at: api.generated_at(),
+        };
+        return ok(&response);
+    }
 
     let block = NewPlanBlock {
-        name: name.clone(),
-        source: source.to_string(),
-        start_date: start_date.clone(),
-        end_date: end_date.clone(),
-        goal: goal.clone(),
+        name: read.name.clone(),
+        source: read.source.to_string(),
+        start_date: read.start_date.clone(),
+        end_date: read.end_date.clone(),
+        goal: read.goal.clone(),
         status: plan_status::ACTIVE.to_string(),
         notes: None,
         created_at: api.now(),
@@ -371,7 +392,7 @@ pub fn import(api: &Api, request: &Request) -> ApiResult<Value> {
         .map_err(|error| api.store_error("the plan could not be written", &error))?;
 
     let mut written = 0usize;
-    for session in sessions.iter() {
+    for session in read.sessions.iter() {
         let planned = NewPlanSession {
             block_id,
             date: session.date.to_iso(),
@@ -395,6 +416,7 @@ pub fn import(api: &Api, request: &Request) -> ApiResult<Value> {
         imported: true,
         block_id: Some(block_id),
         sessions: written,
+        preview: Some(preview),
         generated_at: api.generated_at(),
     };
     ok(&response)
@@ -459,17 +481,103 @@ fn block_of(active: &plan::ActivePlan) -> PlanBlock {
 /// The sessions are read whole before anything is written: a plan that
 /// cannot be read changes nothing.
 #[allow(clippy::type_complexity)]
-fn read_plan(
-    api: &Api,
-    body: &serde_json::Value,
-) -> ApiResult<(
-    Vec<FileSession>,
-    &'static str,
-    String,
-    String,
-    Option<String>,
-    Option<String>,
-)> {
+/// A plan, as the reader read it.
+///
+/// **The preview and the import read the same thing.** The read happens
+/// once, and both answers are made from it, so the preview cannot promise
+/// something the import will not do.
+struct ReadPlan {
+    /// The sessions, on the athlete's own calendar.
+    sessions: Vec<FileSession>,
+    /// Where the plan came from: `prescribed` or `typed`.
+    source: &'static str,
+    /// The block's name.
+    name: String,
+    /// The block's first day.
+    start_date: String,
+    /// The block's last day, when the plan carries one.
+    end_date: Option<String>,
+    /// The block's own goal, when the plan carries one.
+    goal: Option<String>,
+    /// The shift the block was given, when it moved.
+    shift: Option<planfile::Shift>,
+    /// The day the block was anchored on.
+    anchor: planfile::Anchor,
+}
+
+/// The preview: what the reader found, before anything is written.
+///
+/// **The block's own facts and its first seven days.** A file the rig has
+/// never seen is a stranger's plan, and the athlete sees what the reader
+/// made of it before it lands in the log.
+fn preview_of(read: &ReadPlan) -> PlanPreview {
+    // The kinds the file holds, in the order they appear: the file's own
+    // words, never a kind the reader gave it.
+    let mut kinds: Vec<String> = Vec::new();
+    for session in read.sessions.iter() {
+        if !kinds.contains(&session.session_type) {
+            kinds.push(session.session_type.clone());
+        }
+    }
+
+    // The block's first seven days: the days the reader found in the
+    // block's first week.
+    let first = read
+        .sessions
+        .iter()
+        .map(|session| session.date)
+        .min()
+        .map(|date| date.to_iso());
+    let week: Vec<PlanPreviewSession> = read
+        .sessions
+        .iter()
+        .filter(|session| match &first {
+            Some(first) => {
+                let first = core_date(first).ok();
+                match first {
+                    Some(first) => session.date >= first && session.date <= first.add_days(6),
+                    None => false,
+                }
+            }
+            None => false,
+        })
+        .map(|session| PlanPreviewSession {
+            date: session.date.to_iso(),
+            session_type: session.session_type.clone(),
+            title: session.title.clone(),
+            target: render::distance(session.target_distance_m),
+        })
+        .collect();
+
+    let anchor = match read.anchor {
+        planfile::Anchor::Race(date) | planfile::Anchor::Start(date) => Some(date.to_iso()),
+    };
+
+    PlanPreview {
+        name: read.name.clone(),
+        start_date: read.start_date.clone(),
+        end_date: read.end_date.clone(),
+        goal: read.goal.clone(),
+        sessions: read.sessions.len(),
+        kinds,
+        shifted: read.shift.is_some(),
+        anchor,
+        week,
+    }
+}
+
+/// A file's name without its extension.
+///
+/// `plan_v3(2).csv` is `plan_v3(2)`. A name with no extension is the name
+/// itself, and a name that is only an extension has no name left.
+fn name_without_extension(name: &str) -> String {
+    match name.rsplit_once('.') {
+        Some((stem, extension)) if !extension.is_empty() && !stem.is_empty() => stem.to_string(),
+        _ => name.to_string(),
+    }
+}
+
+fn read_plan(api: &Api, body: &serde_json::Value) -> ApiResult<ReadPlan> {
     let today = super::today(api)?;
     let content = body
         .get("content")
@@ -519,6 +627,12 @@ fn read_plan(
                         .and_then(|value| value.as_str())
                         .map(|text| text.trim().to_string())
                         .filter(|text| !text.is_empty())
+                        // **The file's name without its extension.** A
+                        // stranger's file is often named `plan_v3(2).csv`,
+                        // and the extension is not part of the plan's
+                        // name.
+                        .map(|text| name_without_extension(&text))
+                        .filter(|text| !text.is_empty())
                 })
                 .unwrap_or_else(|| "Imported plan".to_string());
             let first = sessions.iter().map(|session| session.date).min();
@@ -557,7 +671,16 @@ fn read_plan(
                     .map(|text| text.trim().to_string())
                     .filter(|text| !text.is_empty())
             });
-            Ok((sessions, plan_source::PRESCRIBED, name, start, end, goal))
+            Ok(ReadPlan {
+                sessions,
+                source: plan_source::PRESCRIBED,
+                name,
+                start_date: start,
+                end_date: end,
+                goal,
+                shift: shifted,
+                anchor,
+            })
         }
         // A plan the athlete typed in.
         None => {
@@ -636,7 +759,16 @@ fn read_plan(
                 .and_then(|value| value.as_str())
                 .map(|text| text.trim().to_string())
                 .filter(|text| !text.is_empty());
-            Ok((read, plan_source::TYPED, name, start, end, goal))
+            Ok(ReadPlan {
+                sessions: read,
+                source: plan_source::TYPED,
+                name,
+                start_date: start,
+                end_date: end,
+                goal,
+                shift: None,
+                anchor: planfile::Anchor::Start(today),
+            })
         }
     }
 }

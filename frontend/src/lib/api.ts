@@ -381,7 +381,21 @@ export const api = {
   planSources: () => get<unknown>(ROUTES.planSources),
   planAdherence: () => get<PlanAdherence>(ROUTES.planAdherence),
   planResults: () => get<unknown>(ROUTES.planResults),
-  planImport: (payload: unknown) => post<PlanImportResult>(ROUTES.planImport, payload),
+  /**
+   * Import a plan — or preview one.
+   *
+   * **The file travels as its own text**, and the route reads the format
+   * from the file's name. `preview: true` asks the route to read the file
+   * and answer with what it found **without writing anything**, so the
+   * preview and the import are the same read.
+   */
+  planImport: (payload: {
+    content?: string
+    format?: string
+    file_name?: string
+    name?: string
+    preview?: boolean
+  }) => post<PlanImportResult>(ROUTES.planImport, payload),
 
   /** Today's readout. */
   insightsToday: () => get<TodayInsight>(ROUTES.insightsToday),
