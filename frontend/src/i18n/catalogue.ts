@@ -344,6 +344,16 @@ export const catalogue = {
   'progress.wall.habit.streak': { type: 'status', text: '{count} days in a row' },
   'progress.wall.habit.eddington': { type: 'status', text: '{n} km on at least {n} days' },
   'progress.wall.pace.heading': { type: 'status', text: 'The pace' },
+  'progress.pace.table.zone': { type: 'status', text: 'Zone' },
+  'progress.pace.table.pace': { type: 'status', text: 'Pace' },
+  'progress.pace.table.share': { type: 'status', text: 'Of threshold speed' },
+  'progress.pace.table.ladder.heading': { type: 'status', text: 'Pfitzinger training paces' },
+  'progress.pace.table.ladder.source': {
+    type: 'status',
+    text: 'Each pace is the method\u2019s own rule, with the chapter it comes from.',
+  },
+  'progress.pace.table.hard.heading': { type: 'status', text: '80/20 hard-session paces' },
+  'progress.pace.table.avoided': { type: 'status', text: 'avoid zone' },
   'progress.wall.pace.weeks': { type: 'status', text: '{n} weeks' },
   'progress.wall.pace.note': {
     type: 'status',

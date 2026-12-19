@@ -25,7 +25,9 @@
 use serde_json::Value;
 use stride_core::training_paces::{Anchor, HeartRateBand, HeartRateValue, Rung, RungKind};
 
-use crate::dto::{HeartRateRow, PacesInsight, RuleRow, RungRow};
+use crate::dto::{
+    HardSessionRow, HardSessionZoneRow, HeartRateRow, PacesInsight, RuleRow, RungRow,
+};
 use crate::error::ApiResult;
 use crate::router::Request;
 use crate::state::Api;
@@ -50,6 +52,27 @@ pub fn paces(api: &Api, request: &Request) -> ApiResult<Value> {
     // numbers under it.
     let norwegian = super::norwegian::norwegian(api, &facts, &window)?;
 
+    // The hard-session bands: the polarised scale, resolved against the
+    // athlete's own threshold band. **The threshold is the anchor** — the
+    // ladder's own threshold rung — and a ladder with no threshold leaves
+    // the zones with their shares and no paces.
+    let threshold = ladder
+        .rung(stride_core::training_paces::RungKind::LactateThreshold)
+        .and_then(|rung| rung.pace.band());
+    let scale = HardSessionRow {
+        source: stride_core::hard_session::SOURCE.to_string(),
+        zones: stride_core::hard_session::bands(threshold.as_ref())
+            .into_iter()
+            .map(|zone| HardSessionZoneRow {
+                key: zone.key.to_string(),
+                label: zone.label.to_string(),
+                share: zone.share,
+                avoided: zone.avoided,
+                pace: zone.pace.as_ref().map(super::pace_band_row),
+            })
+            .collect(),
+    };
+
     let answer = PacesInsight {
         generated_at: api.generated_at(),
         date: today.to_iso(),
@@ -61,6 +84,7 @@ pub fn paces(api: &Api, request: &Request) -> ApiResult<Value> {
         equivalents: super::equivalents_of(&ladder),
         rungs: ladder.rungs.iter().map(rung_row).collect(),
         norwegian,
+        hard_session: scale,
         unavailable: if ladder.vdot.is_some() {
             None
         } else {
