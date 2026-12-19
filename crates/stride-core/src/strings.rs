@@ -185,7 +185,7 @@ pub struct Entry {
 /// **A static, not a const**: the catalogue has grown past the size at
 /// which a const array is copied wherever it is named, and a static is
 /// named in place.
-pub static CATALOGUE: [Entry; 449] = [
+pub static CATALOGUE: [Entry; 453] = [
     // The vitals.
     Entry {
         id: "vital.rest.label",
@@ -3113,6 +3113,30 @@ pub static CATALOGUE: [Entry; 449] = [
         kind: StringKind::Status,
         role: None,
         template: "no plan is in force — the run has no session to be read against",
+    },
+    Entry {
+        id: "statement.judgement.repetition_hr",
+        kind: StringKind::Statement,
+        role: None,
+        template: "the repetitions ran from {first} to {last}, {gap} bpm apart",
+    },
+    Entry {
+        id: "statement.judgement.split",
+        kind: StringKind::Statement,
+        role: None,
+        template: "the week's running time: {low} in {low_band}, {moderate} in {moderate_band}, {high} in {high_band}",
+    },
+    Entry {
+        id: "statement.judgement.split.model",
+        kind: StringKind::Statement,
+        role: None,
+        template: "the Norwegian model's own split: roughly {low} % in zone 1, almost {moderate} % in zone 2, {high} % in zone 3",
+    },
+    Entry {
+        id: "status.judgement.no_lthr",
+        kind: StringKind::Status,
+        role: None,
+        template: "no lactate threshold heart rate — the heart-rate guardrail has no number to read against",
     },
     Entry {
         id: "status.judgement.no_session",

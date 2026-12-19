@@ -127,8 +127,11 @@ from and where that lens is printed:
 | the plan | "12.8 km against the plan's 12 km target" | the plan's week |
 | the guide | "the guide's table for 3 min: 12-15k race pace — 5:37-5:41 /km" | Norwegian Singles §2.2 |
 | the guide | "the 5 repetitions ran 5:48 to 5:57, 9 /km apart" | Norwegian Singles §2.2 |
+| the guide | "the repetitions ran from 145 bpm to 163 bpm, 18 bpm apart" | *Norwegian Singles Method*, ch. 2 (pp. 80–81) |
 | the method | "The guide's easy-day cap, at 70 % of your own maximum heart rate: below 128 bpm." | Norwegian Singles §1.3 |
+| the method | "the Norwegian model's own split: roughly 70 % in zone 1, almost 30 % in zone 2, 1-2 % in zone 3" | *Norwegian Method*, ch. 6 (p. 61) |
 | the week | "38.4 km against the plan's 42 km" | the plan's week |
+| the week | "the week's running time: 71.3 % in Z1–Z2 low, 27.7 % in Z3 moderate, 1.0 % in Z4–Z5 high" | the zone model in force on the run's day |
 
 **The lenses never merge.** Each line is one model's own reading. When two
 of them disagree — and the method's own tables do disagree, which is why
@@ -168,6 +171,62 @@ payload carries no plan.
 
 ---
 
+## 3a · The sources the rig reads
+
+The rig's sentences come from sources, and every source is named beside
+the line it produced. Three of them matter here:
+
+| source | what it is | what the rig takes from it |
+|---|---|---|
+| **Norwegian Singles** (the community guide at norwegiansingles.run) | a **summary** of the method, read by the rig on 12 December 2026 | the **wording** of the six rules the rig quotes |
+| **James Copeland**, *Norwegian Singles Method: Subthreshold Running Kept Simple* (2025) | the **book the summary is of** — on the machine since 19 December 2026 | the **substance**: the pace table (Table 1.3, p. 77), the heart-rate guardrail (pp. 80–81), the first-repetition rule (p. 80), the easy-day cap (p. 119) |
+| **Brad Culp**, *Norwegian Method* (2024) | the **history and the principles** of the method | the Norwegian model's own **zone split** — roughly 70 % easy, almost 30 % moderate, 1–2 % hard (ch. 6, p. 61) — and the gray-zone observation (pp. 62–63) |
+
+**Marius Bakken's own book is not on the machine.** *LØPING!* and *The
+Norwegian Method Applied* are known only through the publisher's preview,
+the author's published articles and two coaches' readings, so every number
+that comes from Bakken in this repo is a **reading of a book we do not
+hold** — and it is labelled as one. The rule the rig follows is simple: a
+**quotation cites the book it came from**, and a rule the rig cannot quote
+is either read from a source we hold or not stated at all.
+
+The readings themselves are in
+[`exploration/norwegian-method-books.md`](../exploration/norwegian-method-books.md).
+
+### What the books add to the judgement
+
+**Copeland's heart-rate guardrail** (ch. 2, pp. 80–81) is the sharpest
+thing either book gives for the session the sample was about:
+
+> *"you should not regularly exceed your LTHR during these workouts"* (p. 80)
+>
+> *"if your HR is approximately 10–15 beats per minute below LTHR on the
+> first rep, it's typically a good sign that you'll stay under LTHR by the
+> final rep"* (p. 80)
+
+The **pattern** is judgeable without any threshold: the first repetition's
+heart rate, the last one's, and the gap between them. The **guardrail** is
+not: it is a rule about the *lactate threshold heart rate*, and the rig has
+no LTHR — the athlete's own threshold choice (the watch's model, a race, a
+field test or a typed number) is a different rule, and the rig never merges
+two rules. So the rig states the pattern and **names the missing number**:
+*"no lactate threshold heart rate — the heart-rate guardrail has no number
+to read against"*.
+
+**Culp's zone split** (ch. 6, p. 61) is the sharpest thing either book
+gives for a *training* rather than a session:
+
+> *"A Norwegian model is roughly 70 percent in zone 1, almost 30 percent in
+> zone 2, and only 1–2 percent in zone 3."*
+
+The rig already measures the athlete's own time in three bands over a
+week. So the judgement prints the athlete's own split **beside** the
+model's own split — and the two are **never merged**: the athlete's bands
+are *heart-rate* bands, measured against the model in force on the day;
+the model's are *lactate* zones. Two models side by side, the gap between
+them a fact about two models, which is the pattern the rig already follows
+with its two pace models.
+
 ## 4. What the rig computes today, and what it needs
 
 ### Today
@@ -180,6 +239,8 @@ payload carries no plan.
 | the week's distance against the plan's week | the plan's sessions and the stored runs | like for like: the days that have gone on both sides |
 | the kind the run was, against the kind the plan prescribed | the classifier and the plan | the core's own reading, one reader for both surfaces |
 | the guide's row for the plan's repetition length | the plan's shape and the athlete's own race | the row is the guide's, and it is printed whether or not the run carries the repetitions |
+| the repetitions' heart rate, first to last | the watch's own steps and the run's own samples | the pattern Copeland's guardrail is read by — and the missing LTHR beside it |
+| the athlete's own split of the week's running time | the runs' own samples, against the zone model in force on each day | in the athlete's own bands, beside the model's own split |
 
 ### What the repetition-level facts need
 
@@ -217,6 +278,10 @@ side.**
 
 * the **lactate number** and the **talk test** — the guide says itself
   that the bands are estimates, not proof, and no watch records either;
+* the **lactate threshold heart rate** — Copeland's guardrail is a rule
+  about it (the Friel test), and the rig has no LTHR: the athlete's own
+  threshold choice is a different rule, and two rules are never merged.
+  The pattern is stated and the number is named as missing;
 * the **athlete's perceived effort** — the rig does not store it, so it
   cannot contradict it;
 * a **population model** — every band is resolved from the athlete's own

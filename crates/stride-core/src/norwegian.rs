@@ -181,6 +181,36 @@ pub const LTHR_EARLY_MARGIN_BPM: (f64, f64) = (10.0, 15.0);
 /// It is a ceiling, not a goal — the guide's own words.
 pub const EASY_MAX_HR_SHARE: f64 = 0.70;
 
+/// Where the book's own heart-rate guardrail is printed.
+///
+/// Copeland, *Norwegian Singles Method* (2025), ch. 2, pp. 80–81: *"you
+/// should not regularly exceed your LTHR during these workouts"* and *"if
+/// your HR is approximately 10–15 beats per minute below LTHR on the first
+/// rep, it's typically a good sign that you'll stay under LTHR by the final
+/// rep"*.
+pub const CITE_GUARDRAIL: &str = "Norwegian Singles Method, ch. 2 (pp. 80–81)";
+
+/// Where the Norwegian model's own zone split is printed.
+///
+/// Culp, *Norwegian Method* (2024), ch. 6, p. 61: *"A Norwegian model is
+/// roughly 70 percent in zone 1, almost 30 percent in zone 2, and only 1–2
+/// percent in zone 3."*
+///
+/// **The model's own zones are lactate zones** — easy, moderate, hard —
+/// and they are not the athlete's watch bands. The rig prints the two side
+/// by side and never merges them.
+pub const CITE_SPLIT: &str = "Norwegian Method, ch. 6 (p. 61)";
+
+/// The Norwegian model's own share of the training in its easy zone, in
+/// per cent.
+pub const SPLIT_LOW_PERCENT: f64 = 70.0;
+/// The Norwegian model's own share of the training in its moderate zone,
+/// in per cent.
+pub const SPLIT_MODERATE_PERCENT: f64 = 30.0;
+/// The Norwegian model's own share of the training in its hard zone, in
+/// per cent: the short end and the long end.
+pub const SPLIT_HIGH_PERCENT: (f64, f64) = (1.0, 2.0);
+
 /// One repetition's band, resolved for one athlete.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RepBand {

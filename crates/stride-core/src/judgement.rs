@@ -75,7 +75,6 @@ pub const LENS_WEEK: &str = "week";
 pub const CITE_TABLE: &str = "Norwegian Singles §2.2";
 /// Where the guide's easy-day cap is printed.
 pub const CITE_EASY: &str = "Norwegian Singles §1.3";
-
 /// Where the run stands against the plan.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum State {
@@ -174,6 +173,13 @@ pub struct Input<'a> {
     pub week_planned_m: Option<f64>,
     /// The distance that was run, over the same week.
     pub week_actual_m: Option<f64>,
+    /// The week's running time in the athlete's own bands: the low band,
+    /// the moderate band and the high band, in seconds.
+    ///
+    /// **The athlete's own heart-rate bands**, and not the Norwegian
+    /// model's lactate zones: the two are printed side by side and never
+    /// merged.
+    pub week_bands: Option<[f64; 3]>,
     /// Where the plan's own numbers are printed.
     pub plan_cite: Option<String>,
     /// The kind the classifier gave the run, against the kind the plan
@@ -286,6 +292,22 @@ pub fn judge(input: &Input<'_>) -> Judgement {
                 });
             }
         }
+        // The heart rate across the repetitions: the pattern the book's
+        // own guardrail is read by.
+        //
+        // **The guardrail itself is not read here**: it is a rule about
+        // the lactate threshold heart rate, and the rig has no LTHR — the
+        // athlete's own threshold choice is a different rule, and two
+        // rules are never merged. So the pattern is stated, and the
+        // missing number is named.
+        if let Some(line) = repetition_heart_rate_line(repetitions) {
+            commentary.push(Line {
+                lens: LENS_GUIDE.to_string(),
+                sentence: line,
+                cite: norwegian::CITE_GUARDRAIL.to_string(),
+            });
+            push_missing(&mut missing, missing_text("status.judgement.no_lthr"));
+        }
         // The recovery between the repetitions, against the guide's own
         // recovery for that row.
         if let Some(row) = reading.as_ref().and_then(|reading| reading.row.as_ref()) {
@@ -355,6 +377,30 @@ pub fn judge(input: &Input<'_>) -> Judgement {
                 lens: LENS_WEEK.to_string(),
                 sentence: line,
                 cite: cite.clone(),
+            });
+        }
+    }
+
+    // The athlete's own split of the week's running time, beside the
+    // Norwegian model's own split.
+    //
+    // **Two models, side by side.** The athlete's bands are heart-rate
+    // bands, measured against the model in force on the day; the model's
+    // are lactate zones. The rig prints both and never merges them, and it
+    // never averages them.
+    if let Some(bands) = input.week_bands {
+        if let Some(line) = split_line(&bands) {
+            commentary.push(Line {
+                lens: LENS_WEEK.to_string(),
+                sentence: line,
+                cite: "the zone model in force on the run's day".to_string(),
+            });
+        }
+        if let Some(line) = model_split_line() {
+            commentary.push(Line {
+                lens: LENS_METHOD.to_string(),
+                sentence: line,
+                cite: norwegian::CITE_SPLIT.to_string(),
             });
         }
     }
@@ -604,6 +650,97 @@ fn week_check(planned_m: f64, actual_m: f64, cite: &str) -> Option<Check> {
     })
 }
 
+/// The repetitions' heart rate, from the first to the last.
+///
+/// The pattern the book's guardrail is read by: the early repetitions sit
+/// below the lactate threshold heart rate, and the later ones approach it
+/// from below. **The guardrail's number is not here** — the rig has no
+/// LTHR — so what is stated is the athlete's own pattern, and the missing
+/// number is named beside it.
+fn repetition_heart_rate_line(repetitions: &[Repetition]) -> Option<String> {
+    let first = repetitions
+        .first()
+        .and_then(|repetition| repetition.avg_heart_rate_bpm)?;
+    let last = repetitions
+        .last()
+        .and_then(|repetition| repetition.avg_heart_rate_bpm)?;
+    if !first.is_finite() || !last.is_finite() {
+        return None;
+    }
+    let first_label = units::render_heart_rate(Some(first))?;
+    let last_label = units::render_heart_rate(Some(last))?;
+    let gap = units::round_half_even(last - first, 0) as i64;
+    strings::render(
+        "statement.judgement.repetition_hr",
+        &[
+            ("first", &first_label),
+            ("last", &last_label),
+            ("gap", &gap.to_string()),
+        ],
+    )
+}
+
+/// The athlete's own split of the week's running time.
+///
+/// The shares are of the time the athlete was **in a zone**, in their own
+/// bands — the model in force on the day of the run.
+fn split_line(bands: &[f64; 3]) -> Option<String> {
+    let total: f64 = bands.iter().sum();
+    if !total.is_finite() || total <= 0.0 {
+        return None;
+    }
+    let share = |seconds: f64| -> Option<String> {
+        let percent = seconds / total * 100.0;
+        let value = units::format_decimal(units::round_half_even(percent, 1), 1);
+        strings::render("value.percent", &[("value", &value)])
+    };
+    let low = share(bands[0])?;
+    let moderate = share(bands[1])?;
+    let high = share(bands[2])?;
+    let low_label = crate::rolling::PolarisedZone::Low.label();
+    let moderate_label = crate::rolling::PolarisedZone::Moderate.label();
+    let high_label = crate::rolling::PolarisedZone::High.label();
+    strings::render(
+        "statement.judgement.split",
+        &[
+            ("low", &low),
+            ("low_band", low_label),
+            ("moderate", &moderate),
+            ("moderate_band", moderate_label),
+            ("high", &high),
+            ("high_band", high_label),
+        ],
+    )
+}
+
+/// The Norwegian model's own split, in its own zones.
+///
+/// **The model's own numbers**, printed beside the athlete's own split and
+/// never merged with it: the model's zones are lactate zones, and the
+/// athlete's are heart-rate bands.
+fn model_split_line() -> Option<String> {
+    let (short, long) = norwegian::SPLIT_HIGH_PERCENT;
+    let high = format!(
+        "{}-{}",
+        units::round_half_even(short, 0),
+        units::round_half_even(long, 0)
+    );
+    strings::render(
+        "statement.judgement.split.model",
+        &[
+            (
+                "low",
+                &units::format_decimal(norwegian::SPLIT_LOW_PERCENT, 0),
+            ),
+            (
+                "moderate",
+                &units::format_decimal(norwegian::SPLIT_MODERATE_PERCENT, 0),
+            ),
+            ("high", &high),
+        ],
+    )
+}
+
 /// The session's distance, as the commentary states it.
 fn distance_line(target_m: f64, actual_m: f64) -> Option<String> {
     let target = units::render_distance(Some(target_m))?;
@@ -795,6 +932,65 @@ mod tests {
     }
 
     #[test]
+    fn the_repetitions_heart_rate_is_stated_and_the_guardrail_s_number_is_named() {
+        let planned = a_session(SessionKind::Quality, Some(12_000.0)).unwrap();
+        let repetitions = vec![
+            Repetition {
+                index: 1,
+                duration_s: 180.0,
+                distance_m: 620.0,
+                avg_heart_rate_bpm: Some(145.0),
+                recovery_before_s: None,
+            },
+            Repetition {
+                index: 2,
+                duration_s: 180.0,
+                distance_m: 600.0,
+                avg_heart_rate_bpm: Some(163.0),
+                recovery_before_s: Some(61.0),
+            },
+        ];
+        let mut input = an_input(&planned);
+        input.repetitions = &repetitions;
+        let judgement = judge(&input);
+        let line = judgement
+            .commentary
+            .iter()
+            .find(|line| line.cite == norwegian::CITE_GUARDRAIL)
+            .expect("the guardrail's line");
+        assert!(line.sentence.contains("145 bpm"));
+        assert!(line.sentence.contains("163 bpm"));
+        assert!(line.sentence.contains("18 bpm apart"));
+        // The guardrail's own number is not on record, and the answer says
+        // so rather than inventing one.
+        assert!(judgement
+            .missing
+            .iter()
+            .any(|reason| reason.contains("lactate threshold heart rate")));
+    }
+
+    #[test]
+    fn the_athlete_s_own_split_is_printed_beside_the_model_s_own() {
+        let planned = a_session(SessionKind::Easy, Some(8_000.0)).unwrap();
+        let mut input = an_input(&planned);
+        input.week_bands = Some([7_200.0, 2_800.0, 100.0]);
+        let judgement = judge(&input);
+        let own = judgement
+            .commentary
+            .iter()
+            .find(|line| line.sentence.contains("Z1"))
+            .expect("the athlete's own split");
+        assert!(own.sentence.contains("71.3 %"));
+        let model = judgement
+            .commentary
+            .iter()
+            .find(|line| line.cite == norwegian::CITE_SPLIT)
+            .expect("the model's own split");
+        assert!(model.sentence.contains("70 %"));
+        assert!(model.sentence.contains("1-2 %"));
+    }
+
+    #[test]
     fn a_day_with_no_session_is_not_a_judgement() {
         let judgement = judge(&Input::default());
         assert_eq!(judgement.state, State::SessionAbsent);
@@ -927,6 +1123,24 @@ mod tests {
         input.distance_m = Some(12_800.0);
         input.week_planned_m = Some(45_000.0);
         input.week_actual_m = Some(38_400.0);
+        input.week_bands = Some([7_200.0, 2_800.0, 100.0]);
+        let repetitions = vec![
+            Repetition {
+                index: 1,
+                duration_s: 180.0,
+                distance_m: 620.0,
+                avg_heart_rate_bpm: Some(145.0),
+                recovery_before_s: None,
+            },
+            Repetition {
+                index: 2,
+                duration_s: 180.0,
+                distance_m: 600.0,
+                avg_heart_rate_bpm: Some(163.0),
+                recovery_before_s: Some(61.0),
+            },
+        ];
+        input.repetitions = &repetitions;
         let judgement = judge(&input);
         let marker = judgement.marker.expect("a marker");
         assert_eq!(marker.what, "the session's distance");
@@ -1009,6 +1223,24 @@ mod tests {
         input.max_heart_rate = Some(197.0);
         input.week_planned_m = Some(45_000.0);
         input.week_actual_m = Some(38_400.0);
+        input.week_bands = Some([7_200.0, 2_800.0, 100.0]);
+        let repetitions = vec![
+            Repetition {
+                index: 1,
+                duration_s: 180.0,
+                distance_m: 620.0,
+                avg_heart_rate_bpm: Some(145.0),
+                recovery_before_s: None,
+            },
+            Repetition {
+                index: 2,
+                duration_s: 180.0,
+                distance_m: 600.0,
+                avg_heart_rate_bpm: Some(163.0),
+                recovery_before_s: Some(61.0),
+            },
+        ];
+        input.repetitions = &repetitions;
         let judgement = judge(&input);
         for check in &judgement.checks {
             for text in [&check.what, &check.range, &check.actual] {

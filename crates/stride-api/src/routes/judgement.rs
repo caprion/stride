@@ -101,17 +101,20 @@ pub fn judgement(api: &Api, request: &Request) -> ApiResult<Value> {
     };
 
     // The week the run sits in: the plan's distance and the distance that
-    // was run, over the days that have gone.
-    let (planned_m, actual_m) = match day {
+    // was run, over the days that have gone — and the week's own running
+    // time in the athlete's own bands.
+    let (planned_m, actual_m, week_bands) = match day {
         Some(day) => {
             let start = super::week_start(day);
             let runs = runs_of_week(api, start, day)?;
             let sessions = active.block.sessions.clone();
-            judgement::week_totals(&sessions, &runs, start, day)
+            let totals = judgement::week_totals(&sessions, &runs, start, day)
                 .map(|(planned, actual)| (Some(planned), Some(actual)))
-                .unwrap_or((None, None))
+                .unwrap_or((None, None));
+            let bands = bands_of_week(api, start, day)?;
+            (totals.0, totals.1, bands)
         }
-        None => (None, None),
+        None => (None, None, None),
     };
 
     // Where the plan's own numbers are printed.
@@ -159,6 +162,7 @@ pub fn judgement(api: &Api, request: &Request) -> ApiResult<Value> {
         max_heart_rate,
         week_planned_m: planned_m,
         week_actual_m: actual_m,
+        week_bands,
         plan_cite: cite.clone(),
         kind_comparison,
     };
@@ -223,6 +227,33 @@ fn runs_of_week(api: &Api, start: Date, day: Date) -> ApiResult<Vec<(Date, f64)>
     }
     days.sort_by_key(|(date, _)| *date);
     Ok(days)
+}
+
+/// The week's running time in the athlete's own bands.
+///
+/// The **polarised** bands — the low band (Z1–Z2), the moderate band (Z3)
+/// and the high band (Z4–Z5) — measured against the zone model in force on
+/// each run's own day, which is the rig's own model and not the Norwegian
+/// model's lactate zones.
+///
+/// No value when the week holds no measurable time: no model, no heart-rate
+/// samples, or no run.
+fn bands_of_week(api: &Api, start: Date, day: Date) -> ApiResult<Option<[f64; 3]>> {
+    let runs = api
+        .store()
+        .activities_between(&start.to_iso(), &day.to_iso())
+        .map_err(|error| api.store_error("the runs could not be read", &error))?;
+    if runs.is_empty() {
+        return Ok(None);
+    }
+    let held: Vec<&stride_store::ActivitySummary> = runs.iter().collect();
+    let window = stride_core::rolling::Window::span(start, day);
+    let split = crate::rolling::zone_split(api, &held, window)?;
+    Ok(split
+        .weeks
+        .iter()
+        .find(|week| week.week_start == start)
+        .map(|week| week.bands))
 }
 
 /// One measured value, as the answer carries it.

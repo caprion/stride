@@ -1681,9 +1681,9 @@ athlete what to do.
 | lens | what it reads | where it is printed |
 |---|---|---|
 | the plan | the session's own target — its distance, and its pace when the plan gave the session one | the plan's week |
-| the guide | the **Norwegian Singles** rep table: the row for the plan's repetition length, the band it resolves to for this athlete, the repetitions the watch recorded and the recovery between them | Norwegian Singles §2.2 |
-| the method | the guide's **easy-day cap**, at 70 % of the athlete's own maximum heart rate | Norwegian Singles §1.3 |
-| the week | the week's distance, against the plan's own week | the plan's week |
+| the guide | the **Norwegian Singles** rep table: the row for the plan's repetition length, the band it resolves to for this athlete, the repetitions the watch recorded, the recovery between them, and the heart rate across the repetitions | Norwegian Singles §2.2 · *Norwegian Singles Method*, ch. 2 (pp. 80–81) |
+| the method | the guide's **easy-day cap**, at 70 % of the athlete's own maximum heart rate, and the **Norwegian model's own zone split** | Norwegian Singles §1.3 · *Norwegian Method*, ch. 6 (p. 61) |
+| the week | the week's distance, against the plan's own week, and the athlete's **own split** of the week's running time | the plan's week |
 
 **The lenses never merge.** Each line is one model's own reading, and two
 models that disagree are two lines — the rig prints the gap and does not
