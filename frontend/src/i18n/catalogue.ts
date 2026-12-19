@@ -1320,6 +1320,40 @@ export const catalogue = {
   'heartRates.card.inUse': { type: 'status', text: 'in use' },
   'heartRates.card.none': { type: 'status', text: 'No heart rates entered' },
 
+  /* --------------------------------------------------------- the races */
+  'settings.races.heading': { type: 'status', text: 'Your races' },
+  'settings.races.empty': { type: 'status', text: 'No race entered' },
+  'settings.races.label': { type: 'status', text: 'The race' },
+  'settings.races.pickLabel': { type: 'status', text: 'Choose the race' },
+  'settings.races.time': { type: 'status', text: 'The time' },
+  'settings.races.date': { type: 'status', text: 'The day' },
+  'settings.races.name': { type: 'status', text: 'The name' },
+  'settings.races.add': { type: 'status', text: 'Add the race' },
+  'settings.races.saved': { type: 'status', text: 'Your race is saved' },
+  'settings.races.incomplete': {
+    type: 'status',
+    text: 'The race needs a label, a time and a day',
+  },
+  'settings.races.refused': { type: 'status', text: 'That race could not be saved' },
+  'settings.races.anchor': { type: 'status', text: 'the paces come from this race' },
+
+  /* --------------------------------------------------- the first run */
+  'today.firstRun.heading': { type: 'status', text: 'Four things only you can give it' },
+  'today.firstRun.note': {
+    type: 'statement',
+    text: 'Each one is yours to give or to leave. Nothing here is asked for.',
+  },
+  'today.firstRun.race': { type: 'status', text: 'A race' },
+  'today.firstRun.threshold': { type: 'status', text: 'A threshold' },
+  'today.firstRun.heartRates': { type: 'status', text: 'Your heart rates' },
+  'today.firstRun.programme': { type: 'status', text: 'A programme' },
+  'today.firstRun.raceWhere': { type: 'status', text: 'typed in Settings › Training' },
+  'today.firstRun.thresholdWhere': { type: 'status', text: 'chosen in Settings › Training' },
+  'today.firstRun.heartRatesWhere': { type: 'status', text: 'typed in Settings › Training' },
+  'today.firstRun.programmeWhere': { type: 'status', text: 'adopted under Plan' },
+  'today.firstRun.none': { type: 'status', text: 'nothing yet' },
+  'today.firstRun.open': { type: 'status', text: 'Open it' },
+
   /* ------------------------------------------------------- the plan's bases */
   'plan.bases.heading': { type: 'status', text: 'Adopting a programme' },
   'plan.bases.pick': { type: 'status', text: 'adopt this one' },

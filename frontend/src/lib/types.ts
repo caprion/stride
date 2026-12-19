@@ -2683,6 +2683,20 @@ export interface RacesInsight {
   generated_at: string
   /** The races the athlete typed, newest first. */
   races: RaceRow[]
+  /**
+   * The closed list of labels the app knows.
+   *
+   * **The list travels with the answer**, so the app holds no second copy
+   * of it: a label the app offers is a label the rig accepts.
+   */
+  labels: string[]
+}
+
+/** The race that was written. */
+export interface RaceWritten {
+  /** The race, as it is now stored. */
+  race: RaceRow
+  generated_at: string
 }
 
 /** The choice that was made. */

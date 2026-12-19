@@ -695,6 +695,20 @@ Three, and the app never reads a value outside them:
 
 The **base** is a closed list too: `pfitzinger` or `eighty_twenty`.
 
+#### The races the athlete typed
+
+`GET /athlete/races` answers with the **races** the athlete typed, newest
+first, and with the **closed list of labels** beside them.
+
+| field | what it carries |
+|---|---|
+| `races` | the races the athlete typed, newest first |
+| `labels` | the closed list of labels the app knows, in the order it lists them |
+
+**The list travels with the answer**, so the app never holds a second copy of
+it: a label the app offers is a label the rig accepts, and the two cannot
+drift apart.
+
 #### Writing a race
 
 `POST /athlete/races` takes the **label**, the **time** in seconds, the

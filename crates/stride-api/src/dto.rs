@@ -3888,6 +3888,15 @@ pub struct RacesInsight {
     pub generated_at: String,
     /// The races the athlete typed, newest first.
     pub races: Vec<RaceRow>,
+    /// The **closed list of labels** the app knows, in the order it lists
+    /// them.
+    ///
+    /// **The list travels with the answer** so that the app never holds a
+    /// second copy of it: a label the app offers is a label the rig
+    /// accepts, and the two cannot drift apart. The label names the
+    /// distance — the app never invents a distance for a race it cannot
+    /// name.
+    pub labels: Vec<String>,
 }
 
 /// The race that was written.

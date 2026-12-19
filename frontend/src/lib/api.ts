@@ -36,6 +36,7 @@ import type {
   PlanImportResult,
   PlanWeek,
   ProgressInsight,
+  RaceWritten,
   RacesInsight,
   RollingInsight,
   RunFilm,
@@ -507,6 +508,20 @@ export const api = {
    * The athlete's own races.
    */
   athleteRaces: () => get<RacesInsight>(ROUTES.athleteRaces),
+
+  /**
+   * Write a race the athlete ran.
+   *
+   * **The label comes from the closed list** the answer carries, and the
+   * time is in seconds: the app parses what the athlete wrote and the rig
+   * keeps the number.
+   */
+  writeRace: (race: {
+    label: string
+    time_s: number
+    date: string
+    name?: string
+  }) => post<RaceWritten>(ROUTES.athleteRaces, race),
   /**
    * The athlete's own heart rates.
    */
