@@ -3369,8 +3369,39 @@ pub struct PacesInsight {
     /// The Norwegian Singles lens: the guide's rule, and the athlete's own
     /// numbers under it.
     pub norwegian: NorwegianRow,
+    /// The hard-session bands: the polarised scale, as paces.
+    pub hard_session: HardSessionRow,
     /// Why there is no value at all, in the core's own words.
     pub unavailable: Option<String>,
+}
+
+/// The hard-session bands: the polarised scale, as paces.
+///
+/// **The scale is the 80/20 product's own documentation**, and the zones
+/// are resolved against the athlete's threshold band. A zone with no
+/// threshold to anchor on carries its shares and no paces.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct HardSessionRow {
+    /// Where the scale is printed from.
+    pub source: String,
+    /// The zones, in the scale's own order.
+    pub zones: Vec<HardSessionZoneRow>,
+}
+
+/// One zone of the scale, resolved for the athlete.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct HardSessionZoneRow {
+    /// The zone's key.
+    pub key: String,
+    /// The zone's name.
+    pub label: String,
+    /// The zone's share of threshold speed, in the core's own words:
+    /// "95-100 %".
+    pub share: String,
+    /// Whether the scale asks the runner to avoid this zone.
+    pub avoided: bool,
+    /// The zone's paces, when the athlete has a threshold to anchor them on.
+    pub pace: Option<PaceRow>,
 }
 
 /// The Norwegian Singles lens.

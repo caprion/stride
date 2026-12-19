@@ -16,6 +16,7 @@ pub mod direction;
 pub mod eddington;
 pub mod fingerprint;
 
+pub mod hard_session;
 pub mod heart_rates;
 pub mod heatmap;
 pub mod judgement;

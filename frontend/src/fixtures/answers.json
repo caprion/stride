@@ -6406,6 +6406,95 @@
         }
       ],
       "generated_at": "2026-05-13T06:30:00Z",
+      "hard_session": {
+        "source": "the 80/20 scale, as its own product documentation: zones set from the threshold, in shares of threshold speed — anchored here on the threshold pace band the ladder holds, because the rig holds no LTHR",
+        "zones": [
+          {
+            "avoided": false,
+            "key": "z1",
+            "label": "Z1",
+            "pace": {
+              "fast_s_per_km": 315.8193974350288,
+              "missing": null,
+              "slow_s_per_km": 359.6118998382778,
+              "value": "5:16–6:00 /km"
+            },
+            "share": "72-81 %"
+          },
+          {
+            "avoided": false,
+            "key": "z2",
+            "label": "Z2",
+            "pace": {
+              "fast_s_per_km": 284.2374576915259,
+              "missing": null,
+              "slow_s_per_km": 319.65502207846913,
+              "value": "4:44–5:20 /km"
+            },
+            "share": "81-90 %"
+          },
+          {
+            "avoided": true,
+            "key": "x",
+            "label": "X",
+            "pace": {
+              "fast_s_per_km": 269.2775914972351,
+              "missing": null,
+              "slow_s_per_km": 287.68951987062223,
+              "value": "4:29–4:48 /km"
+            },
+            "share": "90-95 %"
+          },
+          {
+            "avoided": false,
+            "key": "z3",
+            "label": "Z3",
+            "pace": {
+              "fast_s_per_km": 255.81371192237333,
+              "missing": null,
+              "slow_s_per_km": 272.5479661932211,
+              "value": "4:16–4:33 /km"
+            },
+            "share": "95-100 %"
+          },
+          {
+            "avoided": true,
+            "key": "y",
+            "label": "Y",
+            "pace": {
+              "fast_s_per_km": 250.79775678664052,
+              "missing": null,
+              "slow_s_per_km": 258.92056788356,
+              "value": "4:11–4:19 /km"
+            },
+            "share": "100-102 %"
+          },
+          {
+            "avoided": false,
+            "key": "z4",
+            "label": "Z4",
+            "pace": {
+              "fast_s_per_km": 243.6321065927365,
+              "missing": null,
+              "slow_s_per_km": 253.8436940034902,
+              "value": "4:04–4:14 /km"
+            },
+            "share": "102-105 %"
+          },
+          {
+            "avoided": false,
+            "key": "z5",
+            "label": "Z5",
+            "pace": {
+              "fast_s_per_km": 232.55791992943028,
+              "missing": null,
+              "slow_s_per_km": 246.5910170319619,
+              "value": "3:53–4:07 /km"
+            },
+            "share": "105-110 %"
+          }
+        ]
+      },
       "norwegian": {
         "budget": "Your own week: 26 m. At the guide's 20-25%, that is 5-6 min of quality minutes a week.",
         "caveats": [
@@ -23106,6 +23195,95 @@
         }
       ],
       "generated_at": "2026-05-13T06:30:00Z",
+      "hard_session": {
+        "source": "the 80/20 scale, as its own product documentation: zones set from the threshold, in shares of threshold speed — anchored here on the threshold pace band the ladder holds, because the rig holds no LTHR",
+        "zones": [
+          {
+            "avoided": false,
+            "key": "z1",
+            "label": "Z1",
+            "pace": {
+              "fast_s_per_km": 315.8193974350288,
+              "missing": null,
+              "slow_s_per_km": 359.6118998382778,
+              "value": "5:16–6:00 /km"
+            },
+            "share": "72-81 %"
+          },
+          {
+            "avoided": false,
+            "key": "z2",
+            "label": "Z2",
+            "pace": {
+              "fast_s_per_km": 284.2374576915259,
+              "missing": null,
+              "slow_s_per_km": 319.65502207846913,
+              "value": "4:44–5:20 /km"
+            },
+            "share": "81-90 %"
+          },
+          {
+            "avoided": true,
+            "key": "x",
+            "label": "X",
+            "pace": {
+              "fast_s_per_km": 269.2775914972351,
+              "missing": null,
+              "slow_s_per_km": 287.68951987062223,
+              "value": "4:29–4:48 /km"
+            },
+            "share": "90-95 %"
+          },
+          {
+            "avoided": false,
+            "key": "z3",
+            "label": "Z3",
+            "pace": {
+              "fast_s_per_km": 255.81371192237333,
+              "missing": null,
+              "slow_s_per_km": 272.5479661932211,
+              "value": "4:16–4:33 /km"
+            },
+            "share": "95-100 %"
+          },
+          {
+            "avoided": true,
+            "key": "y",
+            "label": "Y",
+            "pace": {
+              "fast_s_per_km": 250.79775678664052,
+              "missing": null,
+              "slow_s_per_km": 258.92056788356,
+              "value": "4:11–4:19 /km"
+            },
+            "share": "100-102 %"
+          },
+          {
+            "avoided": false,
+            "key": "z4",
+            "label": "Z4",
+            "pace": {
+              "fast_s_per_km": 243.6321065927365,
+              "missing": null,
+              "slow_s_per_km": 253.8436940034902,
+              "value": "4:04–4:14 /km"
+            },
+            "share": "102-105 %"
+          },
+          {
+            "avoided": false,
+            "key": "z5",
+            "label": "Z5",
+            "pace": {
+              "fast_s_per_km": 232.55791992943028,
+              "missing": null,
+              "slow_s_per_km": 246.5910170319619,
+              "value": "3:53–4:07 /km"
+            },
+            "share": "105-110 %"
+          }
+        ]
+      },
       "norwegian": {
         "budget": "Your own week: 26 m. At the guide's 20-25%, that is 5-6 min of quality minutes a week.",
         "caveats": [

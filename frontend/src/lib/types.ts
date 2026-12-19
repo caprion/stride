@@ -2168,8 +2168,38 @@ export interface PacesInsight {
    * numbers under it.
    */
   norwegian: NorwegianRow
+  /**
+   * The hard-session bands: the polarised scale, as paces.
+   *
+   * **The scale is a product's own documentation**, and the zones are
+   * resolved against the athlete's threshold band. A zone with no
+   * threshold to anchor on carries its shares and no paces.
+   */
+  hard_session: HardSessionRow
   /** Why there is no value at all, in the core's own words. */
   unavailable: string | null
+}
+
+/** The hard-session bands: the polarised scale, as paces. */
+export interface HardSessionRow {
+  /** Where the scale is printed from. */
+  source: string
+  /** The zones, in the scale's own order. */
+  zones: HardSessionZoneRow[]
+}
+
+/** One zone of the scale, resolved for the athlete. */
+export interface HardSessionZoneRow {
+  /** The zone's key: "z3", "x". */
+  key: string
+  /** The zone's name: "Z3". */
+  label: string
+  /** The zone's share of threshold speed, in the core's own words. */
+  share: string
+  /** Whether the scale asks the runner to avoid this zone. */
+  avoided: boolean
+  /** The zone's paces, when the athlete has a threshold to anchor them on. */
+  pace: PaceRow | null
 }
 
 /**

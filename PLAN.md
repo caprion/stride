@@ -830,6 +830,33 @@ contract's route table is unchanged by it.
   `method_rules.json` rather than carrying its own numbers, so the plan and
   the app cannot disagree about what the book says.
 
+### Note — the pace page's two tables, and the hard-session bands (2026-12-19)
+
+This note travels with a change to the contract's answer table: the
+`/insights/paces` answer carries one more block, and the pace panel draws
+two tables.
+
+* **The tables.** The panel now prints the ladder as a table — each rung,
+  the pace the method's rule gives it, and the rule's own line printed
+  under the name — and, beside it, the **hard-session bands**: the
+  polarised scale's zones, their share of threshold speed, and the paces
+  that share resolves to.
+* **The scale is a product's own documentation**, and the app says so:
+  the seven zones and their shares are the 80/20 product's, not a research
+  finding, and the source line under the table names them as such.
+* **The anchor, and the difference from the product.** The product's scale
+  is set from an **LTHR — a heart rate**. The rig holds no LTHR for this
+  athlete, so the zones are anchored on the **threshold band the ladder
+  holds**, which is a pace band. That difference is stated in the core's
+  own words and on the screen, not hidden.
+* **The two avoided zones** — X (90–95 %) and Y (100–102 %) — are carried
+  with their shares and marked as the scale marks them. They are not
+  hidden, and they are not a verdict on the athlete.
+* **No threshold, no paces.** The zones always carry their shares; the
+  paces are there only when there is a threshold to anchor them on.
+* **Nothing is coloured and nothing is ranked.** The tables are a picture
+  of what the rig knows, not a reading of the athlete.
+
 ### Proposed amendment — the zone model is a dated fact (2026-11-15)
 
 **Proposal, not approved.** The approvals below are the user's to give. This
