@@ -61,6 +61,7 @@ import { QueryError } from '../components/QueryError'
 import { ZoneRibbon } from '../components/ZoneRibbon'
 import { runsPath, weekDates } from '../lib/history'
 import { PlanPacing, SessionPace } from './todayPlan'
+import { FirstRunCard } from './firstRun'
 import { statusText } from './planWeek'
 import { LOAD_EMPTY } from '../lib/load'
 
@@ -299,6 +300,13 @@ export function TodayPage() {
           <Link to="/plan" className="tap-inline mt-3 text-[13px] text-brand-700 underline">
             {t('today.plan.open')}
           </Link>
+          {/*
+            The first run: the four things only the athlete can give it,
+            side by side and unranked. **It asks for nothing** and it
+            refuses nothing — every answer that depends on one of these is
+            already a no value with a reason.
+          */}
+          <FirstRunCard />
         </div>
       </div>
     )

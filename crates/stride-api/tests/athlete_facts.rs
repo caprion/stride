@@ -81,6 +81,25 @@ fn the_races_the_athlete_typed_are_read_back() {
 }
 
 #[test]
+fn the_answer_carries_the_closed_list_of_labels() {
+    // **The list travels with the answer**, so the app offers the labels
+    // the rig accepts and never holds a second copy of the list. A label
+    // outside the list is refused, so a copy in the app could offer a race
+    // the rig would not take.
+    let harness = Harness::empty("athlete-races-labels");
+    let body = harness.ok_get("/athlete/races");
+    let labels = body["labels"].as_array().expect("the labels");
+    let labels: Vec<&str> = labels
+        .iter()
+        .map(|label| label.as_str().expect("a label"))
+        .collect();
+    assert_eq!(
+        labels,
+        vec!["5K", "10K", "15K", "10-mile", "half marathon", "marathon"]
+    );
+}
+
+#[test]
 fn a_typed_choice_carries_its_value_its_label_and_its_base() {
     let harness = Harness::empty("athlete-threshold");
     let (status, body) = post(

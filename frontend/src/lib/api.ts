@@ -36,6 +36,7 @@ import type {
   PlanImportResult,
   PlanWeek,
   ProgressInsight,
+  RaceWritten,
   RacesInsight,
   RollingInsight,
   RunFilm,
@@ -380,7 +381,21 @@ export const api = {
   planSources: () => get<unknown>(ROUTES.planSources),
   planAdherence: () => get<PlanAdherence>(ROUTES.planAdherence),
   planResults: () => get<unknown>(ROUTES.planResults),
-  planImport: (payload: unknown) => post<PlanImportResult>(ROUTES.planImport, payload),
+  /**
+   * Import a plan — or preview one.
+   *
+   * **The file travels as its own text**, and the route reads the format
+   * from the file's name. `preview: true` asks the route to read the file
+   * and answer with what it found **without writing anything**, so the
+   * preview and the import are the same read.
+   */
+  planImport: (payload: {
+    content?: string
+    format?: string
+    file_name?: string
+    name?: string
+    preview?: boolean
+  }) => post<PlanImportResult>(ROUTES.planImport, payload),
 
   /** Today's readout. */
   insightsToday: () => get<TodayInsight>(ROUTES.insightsToday),
@@ -507,6 +522,20 @@ export const api = {
    * The athlete's own races.
    */
   athleteRaces: () => get<RacesInsight>(ROUTES.athleteRaces),
+
+  /**
+   * Write a race the athlete ran.
+   *
+   * **The label comes from the closed list** the answer carries, and the
+   * time is in seconds: the app parses what the athlete wrote and the rig
+   * keeps the number.
+   */
+  writeRace: (race: {
+    label: string
+    time_s: number
+    date: string
+    name?: string
+  }) => post<RaceWritten>(ROUTES.athleteRaces, race),
   /**
    * The athlete's own heart rates.
    */

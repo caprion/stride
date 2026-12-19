@@ -41,6 +41,7 @@ import { UpdateSettings } from '../components/UpdateSettings'
 import { Choice, Field, Notice, SettingRow, SettingsGroup } from '../ui/settings/SettingsGroup'
 import { HeartRatesCard } from './heartRates'
 import { ThresholdCard } from './threshold'
+import { RacesCard } from './races'
 
 /** The reasons a pause can have. The athlete's own words for it. */
 const REASONS: { value: string; label: string }[] = [
@@ -432,6 +433,22 @@ export function SettingsPage() {
               from the api, which asks the core's catalogue for them.
             */}
             <HeartRatesCard />
+          </SettingsGroup>
+        ) : null}
+
+        {/* ---------------------------------------------- the races */}
+        {section === 'training' ? (
+          <SettingsGroup title={t('settings.races.heading')} testId="settings-races">
+            {/*
+              The athlete's own races: the anchor for the paces, one of
+              the threshold's four candidates, and what an imported plan's
+              block is shifted onto.
+
+              **The closed list of labels comes with the answer**, so the
+              app offers the labels the rig accepts and holds no second
+              copy of the list.
+            */}
+            <RacesCard />
           </SettingsGroup>
         ) : null}
 

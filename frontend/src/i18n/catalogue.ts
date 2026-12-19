@@ -806,6 +806,16 @@ export const catalogue = {
   'plan.sources.heading': { type: 'status', text: 'Sources' },
   'plan.import': { type: 'status', text: 'Import a plan' },
   'plan.import.done': { type: 'status', text: 'The plan is imported' },
+  'plan.import.reading': { type: 'status', text: 'Reading the file' },
+  'plan.import.preview.heading': { type: 'status', text: 'What the file holds' },
+  'plan.import.preview.name': { type: 'status', text: 'The name of the plan' },
+  'plan.import.preview.days': { type: 'status', text: 'The days' },
+  'plan.import.preview.sessions': { type: 'status', text: 'The sessions' },
+  'plan.import.preview.kinds': { type: 'status', text: 'The kinds' },
+  'plan.import.preview.shifted': { type: 'status', text: 'The plan moved onto' },
+  'plan.import.preview.week': { type: 'status', text: 'The first week' },
+  'plan.import.confirm': { type: 'status', text: 'Import the plan' },
+  'plan.import.dismiss': { type: 'status', text: 'Not now' },
   'plan.days.actual': { type: 'status', text: '{distance} run' },
 
   // --------------------------------------------------------- activity
@@ -1319,6 +1329,40 @@ export const catalogue = {
   'heartRates.card.history': { type: 'status', text: 'the heart rates you have entered' },
   'heartRates.card.inUse': { type: 'status', text: 'in use' },
   'heartRates.card.none': { type: 'status', text: 'No heart rates entered' },
+
+  /* --------------------------------------------------------- the races */
+  'settings.races.heading': { type: 'status', text: 'Your races' },
+  'settings.races.empty': { type: 'status', text: 'No race entered' },
+  'settings.races.label': { type: 'status', text: 'The race' },
+  'settings.races.pickLabel': { type: 'status', text: 'Choose the race' },
+  'settings.races.time': { type: 'status', text: 'The time' },
+  'settings.races.date': { type: 'status', text: 'The day' },
+  'settings.races.name': { type: 'status', text: 'The name' },
+  'settings.races.add': { type: 'status', text: 'Add the race' },
+  'settings.races.saved': { type: 'status', text: 'Your race is saved' },
+  'settings.races.incomplete': {
+    type: 'status',
+    text: 'The race needs a label, a time and a day',
+  },
+  'settings.races.refused': { type: 'status', text: 'That race could not be saved' },
+  'settings.races.anchor': { type: 'status', text: 'the paces come from this race' },
+
+  /* --------------------------------------------------- the first run */
+  'today.firstRun.heading': { type: 'status', text: 'Four things only you can give it' },
+  'today.firstRun.note': {
+    type: 'statement',
+    text: 'Each one is yours to give or to leave. Nothing here is asked for.',
+  },
+  'today.firstRun.race': { type: 'status', text: 'A race' },
+  'today.firstRun.threshold': { type: 'status', text: 'A threshold' },
+  'today.firstRun.heartRates': { type: 'status', text: 'Your heart rates' },
+  'today.firstRun.programme': { type: 'status', text: 'A programme' },
+  'today.firstRun.raceWhere': { type: 'status', text: 'typed in Settings › Training' },
+  'today.firstRun.thresholdWhere': { type: 'status', text: 'chosen in Settings › Training' },
+  'today.firstRun.heartRatesWhere': { type: 'status', text: 'typed in Settings › Training' },
+  'today.firstRun.programmeWhere': { type: 'status', text: 'adopted under Plan' },
+  'today.firstRun.none': { type: 'status', text: 'nothing yet' },
+  'today.firstRun.open': { type: 'status', text: 'Open it' },
 
   /* ------------------------------------------------------- the plan's bases */
   'plan.bases.heading': { type: 'status', text: 'Adopting a programme' },

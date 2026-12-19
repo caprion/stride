@@ -830,6 +830,81 @@ contract's route table is unchanged by it.
   `method_rules.json` rather than carrying its own numbers, so the plan and
   the app cannot disagree about what the book says.
 
+### Note — the second athlete, and the race the app could not be given (2026-12-19)
+
+This note travels with a change to `docs/contract/api-paths.md`, which the
+contract freeze says is a plan change: a frozen file changes only with a
+plan note in the same change. **No route was added, no route was removed and
+no route changed.** One **answer** gained a field, and the app gained a door
+it did not have.
+
+* **The account model is one rig per athlete, and it is not a plan change.**
+  The rig's trust model is three lines and has no authentication of its own
+  (`desktop/src/trust.rs`); the Garmin key is one secret for one Garmin
+  account; the database is one encrypted file with no owner column; and the
+  contract's voice is singular throughout. A second athlete is therefore a
+  second rig — its own data directory, its own service, its own tailnet
+  address — and the athlete's own key enters through the app, which is the
+  one credential the athlete ever types. The reasoning is in
+  `docs/onboarding-a-second-athlete.md`; nothing in `crates/` needed to
+  change, which is the point.
+* **The app had no door for a race.** The rig's own page (the *host's* face,
+  and it does not exist on the phone) carried a race form; the app carried
+  three of the four doors — the threshold, the heart rates and the
+  programme — and not the fourth. A race is the anchor for the paces, one of
+  the threshold's four candidates, what an imported plan's block is shifted
+  onto, and the athlete's own dot on the cost curve. The app now types a
+  race, through the route that already existed, `POST /athlete/races`.
+* **The closed list of labels travels with the answer.**
+  `GET /athlete/races` now carries `labels`: the six labels the rig knows, in
+  the order it lists them. **The app holds no second copy of the list**, so a
+  label the app offers is a label the rig accepts, and a copy in the app
+  could not drift into offering a race the rig would refuse.
+* **The first run names the doors and asks for nothing.** The four things
+  only the athlete can give it are listed side by side, unranked, each one
+  optional, each with the place it is entered. **No answer is refused for
+  being empty**: the rig's rule is a no value with a reason, and the reasons
+  already existed (`pace.missing.race`, `threshold.missing.*`,
+  `statement.plan.adoption.none`). Nothing nags, and the card is the empty
+  rig's state rather than a prompt.
+* **The threshold keeps its four candidates.** The book's 30-minute field
+  test stays a named published alternative and is not computed — one rule per
+  candidate (D19.1) — and the talk test is not a threshold input at all: it
+  cannot produce a number a candidate could carry, and it is advice-shaped.
+  A change of threshold changes what is in force now and rewrites nothing: an
+  adopted plan keeps the number it was paced with and names it.
+
+### Note — the plan import: the file is read before it is written (2026-12-19)
+
+This note travels with a change to `docs/contract/api-paths.md`, which the
+contract freeze says is a plan change: a frozen file changes only with a
+plan note in the same change. **No route was added and no route changed.**
+One answer gained a field, and one request gained a flag.
+
+* **The app could not import a plan at all.** The app sent the file as
+  base64 under `file`; the route reads the plan's own **text** under
+  `content`, with the format named in the request or read from the file's
+  name. Every import the app attempted was refused with *the import has no
+  plan in it*. The app now sends what the route reads — the file's text and
+  its name — so the reader is reached at all.
+* **The preview is the same read, and it writes nothing.** A request with
+  `preview: true` reads the file and answers with what the reader found —
+  the block's name, its days, the kinds the file holds and its first seven
+  days — and writes nothing. **The preview and the import are the same
+  read**, so the two cannot disagree, and a file the rig has never seen is
+  never a surprise.
+* **A refusal shows the reason.** The reader already said where the reading
+  stopped (*the plan could not be read: line 3 has no date*), and the app
+  threw that sentence away for a generic failure. The app shows the
+  reader's own sentence now.
+* **The block is named by the file, without its extension.**
+  `plan_v3(2).csv` is `plan_v3(2)`. The preview is where the athlete sees
+  the name and changes it before the block lands.
+* **This is the second athlete's plan.** A stranger's file is a file the rig
+  has never seen, written by somebody else's programme: the preview and the
+  refusal are what makes reading one safe. The reasoning is in
+  `docs/onboarding-a-second-athlete.md`.
+
 ### Proposed amendment — the zone model is a dated fact (2026-11-15)
 
 **Proposal, not approved.** The approvals below are the user's to give. This

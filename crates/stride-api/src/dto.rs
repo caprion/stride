@@ -1591,12 +1591,62 @@ pub struct PlanImport {
     pub imported: bool,
     /// The block that was written.
     ///
-    /// `null` when nothing was written.
+    /// `null` when nothing was written — which is what a **preview** is.
     pub block_id: Option<i64>,
     /// How many sessions were written.
     pub sessions: usize,
+    /// What the reader found: the block's own facts and its first seven
+    /// days.
+    ///
+    /// **The preview is the same read**, so the preview and the import
+    /// cannot disagree about what the file holds.
+    pub preview: Option<PlanPreview>,
     /// When this answer was produced.
     pub generated_at: String,
+}
+
+/// What the reader found in a plan.
+///
+/// **Facts about a file, and nothing else.** The block's name, its days, the
+/// kinds the file holds and its first seven days — the things an athlete
+/// needs to see before a stranger's plan lands in their log.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct PlanPreview {
+    /// The block's name, as it would be written.
+    pub name: String,
+    /// The block's first day.
+    pub start_date: String,
+    /// The block's last day, when the plan carries one.
+    pub end_date: Option<String>,
+    /// The block's own goal, when the plan carries one.
+    pub goal: Option<String>,
+    /// How many sessions the plan holds.
+    pub sessions: usize,
+    /// The kinds the plan holds, in the order they appear.
+    ///
+    /// **The file's own words.** A session the vocabulary does not know is
+    /// `unclassified`, and it is never given a kind it did not have.
+    pub kinds: Vec<String>,
+    /// Whether the block moved onto the athlete's own calendar.
+    pub shifted: bool,
+    /// The day the block was anchored on — its race, or the day it was
+    /// imported.
+    pub anchor: Option<String>,
+    /// The block's first seven days: the sessions the reader found there.
+    pub week: Vec<PlanPreviewSession>,
+}
+
+/// One session of the preview.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct PlanPreviewSession {
+    /// The day of the session.
+    pub date: String,
+    /// The kind, as the file named it.
+    pub session_type: String,
+    /// The session's own words, when the file carried any.
+    pub title: Option<String>,
+    /// The distance the session asked for, when it asked for one.
+    pub target: Option<RenderedValue>,
 }
 
 // ----------------------------------------------------------------- settings
@@ -3888,6 +3938,15 @@ pub struct RacesInsight {
     pub generated_at: String,
     /// The races the athlete typed, newest first.
     pub races: Vec<RaceRow>,
+    /// The **closed list of labels** the app knows, in the order it lists
+    /// them.
+    ///
+    /// **The list travels with the answer** so that the app never holds a
+    /// second copy of it: a label the app offers is a label the rig
+    /// accepts, and the two cannot drift apart. The label names the
+    /// distance — the app never invents a distance for a race it cannot
+    /// name.
+    pub labels: Vec<String>,
 }
 
 /// The race that was written.

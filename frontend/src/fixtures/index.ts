@@ -2237,6 +2237,30 @@ export const planImportFixture: PlanImportResult = {
   imported: true,
   block_id: 1,
   sessions: 7,
+  preview: {
+    name: 'The imported plan',
+    start_date: '2026-05-11',
+    end_date: '2026-05-17',
+    goal: null,
+    sessions: 7,
+    kinds: ['easy', 'long'],
+    shifted: false,
+    anchor: '2026-05-11',
+    week: [
+      {
+        date: '2026-05-11',
+        session_type: 'easy',
+        title: 'easy',
+        target: { text: '10 km', raw: 10000 },
+      },
+      {
+        date: '2026-05-13',
+        session_type: 'long',
+        title: 'long',
+        target: { text: '20 km', raw: 20000 },
+      },
+    ],
+  },
   generated_at: '2026-05-13T06:30:00Z',
 }
 

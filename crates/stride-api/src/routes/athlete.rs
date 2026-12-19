@@ -47,6 +47,10 @@ use crate::state::Api;
 use super::ok;
 
 /// The athlete's races, newest first.
+///
+/// The answer carries the **closed list of labels** beside the races: the
+/// app offers the labels the rig accepts, and it never holds a second copy
+/// of the list.
 pub fn races(api: &Api, _request: &Request) -> ApiResult<Value> {
     let stored = api
         .store()
@@ -55,6 +59,10 @@ pub fn races(api: &Api, _request: &Request) -> ApiResult<Value> {
     let answer = RacesInsight {
         generated_at: api.generated_at(),
         races: stored.iter().map(super::race_row).collect(),
+        labels: stride_store::model::race_label::ALL
+            .iter()
+            .map(|label| (*label).to_string())
+            .collect(),
     };
     ok(&answer)
 }

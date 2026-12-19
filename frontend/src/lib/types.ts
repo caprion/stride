@@ -1825,8 +1825,55 @@ export interface PlanImportResult {
   block_id: number | null
   /** How many sessions were written. */
   sessions: number
+  /**
+   * What the reader found.
+   *
+   * **The preview is the same read**, so the preview and the import cannot
+   * disagree about what the file holds. It is `null` when the answer
+   * carries no plan.
+   */
+  preview: PlanPreview | null
   /** When this answer was produced. */
   generated_at: string
+}
+
+/**
+ * What the reader found in a plan file.
+ *
+ * **Facts about a file, and nothing else** — the block's name, its days,
+ * the kinds the file holds and its first seven days.
+ */
+export interface PlanPreview {
+  /** The block's name, as it would be written. */
+  name: string
+  /** The block's first day. */
+  start_date: string
+  /** The block's last day, when the plan carries one. */
+  end_date: string | null
+  /** The block's own goal, when the plan carries one. */
+  goal: string | null
+  /** How many sessions the plan holds. */
+  sessions: number
+  /** The kinds the plan holds, in the order they appear. */
+  kinds: string[]
+  /** Whether the block moved onto the athlete's own calendar. */
+  shifted: boolean
+  /** The day the block was anchored on. */
+  anchor: string | null
+  /** The block's first seven days. */
+  week: PlanPreviewSession[]
+}
+
+/** One session of the preview. */
+export interface PlanPreviewSession {
+  /** The day of the session. */
+  date: string
+  /** The kind, as the file named it. */
+  session_type: string
+  /** The session's own words, when the file carried any. */
+  title: string | null
+  /** The distance the session asked for, when it asked for one. */
+  target: RenderedValue | null
 }
 
 /**
@@ -2683,6 +2730,20 @@ export interface RacesInsight {
   generated_at: string
   /** The races the athlete typed, newest first. */
   races: RaceRow[]
+  /**
+   * The closed list of labels the app knows.
+   *
+   * **The list travels with the answer**, so the app holds no second copy
+   * of it: a label the app offers is a label the rig accepts.
+   */
+  labels: string[]
+}
+
+/** The race that was written. */
+export interface RaceWritten {
+  /** The race, as it is now stored. */
+  race: RaceRow
+  generated_at: string
 }
 
 /** The choice that was made. */

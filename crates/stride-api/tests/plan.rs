@@ -634,3 +634,97 @@ fn a_session_the_reader_cannot_read_a_shape_for_carries_no_shape() {
     assert!(plain["shape"].is_null());
     assert_eq!(plain["title"].as_str(), Some("Run 5 km easy"));
 }
+
+// ------------------------------------------------------- the preview
+
+/// A file the rig has never seen, in a shape it can read.
+const A_STRANGER_PLAN: &str = "{\"format\":\"csv\",\"file_name\":\"plan_v3(2).csv\",\"content\":\"date,type,distance\\n2026-05-12,easy,10 km\\n2026-05-13,long,20 km\\n2026-05-14,easy,8 km\\n\"}";
+
+/// The same file, asked for as a preview.
+const A_STRANGER_PLAN_PREVIEW: &str = "{\"preview\":true,\"format\":\"csv\",\"file_name\":\"plan_v3(2).csv\",\"content\":\"date,type,distance\\n2026-05-12,easy,10 km\\n2026-05-13,long,20 km\\n2026-05-14,easy,8 km\\n\"}";
+
+#[test]
+fn a_preview_writes_nothing() {
+    let harness = common::Harness::empty("plan-import-preview");
+    let body = harness.post("/plan/import", A_STRANGER_PLAN_PREVIEW);
+
+    // Nothing was written: the answer says so, and the log holds no plan.
+    assert_eq!(body["imported"].as_bool(), Some(false));
+    assert!(body["block_id"].is_null());
+
+    let current = harness.ok_get("/plan/current");
+    assert!(current["block"].is_null(), "the preview wrote a block");
+}
+
+#[test]
+fn a_preview_says_what_the_reader_found() {
+    let harness = common::Harness::empty("plan-import-preview-facts");
+    let body = harness.post("/plan/import", A_STRANGER_PLAN_PREVIEW);
+
+    let preview = &body["preview"];
+    // The block's name, its days, the sessions it holds and the kinds the
+    // file holds.
+    assert_eq!(preview["name"].as_str(), Some("plan_v3(2)"));
+    assert_eq!(preview["start_date"].as_str(), Some("2026-05-12"));
+    assert_eq!(preview["end_date"].as_str(), Some("2026-05-14"));
+    assert_eq!(preview["sessions"].as_u64(), Some(3));
+    let kinds = preview["kinds"].as_array().expect("the kinds");
+    assert_eq!(kinds[0].as_str(), Some("easy"));
+    assert_eq!(kinds[1].as_str(), Some("long"));
+    // And the first seven days: the sessions the reader found there.
+    let week = preview["week"].as_array().expect("the week");
+    assert_eq!(week.len(), 3);
+    assert_eq!(week[0]["date"].as_str(), Some("2026-05-12"));
+    assert_eq!(week[0]["target"]["text"].as_str(), Some("10 km"));
+}
+
+#[test]
+fn the_preview_and_the_import_read_the_same_file() {
+    let harness = common::Harness::empty("plan-import-preview-same");
+    let preview = harness.post("/plan/import", A_STRANGER_PLAN_PREVIEW);
+    let imported = harness.post("/plan/import", A_STRANGER_PLAN);
+
+    // The same file, the same read: the preview promised what the import
+    // did.
+    assert_eq!(
+        preview["preview"]["sessions"].as_u64(),
+        imported["preview"]["sessions"].as_u64()
+    );
+    assert_eq!(
+        preview["preview"]["name"].as_str(),
+        imported["preview"]["name"].as_str()
+    );
+    assert_eq!(imported["imported"].as_bool(), Some(true));
+    assert_eq!(imported["sessions"].as_u64(), Some(3));
+}
+
+#[test]
+fn the_block_is_named_by_the_file_without_its_extension() {
+    let harness = common::Harness::empty("plan-import-name");
+    harness.post("/plan/import", A_STRANGER_PLAN);
+
+    // `plan_v3(2).csv` is `plan_v3(2)`: the extension is not part of the
+    // plan's name.
+    let current = harness.ok_get("/plan/current");
+    assert_eq!(current["block"]["name"].as_str(), Some("plan_v3(2)"));
+}
+
+#[test]
+fn a_file_the_rig_cannot_read_is_refused_with_its_reason() {
+    let harness = common::Harness::empty("plan-import-refused");
+    let answer = harness.router.call(
+        "POST",
+        "/plan/import",
+        Some("{\"format\":\"markdown\",\"content\":\"- 2026-05-12: easy 10 km\\n- no date here\\n\"}"),
+    );
+    assert!(!answer.is_ok(), "the file was read: {}", answer.body);
+
+    // The reason names where the reading stopped, and nothing was written.
+    let detail = answer.body["detail"].as_str().unwrap_or_default();
+    assert!(
+        detail.contains("no date"),
+        "the reason is not the reader's: {detail}"
+    );
+    let current = harness.ok_get("/plan/current");
+    assert!(current["block"].is_null(), "the refusal wrote a block");
+}

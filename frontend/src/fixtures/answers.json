@@ -520,6 +520,14 @@
     },
     "/athlete/races": {
       "generated_at": "2026-05-13T06:30:00Z",
+      "labels": [
+        "5K",
+        "10K",
+        "15K",
+        "10-mile",
+        "half marathon",
+        "marathon"
+      ],
       "races": [
         {
           "anchor": true,
@@ -17220,6 +17228,14 @@
     },
     "/athlete/races": {
       "generated_at": "2026-05-13T06:30:00Z",
+      "labels": [
+        "5K",
+        "10K",
+        "15K",
+        "10-mile",
+        "half marathon",
+        "marathon"
+      ],
       "races": [
         {
           "anchor": true,
