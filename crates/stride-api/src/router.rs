@@ -331,6 +331,13 @@ pub const ROUTES: &[Route] = &[
         handler: crate::routes::classification::classification,
     },
     Route {
+        // The run against the plan's own target for the day: the marker,
+        // the checks and the commentary.
+        pattern: "/activities/{id}/judgement",
+        method: Method::Get,
+        handler: crate::routes::judgement::judgement,
+    },
+    Route {
         // A named measure: the number, the series and the sample size.
         pattern: "/measures/{measure}",
         method: Method::Get,

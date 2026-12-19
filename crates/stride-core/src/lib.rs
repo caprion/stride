@@ -18,6 +18,7 @@ pub mod fingerprint;
 
 pub mod heart_rates;
 pub mod heatmap;
+pub mod judgement;
 pub mod load;
 pub mod measure;
 pub mod method_rules;

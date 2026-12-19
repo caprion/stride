@@ -457,6 +457,57 @@ export interface ClassificationSource {
   date_label: string | null
 }
 
+/**
+ * The run against the plan's own target for the day.
+ *
+ * A set of facts, not a mark: the marker is the check the answer leads
+ * with, the checks are every measurement the lenses produced, and the
+ * commentary is one short line per lens — each naming where that lens is
+ * printed. There is no score and no verdict anywhere in it.
+ */
+export interface RunJudgement {
+  /** The run's id. */
+  activity_id: number
+  /** The run's own day, in the athlete's calendar. */
+  local_date: string
+  /** Where the run stands against the plan. */
+  state: 'judged' | 'no_plan' | 'no_session'
+  /** The plan's session for the run's day. */
+  session: JudgementSession | null
+  /** The check the answer leads with. */
+  marker: ClassificationCheck | null
+  /** Every check the lenses produced, in the order they were read. */
+  checks: ClassificationCheck[]
+  /** The commentary: one short line per lens. */
+  commentary: JudgementLine[]
+  /** The values that are not there, each with its reason. */
+  missing: string[]
+  /** When this answer was produced. */
+  generated_at: string
+}
+
+/** The plan's session for the run's day. */
+export interface JudgementSession {
+  /** The day of the session. */
+  date: string
+  /** The plan's own vocabulary: "easy", "long", "quality". */
+  kind: string
+  /** The session's target. */
+  target: RenderedValue | null
+  /** The shape of the session: what the session says about itself. */
+  shape: PlanShape | null
+}
+
+/** One line of the commentary: a lens, its sentence and its source. */
+export interface JudgementLine {
+  /** The lens the line came from: "plan", "guide", "method", "week". */
+  lens: string
+  /** The sentence itself — a fact, and nothing more. */
+  sentence: string
+  /** Where the lens is printed. */
+  cite: string
+}
+
 /** One session of the adopted plan. */
 export interface AdoptedSession {
   date: string

@@ -3321,6 +3321,66 @@ the sentences the reading carries ·
 `frontend/src/lib/types.ts` — the app's copy of the shape, and no screen ·
 `android/.../PhoneRoutes.kt` — the phone's copy of the frozen route table.
 
+### Amendment — the run against the plan's own target (2026-12-19)
+
+The frozen route table gains **one** route: `/activities/{id}/judgement` —
+the run read against **the session the plan asked for on that day**.
+
+**A judgement is a set of facts, not a mark.** There is no score, no
+grade and no verdict anywhere in it, and the app never tells the athlete
+what to do. A check says where a number sits against a band; the athlete
+reads the combination.
+
+The answer has four parts:
+
+* the **marker** — the one check the answer leads with;
+* the **checks** — every measurement the lenses produced, each one a
+  measured value beside the band it was read against, in the classifier's
+  own shape (`what`, `range`, `actual`, `position`, `note`, `cite`);
+* the **commentary** — one short line per lens, each naming the lens it
+  came from and where that lens is printed;
+* the **missing** — the values that are not there, each with its reason,
+  never a zero.
+
+**The lenses never merge.** The plan's own session, the Norwegian Singles
+rep table, the guide's easy-day cap and the plan's week are four
+readings, and the rig prints them side by side and never averages them.
+Every band is resolved from the athlete's **own race**: the population
+model is not the individual.
+
+**The marker is chosen by a stated rule, not by taste.** It is the check
+that answers the session's own question, in a fixed order: the session's
+own pace, then the repetitions' pace, then the easy-day cap, then the
+session's distance. The week's check is never the marker: it is about the
+week, not about this session. The marker is **not** a grade, and it is
+**not** a direction from the closed set — that set is a *vital's*
+vocabulary, and a run is not a vital.
+
+**A run's average pace is not a repetition.** The repetitions are the
+watch's own — the workout steps in the run's own file — and they are there
+only when the watch recorded the session as a workout. Without them the
+repetition checks are absent and the answer says why; the guide's row for
+the plan's repetition length is printed either way, because the row is the
+guide's and not the run's.
+
+**The core owns the sentences.** Every line of the commentary is the
+core's own, out of the core's catalogue, and the api writes none of its
+own. The **model** is not part of this route: the run update has its own
+register and its own question, and a judgement is a deterministic reading
+of the plan against the run.
+
+**The files it touches.** `crates/stride-core/src/judgement.rs` — the
+checks, the marker, the commentary and the repetitions ·
+`crates/stride-core/src/strings.rs` and `crates/stride-core/strings.json` —
+the sentences the answer carries ·
+`crates/stride-api/src/routes/judgement.rs` and `crates/stride-api/src/dto.rs`
+— the route and the shape ·
+`crates/stride-api/src/router.rs` — the route table ·
+`docs/contract/api-paths.md` — the route table and the shape ·
+`docs/judgement.md` — the design, and the sample it answers ·
+`frontend/src/lib/types.ts` — the app's copy of the shape, and no screen ·
+`android/.../PhoneRoutes.kt` — the phone's copy of the frozen route table.
+
 ### Amendment — the plan session carries its shape (2026-12-16)
 
 The frozen schema gains **five columns** on `plan_sessions`, and **the

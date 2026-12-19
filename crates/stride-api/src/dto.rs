@@ -744,6 +744,68 @@ pub struct ClassificationWeek {
     pub line: String,
 }
 
+// ------------------------------------------------------------ the judgement
+
+/// The run against the plan's own target for the day.
+///
+/// **A set of facts, not a mark.** The marker is the check the answer
+/// leads with, the checks are every measurement the lenses produced, and
+/// the commentary is one short line per lens — each naming where that
+/// lens is printed. There is no score and no verdict anywhere in it.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct RunJudgement {
+    /// The run's id.
+    pub activity_id: i64,
+    /// The run's own day, in the athlete's calendar.
+    pub local_date: String,
+    /// Where the run stands against the plan: `judged`, `no_plan` or
+    /// `no_session`.
+    pub state: String,
+    /// The plan's session for the run's day.
+    ///
+    /// `null` when the plan holds no session for that day.
+    pub session: Option<JudgementSession>,
+    /// The check the answer leads with.
+    ///
+    /// `null` when no lens had both sides of a comparison: the answer
+    /// then says which value was missing and why.
+    pub marker: Option<ClassificationCheck>,
+    /// Every check the lenses produced, in the order they were read.
+    pub checks: Vec<ClassificationCheck>,
+    /// The commentary: one short line per lens.
+    pub commentary: Vec<JudgementLine>,
+    /// The values that are not there, each with its reason.
+    pub missing: Vec<String>,
+    /// When this answer was produced.
+    pub generated_at: String,
+}
+
+/// The plan's session for the run's day.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct JudgementSession {
+    /// The day of the session.
+    pub date: String,
+    /// The plan's own vocabulary: `easy`, `long`, `quality`.
+    pub kind: String,
+    /// The session's target, as the core renders it.
+    pub target: Option<RenderedValue>,
+    /// The shape of the session: what the session says about itself.
+    ///
+    /// `null` when the session carries no shape.
+    pub shape: Option<stride_core::plan::ShapeReading>,
+}
+
+/// One line of the commentary: a lens, its sentence and its source.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct JudgementLine {
+    /// The lens the line came from: `plan`, `guide`, `method` or `week`.
+    pub lens: String,
+    /// The sentence itself — a fact, and nothing more.
+    pub sentence: String,
+    /// Where the lens is printed.
+    pub cite: String,
+}
+
 // ---------------------------------------------------------------- the film
 
 /// One sample of a run's film.
