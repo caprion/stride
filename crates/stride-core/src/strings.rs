@@ -185,7 +185,7 @@ pub struct Entry {
 /// **A static, not a const**: the catalogue has grown past the size at
 /// which a const array is copied wherever it is named, and a static is
 /// named in place.
-pub static CATALOGUE: [Entry; 453] = [
+pub static CATALOGUE: [Entry; 479] = [
     // The vitals.
     Entry {
         id: "vital.rest.label",
@@ -3149,6 +3149,168 @@ pub static CATALOGUE: [Entry; 453] = [
         kind: StringKind::Status,
         role: None,
         template: "no heart rate on the run — the heart-rate checks have no value",
+    },
+    // ---- The Sunday checkpoint: the week that ended, against the plan.
+    //
+    // The checkpoint states the facts and quotes the plan's own rule. It
+    // never says which branch of the rule the week falls in, and it never
+    // says what to do: the athlete decides, and the rig says what is
+    // there.
+    Entry {
+        id: "statement.checkpoint.state.complete",
+        kind: StringKind::Statement,
+        role: None,
+        template: "the week that ended",
+    },
+    Entry {
+        id: "statement.checkpoint.state.running",
+        kind: StringKind::Statement,
+        role: None,
+        template: "the week is still running",
+    },
+    Entry {
+        id: "statement.checkpoint.state.not_started",
+        kind: StringKind::Statement,
+        role: None,
+        template: "the week has not begun",
+    },
+    Entry {
+        id: "statement.checkpoint.state.no_plan",
+        kind: StringKind::Statement,
+        role: None,
+        template: "no plan is in force",
+    },
+    Entry {
+        id: "statement.checkpoint.rule.cite",
+        kind: StringKind::Statement,
+        role: None,
+        template: "your plan's own notes",
+    },
+    Entry {
+        id: "statement.checkpoint.decision.cite",
+        kind: StringKind::Statement,
+        role: None,
+        template: "your own decision",
+    },
+    Entry {
+        id: "statement.checkpoint.missing.rep_decay",
+        kind: StringKind::Statement,
+        role: None,
+        template: "the first repetition against the last",
+    },
+    Entry {
+        id: "statement.checkpoint.missing.rep_decay.why",
+        kind: StringKind::Statement,
+        role: None,
+        template: "the repetitions are in the run's own file, and no file the rig holds carries them — they come with a session the watch recorded as a workout",
+    },
+    Entry {
+        id: "statement.checkpoint.missing.rule",
+        kind: StringKind::Statement,
+        role: None,
+        template: "the rule your plan carries",
+    },
+    Entry {
+        id: "statement.checkpoint.missing.rule.why",
+        kind: StringKind::Statement,
+        role: None,
+        template: "your plan's own notes are empty, and a rule is the plan's own words",
+    },
+    Entry {
+        id: "statement.checkpoint.unread.no_roles",
+        kind: StringKind::Statement,
+        role: None,
+        template: "your plan does not say which of its weeks is a recovery week, so the book's recovery-week rule was not read",
+    },
+    Entry {
+        id: "statement.checkpoint.unread.no_taper",
+        kind: StringKind::Statement,
+        role: None,
+        template: "your plan does not say which of its weeks it comes down in, so the book's taper rule was not read",
+    },
+    Entry {
+        id: "statement.checkpoint.unread.some_roles",
+        kind: StringKind::Statement,
+        role: None,
+        template: "{count} of your plan's weeks carry no role, so the book's recovery-week rule was not read for them",
+    },
+    Entry {
+        id: "statement.checkpoint.refusal.no_plan",
+        kind: StringKind::Statement,
+        role: None,
+        template: "no plan is in force",
+    },
+    Entry {
+        id: "statement.checkpoint.refusal.not_a_plan",
+        kind: StringKind::Statement,
+        role: None,
+        template: "the plan in force is your usual week, inferred from your history — an inference is not a prescription",
+    },
+    Entry {
+        id: "statement.checkpoint.refusal.no_decision",
+        kind: StringKind::Statement,
+        role: None,
+        template: "the amendment carries no decision, and the decision is your own words",
+    },
+    Entry {
+        id: "statement.checkpoint.refusal.no_change",
+        kind: StringKind::Statement,
+        role: None,
+        template: "the change says nothing to change",
+    },
+    Entry {
+        id: "statement.checkpoint.refusal.unknown_session",
+        kind: StringKind::Statement,
+        role: None,
+        template: "your plan holds no session on {date}",
+    },
+    Entry {
+        id: "statement.checkpoint.refusal.passed_day",
+        kind: StringKind::Statement,
+        role: None,
+        template: "{date} has passed, and a day that has passed is a fact",
+    },
+    Entry {
+        id: "statement.checkpoint.refusal.breaks_rule",
+        kind: StringKind::Statement,
+        role: None,
+        template: "the amendment breaks a rule: {findings}",
+    },
+    Entry {
+        id: "statement.checkpoint.cite.week",
+        kind: StringKind::Statement,
+        role: None,
+        template: "your plan's week",
+    },
+    Entry {
+        id: "statement.checkpoint.cite.steady",
+        kind: StringKind::Statement,
+        role: None,
+        template: "the rig's own steady measure",
+    },
+    Entry {
+        id: "statement.checkpoint.cite.stimulus",
+        kind: StringKind::Statement,
+        role: None,
+        template: "the rig's own stimulus ledger",
+    },
+    Entry {
+        id: "statement.checkpoint.cite.load",
+        kind: StringKind::Statement,
+        role: None,
+        template: "the rig's own training load",
+    },
+    Entry {
+        id: "statement.checkpoint.cite.vitals",
+        kind: StringKind::Statement,
+        role: None,
+        template: "the rig's own vitals",
+    },
+    Entry {
+        id: "statement.checkpoint.cite.judgement",
+        kind: StringKind::Statement,
+        role: None,
+        template: "the run's own judgement",
     },
 ];
 

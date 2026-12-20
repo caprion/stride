@@ -6,9 +6,11 @@
 //! corpus reproducible and the tests meaningful.
 //!
 
+pub mod amendment;
 pub mod band;
 
 pub mod challenges;
+pub mod checkpoint;
 pub mod classify;
 pub mod compression;
 pub mod date;

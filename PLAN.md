@@ -3451,6 +3451,95 @@ the sentences the readings carry ·
 `docs/judgement.md` and `docs/contract/api-paths.md` — the lenses and
 where they are printed.
 
+### Amendment — the Sunday checkpoint, and the amendment of the plan (2026-12-19)
+
+The frozen route table gains **two** routes: `/checkpoint` — the week that
+ended, against the plan — and `/checkpoint/amendment` — the athlete's
+decision, and the future sessions of the active block it changed.
+
+**A checkpoint is a week against the plan, not a report card.** There is no
+score, no grade and no verdict in it, and the app never says which branch
+of the plan's own rule the week falls in: the rig states the facts, the
+plan states its rule, and the athlete decides.
+
+**The rule is quoted, never applied.** The plan's own notes are the
+athlete's own words with the plan — the plan's decision rule and its
+weekly checklist live there — and the checkpoint carries them line by
+line, with the place they are printed. A plan that carries no words of its
+own has no rule to quote, and the answer says so.
+
+**The readings are numbers with their sample size.** The steady reading —
+the median easy pace and heart rate over the fortnight up to the day,
+against the fortnight before — is the plan's own amber signal, and it
+carries the number of comparable days it was read from. The week's load,
+the week's vitals and the watch's own zone minutes ride beside it.
+
+**The repetition decay is named, not approximated.** The first repetition
+against the last is the watch's own — it comes from the workout steps in
+the run's own file, and no file the rig holds carries them. It is in
+`missing`, with the reason, and the rig never approximates it.
+
+**Soreness, sleep quality and motivation are the athlete's own.** They are
+not a measurement the rig makes, so the rig invents none: they belong to
+the **plan's own checklist**, and the athlete's answers to it belong to
+the **decision** — the athlete's own words, in the amendment's note. No
+new input and no new schema for them.
+
+**The amendment writes the plan.** The decision — the athlete's own words,
+required — and the **future** sessions of the active block it changed. A
+change to a day that has passed is refused: the day is a fact, and the
+plan does not rewrite facts. The sessions themselves carry their kind,
+their words, their target and their shape; the day a session sits on does
+not move.
+
+**A rule the amendment breaks is reported, not shipped.** The block is read
+against the methods' own rules — the recovery week, the progression, the
+taper, the VO₂max workout and the quality budget — and the block is read
+**twice**: once as it is, and once as the change leaves it. The findings
+are compared week by week, and a rule broken where it was not broken
+before is the amendment's doing and stops it; a rule the block already
+broke is the block's own, and it is reported beside them. The week after
+matters too: cutting a week can leave the **following** week growing by
+more than the book allows, and that finding is the amendment's.
+
+**A rule that cannot be read is named.** The book's recovery week and its
+taper are the **plan's own** weeks, and the plan says which of its weeks is
+a recovery week and which it comes down in. A block that does not say
+cannot be read against those two rules, and the answer says so.
+
+**The schema moves from version 9 to 10.** `plan_sessions` gains one
+column: the **plan's own role for the week** a session sits in. The plan
+file carries it — a `Week phase` column, or a session's `week_phase` — and
+the importer writes it beside the session's words. The role is the plan's
+own word, and the rig reads the plan's word.
+
+**The decision is recorded.** The notes table gains one kind,
+`amendment`: the athlete's own words, the days the decision touched, the
+number of sessions it changed, and the moment it was made — the record of
+**who decided what, and when**.
+
+**The files it touches.** `crates/stride-core/src/checkpoint.rs` — the
+checkpoint's model, the rule and the missing ·
+`crates/stride-core/src/amendment.rs` — the change, the weeks, the rule
+check and the refusals ·
+`crates/stride-core/src/plan_week.rs` — the block's week against what
+happened ·
+`crates/stride-core/src/strings.rs` and `crates/stride-core/strings.json` —
+the sentences the answers carry ·
+`crates/stride-store/src/schema.rs`, `crates/stride-store/src/model.rs`,
+`crates/stride-store/src/repos/plan.rs` and
+`crates/stride-store/src/repos/notes.rs` — the column, the row and the
+write ·
+`crates/stride-api/src/routes/checkpoint.rs` and `crates/stride-api/src/dto.rs` —
+the routes and the shapes ·
+`crates/stride-api/src/router.rs` — the route table ·
+`crates/stride-api/src/planfile.rs` and `crates/stride-api/src/routes/plan.rs` —
+the plan file's own words and its own week roles ·
+`docs/contract/api-paths.md` — the route table and the shapes ·
+`docs/contract/schema.sql` — the column and the version ·
+`docs/checkpoint.md` — the design ·
+`android/.../PhoneRoutes.kt` — the phone's copy of the frozen route table.
+
 ### Amendment — the plan session carries its shape (2026-12-16)
 
 The frozen schema gains **five columns** on `plan_sessions`, and **the

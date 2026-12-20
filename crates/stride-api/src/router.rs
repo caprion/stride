@@ -430,6 +430,20 @@ pub const ROUTES: &[Route] = &[
         handler: crate::routes::plan::week,
     },
     Route {
+        // The Sunday checkpoint: the week that ended, against the plan,
+        // with the plan's own rule.
+        pattern: "/checkpoint",
+        method: Method::Get,
+        handler: crate::routes::checkpoint::checkpoint,
+    },
+    Route {
+        // The amendment: the athlete's decision, and the future sessions
+        // it changed.
+        pattern: "/checkpoint/amendment",
+        method: Method::Post,
+        handler: crate::routes::checkpoint::amend,
+    },
+    Route {
         pattern: "/plan/blocks",
         method: Method::Get,
         handler: crate::routes::plan::blocks,

@@ -32,6 +32,8 @@ reference only).
 | `/plan/{current,today,week,blocks,sources,adherence,results,import}` | the plan engine |
 | `/plan/bases` | the **programmes** the app can adopt: the Pfitzinger 10K and half-marathon templates, with their entry requirement, their length and their weeks (see "The plan's bases" below) |
 | `/plan/adopt` | the **adoption**: the athlete adopts a programme, and the plan that is in force is read back — its programme, its tier, its dates, what it was paced with, and the tier's entry requirement beside the athlete's own weekly mileage (see "The adopted plan" below) |
+| `/checkpoint` | the **Sunday checkpoint**: the week that ended, against the plan — the week's sessions and what happened on them, the readings the week carries, **the plan's own rule** and **the athlete's own decision** (see "The Sunday checkpoint" below) |
+| `/checkpoint/amendment` | the **amendment**: the athlete's decision, and the future sessions of the active block it changed, read against the methods' own rules (see "The Sunday checkpoint" below) |
 | `/insights/{today,progress,load,chips,rolling,streaks,challenges}` | Today and the feed chips; `progress` is the Progress screen's answer, `load` is the training load over the same window (see "The training load" below), `rolling` is the rolling view (see "The rolling view" below), `streaks` is the streak of days and weeks (see "The streaks" below) and `challenges` is the athlete's own challenges, week by week (see "The challenges" below) |
 | `/insights/{paces,pacing-curve,threshold,stimulus}` | the ladder of the training paces, the physiological-cost curve, the threshold's four candidates and the stimulus ledger (see "The four insight routes" below) |
 | `/insights/compression` | the **compression reading**: what a short race predicts at a long distance, against what the long race did — the seconds, the s/km, the share of the maximum each race held and the drop, and no band and no verdict (see "The compression reading" below) |
@@ -160,6 +162,7 @@ Two rules hold for every shape below.
 | `/activities/{id}/film` | `activity_id`, `local_date`, `basis: string \| null`, `model: ZoneModel \| null`, `zones: {label, range, from_bpm, to_bpm}[]`, `outside_label: string \| null`, `samples: {elapsed, distance, pace, heart_rate, zone}[]`, `ground: {offset_s, elevation}[]`, `splits: {lap_index, offset_s, distance, duration, pace, heart_rate}[]`, `unavailable: string \| null`, `zones_unavailable: string \| null`, `generated_at` |
 | `/physiology/vitals` | `date`, `generated_at`, `rest: {label, line}`, `vitals: {key, label, value_text, direction_text, deviation_text, travel_text, status_text, band}[]`, `history: {sleep, hrv, resting_hr}` (each point: `date`, nullable `value`, nullable core-rendered `text` with units), `patterns: {id, text, sample_size}[]` |
 | `/plan/week` | `block_name`, `source`, `week_start`, `week_end`, `today`, `target`, `sessions: {date, session_type, title, sentence, target, actual, status, source, shape: PlanShape \| null}[]`, `adherence: {done, planned} \| null`, `counts: {done, planned, not_done}`, `adopted: AdoptedWeek \| null`, `against: PlanWeekAgainst` |
+| `/checkpoint` | `date`, `week_start`, `week_end`, `state`, `state_line: string \| null`, `plan: {name, source, notes: string \| null} \| null`, `sessions: {date, session_type, title, sentence, target, actual, status, source, shape: PlanShape \| null}[]`, `counts: {done, planned, not_done}`, `totals: {planned, actual, difference, line} \| null`, `evidence: {lens, what, value, previous, sample, note, cite}[]`, `rule: {cite, lines} \| null`, `decision: {text, at, from, to, sessions, cite} \| null`, `amendment: {state, days, findings, existing, unread, refusal} \| null`, `missing: {what, why}[]`, `generated_at` |
 | `/settings` | `goal: {value: {text, raw} \| null, km: number \| null}`, `pause: {start_date, end_date, reason} \| null`, `storage: {size, activity_count, wellness_day_count, plan_session_count, note_count}`, `calendar: {offset_minutes, machine_offset_minutes, source, offset_label, machine_offset_label, stated_offset}`, `generated_at` |
 | `/settings/export` | `exported: boolean`, `size: {text, raw} \| null`, `generated_at` |
 | `/settings/delete` | `deleted: boolean`, `generated_at` |
@@ -919,6 +922,75 @@ is a function of the run *and* of the week the run sits in — the long-run
 rule reads the week's own distance, its longest run and how many runs it
 holds — so a stored kind would be a value as of a week, and the reader
 would not know which week.
+
+### The Sunday checkpoint
+
+`GET /checkpoint?date=<the Sunday>` carries the answer to one question:
+**the week that ended, against the plan.** It is a week against a plan and
+not a report card: there is no score, no grade and no verdict in it, and
+the app never says which branch of the plan's own rule the week falls in.
+
+| field | what it is |
+|---|---|
+| `state` | `no_plan`, `not_started`, `running` or `complete` |
+| `state_line` | the state's own sentence, in the core's words |
+| `plan` | the plan in force: its name, its source and **its own notes** |
+| `sessions` | the week's sessions, each with what happened on it — the same rows `/plan/week` carries |
+| `counts` | the week's counts, by status: `done`, `planned`, `not_done` |
+| `totals` | the week's totals against the plan's, **like for like**: the days that have passed on both sides |
+| `evidence` | the readings the week carries: the lens, what was measured, the value, what it is read against, **the sample size** and where the lens is printed |
+| `rule` | **the plan's own rule**, quoted: the plan's notes, line by line, with the place they are printed |
+| `decision` | **the athlete's own decision**: their own words, the days it touched, when it was made, and how many sessions it changed |
+| `amendment` | what the amendment did: the days it touched, the findings, the findings the block's other weeks carry, the rules that could not be read, and the refusal |
+| `missing` | the values the checkpoint does not have, and why |
+
+**The rule is quoted, never applied.** The plan's own notes are the
+athlete's own words with the plan — its rule and its checklist live there —
+and the checkpoint carries them as they stand. A plan that carries no
+words of its own has no rule to quote, and the answer says so in `missing`.
+
+**The readings are numbers with their sample size.** The steady reading is
+the median easy pace and heart rate over the fortnight up to the day,
+against the fortnight before it, with the number of comparable days it was
+read from — and the measure's own reason in `note` when it has one, because
+a number read from one run is that run.
+
+**The repetition decay is named, not approximated.** The first repetition
+against the last is the watch's own — it comes from the workout steps in
+the run's own file, and no file the rig holds carries them. It is in
+`missing`, with the reason.
+
+**Soreness, sleep quality and motivation are the athlete's own.** They are
+not a measurement the rig makes, and the rig invents none: they belong to
+the athlete's own decision, in the athlete's own words.
+
+`POST /checkpoint/amendment` writes the plan: the athlete's decision, and
+the **future** sessions of the active block it changed.
+
+| field | what it is |
+|---|---|
+| `decision` | **the athlete's own words** — the decision is required, and the rig decides nothing |
+| `changes` | the sessions the decision changed: the day, and the kind, the title, the details, the target distance and the shape it becomes |
+| `date` | the day of the checkpoint the decision belongs to |
+
+**Only the future is changed.** A change to a day that has passed is
+refused: the day is a fact, and the plan does not rewrite facts. A change
+to a day the block holds no session on is refused too.
+
+**A rule the amendment breaks is reported, not shipped.** The block is read
+against the methods' own rules — the recovery week, the progression, the
+taper, the VO₂max workout and the quality budget — and the findings of
+the weeks the decision touches stop it. The findings of the other weeks
+are the block's own, and they are reported beside them.
+
+**A rule that cannot be read is named.** The book's recovery week and its
+taper are the **plan's own** weeks: a block that does not say which of its
+weeks is a recovery week, and which it comes down in, cannot be read
+against those two rules, and the answer says so in `unread`.
+
+**The decision is recorded.** The note holds the athlete's own words, the
+days the decision touched, the number of sessions it changed, and the
+moment it was made: the record of who decided what and when.
 
 ### The session's shape
 

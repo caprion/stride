@@ -297,6 +297,7 @@ fn seed(store: &Store, seed: &Value, with_plan: bool) {
                     pace_low_s_km: None,
                     pace_high_s_km: None,
                     shape: None,
+                    week_phase: None,
                 };
                 store.upsert_plan_session(&planned).unwrap_or_else(|error| {
                     panic!("the plan session could not be seeded: {error}")

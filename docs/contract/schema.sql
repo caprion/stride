@@ -489,3 +489,12 @@ ALTER TABLE plan_sessions ADD COLUMN duration_s INTEGER;
 ALTER TABLE plan_sessions ADD COLUMN recovery_s INTEGER;
 ALTER TABLE plan_sessions ADD COLUMN anchor_m REAL;
 ALTER TABLE plan_sessions ADD COLUMN slots TEXT;
+
+-- Old: (nothing - the old app never held a plan session's week). v10: the
+-- **plan's own role for the week** a session sits in.
+--
+-- The role is the plan's own word - 'recover', 'taper', 'race' - and the rig
+-- reads the plan's word: the book's recovery-week rule can only be read
+-- against a plan that says which of its weeks is a recovery week. A block
+-- that carries no role is a block that does not say, and the answer says so.
+ALTER TABLE plan_sessions ADD COLUMN week_phase VARCHAR(24);

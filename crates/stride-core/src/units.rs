@@ -105,7 +105,10 @@ pub fn format_distance_km_short(metres: f64) -> String {
     if !metres.is_finite() {
         return String::new();
     }
-    let text = format!("{:.1}", round_half_even(metres / 1000.0, 1));
+    let rounded = round_half_even(metres / 1000.0, 1);
+    // `-0.0` and `0.0` are the same number; only one of them may be shown.
+    let rounded = if rounded == 0.0 { 0.0 } else { rounded };
+    let text = format!("{rounded:.1}");
     let trimmed = text.strip_suffix(".0").unwrap_or(&text);
     trimmed.to_string()
 }

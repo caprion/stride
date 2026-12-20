@@ -4277,3 +4277,176 @@ pub struct MeasureValue {
     /// **A value that is not there is `null`**, never a text of "0".
     pub value: Option<RenderedValue>,
 }
+
+// ---------------------------------------------------------------- the checkpoint
+
+/// The checkpoint: the week that ended, against the plan.
+///
+/// **A week against the plan, not a report card.** There is no score, no
+/// grade and no verdict in it, and the app never says which branch of the
+/// plan's own rule the week falls in: the rig states the facts, the plan
+/// states its rule, and the athlete decides.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct CheckpointAnswer {
+    /// The day the checkpoint is for — the Sunday of the week.
+    pub date: String,
+    /// The first day of the week.
+    pub week_start: String,
+    /// The last day of the week.
+    pub week_end: String,
+    /// Where the checkpoint stands: `no_plan`, `not_started`, `running` or
+    /// `complete`.
+    pub state: String,
+    /// The state's own sentence.
+    pub state_line: Option<String>,
+    /// The plan in force.
+    pub plan: Option<CheckpointPlan>,
+    /// The week's sessions, each with what happened on it.
+    ///
+    /// The same rows the plan's own week carries.
+    pub sessions: Vec<PlanSession>,
+    /// The week's counts, by status.
+    pub counts: Counts,
+    /// The week's totals, against the plan's.
+    pub totals: Option<CheckpointTotals>,
+    /// The readings the week carries.
+    ///
+    /// **A number with its sample size.** A reading that is not there is
+    /// named in `missing`, with its reason.
+    pub evidence: Vec<CheckpointEvidence>,
+    /// The plan's own rule, quoted.
+    pub rule: Option<CheckpointRule>,
+    /// The athlete's own decision, as the athlete wrote it.
+    pub decision: Option<CheckpointDecision>,
+    /// The amendment: the sessions it changed and the findings it made.
+    pub amendment: Option<CheckpointAmendment>,
+    /// The values the checkpoint does not have, and why.
+    pub missing: Vec<CheckpointMissing>,
+    /// When the answer was read.
+    pub generated_at: String,
+}
+
+/// The plan the checkpoint is about.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct CheckpointPlan {
+    /// The plan's name.
+    pub name: String,
+    /// Where the plan came from: `prescribed`, `typed` or `baseline`.
+    pub source: String,
+    /// The plan's own words, when it carries any.
+    pub notes: Option<String>,
+}
+
+/// The week's totals, against the plan's.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct CheckpointTotals {
+    /// The distance the plan asked for, over the days that have gone.
+    pub planned: RenderedValue,
+    /// The distance that was run, over the same days.
+    pub actual: RenderedValue,
+    /// The difference between the two, signed: the athlete's distance
+    /// minus the plan's.
+    pub difference: Option<RenderedValue>,
+    /// The line: "38.4 km against the plan's 42 km".
+    pub line: Option<String>,
+}
+
+/// One reading the week carries.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct CheckpointEvidence {
+    /// The lens the reading came from: `week`, `steady`, `stimulus`,
+    /// `load` or `vitals`.
+    pub lens: String,
+    /// What was measured.
+    pub what: String,
+    /// The reading itself.
+    pub value: Option<String>,
+    /// What the reading is read against.
+    pub previous: Option<String>,
+    /// How many comparable days the reading was made from.
+    ///
+    /// **The sample size is part of the fact.**
+    pub sample: Option<i64>,
+    /// The reading's own reason, when it has one.
+    pub note: Option<String>,
+    /// Where the lens is printed.
+    pub cite: String,
+}
+
+/// The plan's own rule, quoted.
+///
+/// The lines are the plan's own words, and the rig says nothing about
+/// them.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct CheckpointRule {
+    /// Where the plan's own words are printed.
+    pub cite: String,
+    /// The plan's own words, line by line.
+    pub lines: Vec<String>,
+}
+
+/// The athlete's own decision.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct CheckpointDecision {
+    /// The decision, in the athlete's own words.
+    pub text: String,
+    /// When the decision was made.
+    pub at: Option<String>,
+    /// The first day the decision touched.
+    pub from: Option<String>,
+    /// The last day the decision touched.
+    pub to: Option<String>,
+    /// How many sessions the decision changed.
+    pub sessions: Option<i64>,
+    /// Where the decision is printed.
+    pub cite: String,
+}
+
+/// The amendment: what it changed, and what the rules said.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct CheckpointAmendment {
+    /// What the amendment did: `applied` or `refused`.
+    pub state: String,
+    /// The days the amendment touched.
+    pub days: Vec<String>,
+    /// The findings the amendment creates.
+    ///
+    /// **A finding is a fact about the plan**: it names the rule, the
+    /// chapter and the numbers.
+    pub findings: Vec<CheckpointFinding>,
+    /// The findings the block already carried.
+    pub existing: Vec<CheckpointFinding>,
+    /// The rules that could not be read, and why.
+    pub unread: Vec<CheckpointUnread>,
+    /// The refusal's reason, when the amendment was refused.
+    pub refusal: Option<String>,
+}
+
+/// One finding of the rule check.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct CheckpointFinding {
+    /// The rule the finding is about.
+    pub rule_id: String,
+    /// Where the rule is printed.
+    pub citation: String,
+    /// What the plan does, in plain numbers.
+    pub line: String,
+}
+
+/// A rule the check could not read, and the reason.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct CheckpointUnread {
+    /// The rule that was not read.
+    pub rule_id: String,
+    /// Why it was not read.
+    pub why: String,
+}
+
+/// A value the checkpoint does not have, and why.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct CheckpointMissing {
+    /// What is not there.
+    pub what: String,
+    /// Why it is not there.
+    pub why: String,
+}

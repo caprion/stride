@@ -3569,3 +3569,150 @@ export interface CompressionGapRow {
   /** The difference per kilometre of the long race: "+2 s/km". */
   s_per_km: RenderedValue
 }
+
+/**
+ * The Sunday checkpoint: the week that ended, against the plan.
+ *
+ * **A week against the plan, not a report card.** There is no score and no
+ * verdict in it, and the app never says which branch of the plan's own rule
+ * the week falls in: the rig states the facts, the plan states its rule, and
+ * the athlete decides.
+ */
+export interface Checkpoint {
+  /** The day the checkpoint is for — the Sunday of the week. */
+  date: string
+  /** The first day of the week. */
+  week_start: string
+  /** The last day of the week. */
+  week_end: string
+  /** Where the checkpoint stands. */
+  state: 'no_plan' | 'not_started' | 'running' | 'complete'
+  /** The state's own sentence. */
+  state_line: string | null
+  /** The plan in force. */
+  plan: CheckpointPlan | null
+  /** The week's sessions, each with what happened on it. */
+  sessions: PlanSession[]
+  /** The week's counts, by status. */
+  counts: { done: number; planned: number; not_done: number }
+  /** The week's totals, against the plan's. */
+  totals: CheckpointTotals | null
+  /** The readings the week carries. */
+  evidence: CheckpointEvidence[]
+  /** The plan's own rule, quoted. */
+  rule: CheckpointRule | null
+  /** The athlete's own decision, as the athlete wrote it. */
+  decision: CheckpointDecision | null
+  /** The amendment: what it changed, and what the rules said. */
+  amendment: CheckpointAmendment | null
+  /** The values the checkpoint does not have, and why. */
+  missing: CheckpointMissing[]
+  /** When the answer was read. */
+  generated_at: string
+}
+
+/** The plan the checkpoint is about. */
+export interface CheckpointPlan {
+  /** The plan's name. */
+  name: string
+  /** Where the plan came from: "prescribed", "typed" or "baseline". */
+  source: string
+  /** The plan's own words, when it carries any. */
+  notes: string | null
+}
+
+/** The week's totals, against the plan's. */
+export interface CheckpointTotals {
+  /** The distance the plan asked for, over the days that have gone. */
+  planned: RenderedValue
+  /** The distance that was run, over the same days. */
+  actual: RenderedValue
+  /** The difference between the two, signed. */
+  difference: RenderedValue | null
+  /** The line: "38.4 km against the plan's 42 km". */
+  line: string | null
+}
+
+/** One reading the week carries. */
+export interface CheckpointEvidence {
+  /** The lens the reading came from. */
+  lens: 'week' | 'steady' | 'stimulus' | 'load' | 'vitals' | string
+  /** What was measured. */
+  what: string
+  /** The reading itself. */
+  value: string | null
+  /** What the reading is read against. */
+  previous: string | null
+  /** How many comparable days the reading was made from. */
+  sample: number | null
+  /** The reading's own reason, when it has one. */
+  note: string | null
+  /** Where the lens is printed. */
+  cite: string
+}
+
+/** The plan's own rule, quoted. */
+export interface CheckpointRule {
+  /** Where the plan's own words are printed. */
+  cite: string
+  /** The plan's own words, line by line. */
+  lines: string[]
+}
+
+/** The athlete's own decision. */
+export interface CheckpointDecision {
+  /** The decision, in the athlete's own words. */
+  text: string
+  /** When the decision was made. */
+  at: string | null
+  /** The first day the decision touched. */
+  from: string | null
+  /** The last day the decision touched. */
+  to: string | null
+  /** How many sessions the decision changed. */
+  sessions: number | null
+  /** Where the decision is printed. */
+  cite: string
+}
+
+/** The amendment: what it changed, and what the rules said. */
+export interface CheckpointAmendment {
+  /** What the amendment did: "applied" or "refused". */
+  state: string
+  /** The days the amendment touched. */
+  days: string[]
+  /** The findings of the weeks the amendment touches. */
+  findings: CheckpointFinding[]
+  /** The findings of the weeks the amendment does not touch. */
+  existing: CheckpointFinding[]
+  /** The rules that could not be read, and why. */
+  unread: CheckpointUnread[]
+  /** The refusal's reason, when the amendment was refused. */
+  refusal: string | null
+}
+
+/** One finding of the rule check. */
+export interface CheckpointFinding {
+  /** The rule the finding is about. */
+  rule_id: string
+  /** Where the rule is printed. */
+  citation: string
+  /** What the plan does, in plain numbers. */
+  line: string
+}
+
+/** A rule the check could not read, and the reason. */
+export interface CheckpointUnread {
+  /** The rule that was not read. */
+  rule_id: string
+  /** Why it was not read. */
+  why: string
+}
+
+/** A value the checkpoint does not have, and why. */
+export interface CheckpointMissing {
+  /** What is not there. */
+  what: string
+  /** Why it is not there. */
+  why: string
+}
