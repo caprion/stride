@@ -60,11 +60,11 @@ const DOT: Record<PlanSession['status'], string> = {
 }
 
 /** One day of a week: the session, and what happened on it. */
-function Day({ session }: { session: PlanSession }) {
+function Day({ planned }: { planned: PlanSession }) {
   return (
     <li className="flex items-start gap-2.5 border-t border-line py-2 first:border-t-0">
       <span
-        className={`mt-[7px] h-2 w-2 shrink-0 rounded-full ${DOT[session.status]}`}
+        className={`mt-[7px] h-2 w-2 shrink-0 rounded-full ${DOT[planned.status]}`}
         aria-hidden="true"
       />
       <div className="min-w-0 flex-1">
@@ -72,7 +72,7 @@ function Day({ session }: { session: PlanSession }) {
           The session, as the core wrote it: the day and the session's own
           label. The app draws it and never re-labels it.
         */}
-        <p className="text-[13.5px] text-ink">{session.sentence}</p>
+        <p className="text-[13.5px] text-ink">{planned.sentence}</p>
         {/*
           The plan's session carries its shape: the repetitions, and the
           guide's own row for the repetition's length with the band it
@@ -80,29 +80,29 @@ function Day({ session }: { session: PlanSession }) {
           carries** — the band is the rig's, and the view carries no pace
           of its own.
         */}
-        {session.shape?.table ? (
+        {planned.shape?.table ? (
           <p className="mt-0.5 text-[12px] text-ink-muted" data-testid="plan-block-shape">
-            {session.shape.table}
+            {planned.shape.table}
           </p>
         ) : null}
         {/*
           What kind of run the day actually held, and how that stands
           against the kind the plan prescribed. **A statement, not a mark.**
         */}
-        {session.run_kind ? (
+        {planned.run_kind ? (
           <p className="mt-0.5 text-[12px] text-ink-muted">
-            {session.run_kind}
-            {session.kind_comparison ? (
-              <span className="ml-1.5">{session.kind_comparison}</span>
+            {planned.run_kind}
+            {planned.kind_comparison ? (
+              <span className="ml-1.5">{planned.kind_comparison}</span>
             ) : null}
           </p>
         ) : null}
       </div>
       <div className="shrink-0 text-right">
-        <p className="text-[12px] text-ink-muted">{statusText(session.status)}</p>
-        {session.actual ? (
+        <p className="text-[12px] text-ink-muted">{statusText(planned.status)}</p>
+        {planned.actual ? (
           <p className="text-[12px] text-ink-soft">
-            {t('plan.days.actual', { distance: renderedText(session.actual) })}
+            {t('plan.days.actual', { distance: renderedText(planned.actual) })}
           </p>
         ) : null}
       </div>
@@ -157,8 +157,8 @@ function Week({ week, race }: { week: PlanBlockWeek; race: PlanBlock['race'] }) 
         </span>
       </p>
       <ul className="mt-1">
-        {week.sessions.map((session) => (
-          <Day key={session.date} session={session} />
+        {week.sessions.map((planned) => (
+          <Day key={planned.date} planned={planned} />
         ))}
       </ul>
     </section>

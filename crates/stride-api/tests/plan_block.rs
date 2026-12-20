@@ -102,18 +102,18 @@ fn a_week_that_is_over_carries_what_happened() {
     assert_eq!(week["state"], "past");
 
     // The day that was run carries the actual against the target.
-    let session = &week["sessions"][0];
-    assert_eq!(session["date"], "2026-05-04");
-    assert_eq!(session["status"], "done");
-    assert_eq!(session["target"]["text"], "8 km");
-    assert_eq!(session["actual"]["text"], "7.5 km");
+    let day = &week["sessions"][0];
+    assert_eq!(day["date"], "2026-05-04");
+    assert_eq!(day["status"], "done");
+    assert_eq!(day["target"]["text"], "8 km");
+    assert_eq!(day["actual"]["text"], "7.5 km");
 
     // A day that has gone and holds no run is "not done" — a plain fact,
     // and never a grade.
-    let long = &week["sessions"][1];
-    assert_eq!(long["date"], "2026-05-06");
-    assert_eq!(long["status"], "not_done");
-    assert!(long["actual"].is_null(), "the day holds no distance");
+    let other = &week["sessions"][1];
+    assert_eq!(other["date"], "2026-05-06");
+    assert_eq!(other["status"], "not_done");
+    assert!(other["actual"].is_null(), "the day holds no distance");
 }
 
 #[test]
