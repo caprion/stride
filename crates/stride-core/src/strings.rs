@@ -185,7 +185,7 @@ pub struct Entry {
 /// **A static, not a const**: the catalogue has grown past the size at
 /// which a const array is copied wherever it is named, and a static is
 /// named in place.
-pub static CATALOGUE: [Entry; 479] = [
+pub static CATALOGUE: [Entry; 480] = [
     // The vitals.
     Entry {
         id: "vital.rest.label",
@@ -1147,6 +1147,12 @@ pub static CATALOGUE: [Entry; 479] = [
         kind: StringKind::Statement,
         role: None,
         template: "run recorded · no distance recorded",
+    },
+    Entry {
+        id: "statement.plan.block.no_race",
+        kind: StringKind::Statement,
+        role: None,
+        template: "no race of yours falls inside this block",
     },
     // The statements: factual sentences about the data, rendered by the core.
     Entry {

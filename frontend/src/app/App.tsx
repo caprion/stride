@@ -22,6 +22,7 @@ import { panelDestination } from '../pages/taskAreas'
 import { BodyPage } from '../pages/BodyPage'
 import { ComparePage } from '../pages/ComparePage'
 import { PlanWeekPage } from '../pages/PlanWeekPage'
+import { PlanBlockPage } from '../pages/PlanBlockPage'
 import { PlanBasesPage } from '../pages/planBases'
 import { ActivityPage } from '../pages/ActivityPage'
 import { FilmPage } from '../pages/FilmPage'
@@ -137,6 +138,12 @@ function AppRoutes() {
       <Route path="/year" element={<YearPage />} />
       <Route path="/body" element={<BodyPage />} />
       <Route path="/plan" element={<PlanWeekPage />} />
+      {/*
+        The whole plan: every week of the block in force, in one scrollable
+        surface. It is reached from the plan's week, and it is a page and
+        not a destination: the five destinations stay the five.
+      */}
+      <Route path="/plan/block" element={<PlanBlockPage />} />
       {/*
         Adopting a programme. **A programme is an intent, not a
         baseline**: it is reached from the plan, and the app never

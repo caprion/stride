@@ -52,6 +52,7 @@ import type {
   LoadInsight,
   NoteResult,
   PacesInsight,
+  PlanBlock,
   PlanImportResult,
   PlanWeek,
   ProgressInsight,
@@ -260,6 +261,15 @@ export const planSessionsFixture: SeedPlanSession[] = planSessions
 
 /** The plan's week: the router's answer. */
 export const planWeekFixture = routerAnswers['/plan/week'] as PlanWeek
+
+/**
+ * The whole block in force: the router's answer.
+ *
+ * Every week of the plan, in one answer — the block's own span, the race
+ * it ends on, and each week with its dates, its target, its counts and
+ * its days.
+ */
+export const planBlockFixture = routerAnswers['/plan/block'] as PlanBlock
 
 /**
  * The plan's week, inferred from the athlete's own history.
@@ -2650,6 +2660,17 @@ export function fixtureResponse(
       }
       if (variant === 'baseline') return planWeekBaselineFixture
       return planWeekFixture
+    case '/plan/block':
+      if (
+        variant === 'empty' ||
+        variant === 'fresh' ||
+        variant === 'nowellness' ||
+        variant === 'noplan'
+      ) {
+        return new FixtureFailure('no_plan', 'there is no plan for this block', 404)
+      }
+      if (variant === 'baseline') return baselineAnswers['/plan/block'] as PlanBlock
+      return planBlockFixture
     case '/insights/progress':
       if (variant === 'notenough') return progressNotEnoughFixture
       if (variant === 'empty' || variant === 'fresh' || variant === 'noplan') {

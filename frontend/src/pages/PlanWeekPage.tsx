@@ -229,8 +229,22 @@ export function PlanWeekPage() {
               </Link>
             )
           })}
+          {/*
+            The whole block, in one surface: every week of the plan in
+            force, from the week the athlete is in to the race.
+          */}
         </nav>
       ) : null}
+
+      <div className="mt-3">
+        <Link
+          to="/plan/block"
+          className="tap-inline text-[13px] font-semibold text-brand-700 underline"
+          data-testid="plan-block-link"
+        >
+          {t('plan.block.link')}
+        </Link>
+      </div>
 
       {/* -------------------------------------------------- the week strip */}
       <section className="card mt-3 py-3" data-testid="plan-week">

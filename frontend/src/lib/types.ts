@@ -290,6 +290,124 @@ export interface PlanAdherence {
   weeks: { week_start: string; done: number; planned: number; not_done: number }[]
 }
 
+/**
+ * The whole block in force, week by week.
+ *
+ * **One answer for the whole plan.** The block's own span, the race it
+ * ends on, and every week of the block in the block's own order.
+ */
+export interface PlanBlock {
+  /** The block in force: its name, where it came from and its span. */
+  block: PlanBlockFacts
+  /**
+   * The athlete's day, as the api counts it: "2026-05-13".
+   *
+   * The app draws the week the athlete is in first, and it does not keep
+   * a clock of its own for it.
+   */
+  today: string
+  /**
+   * The race the block ends on.
+   *
+   * The athlete's own race: the last one they declared that falls inside
+   * the block. `null` when the block holds no race.
+   */
+  race: PlanBlockRace | null
+  /**
+   * Why the block holds no race, when it holds none.
+   *
+   * A missing value is named with its reason, and it is never a zero.
+   */
+  race_unavailable: string | null
+  /** The weeks of the block, in the block's own order. */
+  weeks: PlanBlockWeek[]
+  /** When this answer was produced. */
+  generated_at: string
+}
+
+/**
+ * The block in force, as the whole-block answer carries it.
+ *
+ * The span is the block's **own**: the first day and the last day the
+ * plan named.
+ */
+export interface PlanBlockFacts {
+  /** The block's name, in the plan's own words. */
+  name: string
+  /** Where the block came from. */
+  source: 'baseline' | 'prescribed' | 'typed'
+  /** The first day the plan named. */
+  start_date: string | null
+  /** The last day the plan named. */
+  end_date: string | null
+  /** The block's goal. */
+  goal: string | null
+  /** How many days the block holds. */
+  session_count: number
+  /**
+   * Whether the block is a **baseline**: inferred from the athlete's own
+   * history rather than written down.
+   */
+  is_baseline: boolean
+}
+
+/**
+ * One week of the block.
+ */
+export interface PlanBlockWeek {
+  /** The week's number in the block, counted from one. */
+  week: number
+  /** The Monday the week starts on. */
+  week_start: string
+  /** The Sunday the week ends on. */
+  week_end: string
+  /**
+   * Where the week stands against the athlete's day.
+   *
+   * - `past` — the week is over;
+   * - `current` — the athlete's day falls in it;
+   * - `future` — the week is to come.
+   */
+  state: 'past' | 'current' | 'future'
+  /**
+   * The phase the plan names for the week, in the plan's own words.
+   *
+   * `null` when the plan names none: the rig never names one itself.
+   */
+  phase: string | null
+  /** The week's target, as the core renders it: "46 km". */
+  target: RenderedValue | null
+  /**
+   * The week's counts, by status.
+   *
+   * Three numbers and never a percentage: the api counts them, so the
+   * app never counts the plan's sessions itself.
+   */
+  counts: { done: number; planned: number; not_done: number }
+  /** Whether the week holds the block's race. */
+  race: boolean
+  /**
+   * The days the plan named, oldest first.
+   *
+   * The days that have gone carry what happened — the actual against the
+   * target, the status and the kind comparison — and the days to come
+   * carry the plan's intent.
+   */
+  sessions: PlanSession[]
+}
+
+/**
+ * The race a block ends on.
+ */
+export interface PlanBlockRace {
+  /** The day of the race. */
+  date: string
+  /** The athlete's own label for the race: "10K". */
+  label: string
+  /** The distance of the race, as the core renders it: "10 km". */
+  distance: RenderedValue | null
+}
+
 export interface PlanWeekAgainst {
   /**
    * Where the week stands.

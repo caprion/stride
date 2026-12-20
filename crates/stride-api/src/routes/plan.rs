@@ -34,8 +34,8 @@ use stride_store::{NewPlanBlock, NewPlanSession};
 
 use crate::dto::{
     AdherenceWeek, AdoptionInsight, AdoptionWritten, Counts, CurrentPlan, PlanAdherence, PlanBlock,
-    PlanBlocks, PlanImport, PlanResult, PlanResults, PlanSession, PlanSource, PlanSources,
-    PlanToday, PlanWeek,
+    PlanBlockFacts, PlanBlockRace, PlanBlockRow, PlanBlockWeek, PlanBlocks, PlanImport, PlanResult,
+    PlanResults, PlanSession, PlanSource, PlanSources, PlanToday, PlanWeek,
 };
 use crate::error::{ApiError, ApiResult};
 use crate::plan;
@@ -192,6 +192,141 @@ pub fn week(api: &Api, request: &Request) -> ApiResult<Value> {
     ok(&response)
 }
 
+/// The whole block in force.
+///
+/// **One answer for the whole plan.** The block's own span, the race it
+/// ends on, and every week of the block in the block's own order — each
+/// week with its dates, its target, its counts and its days.
+///
+/// The weeks are the **core's**: the calendar weeks of the plan's own
+/// days, the counts the engine made, and the state each week stands in
+/// against the athlete's day. The app draws them and never counts them.
+///
+/// A week that has gone carries what happened — the actual against the
+/// target, the status and the kind comparison — and a week that is to
+/// come carries the plan's intent. The two are the same shape, and the
+/// shape says which is which.
+pub fn block(api: &Api, _request: &Request) -> ApiResult<Value> {
+    let today = super::today(api)?;
+    let active = plan::active_or_empty(api)?;
+    let facts = plan::run_facts(api, "0000-01-01", &today.to_iso())?;
+
+    // The engine's own results for every day of the block: the intent,
+    // the status and the distance that was run.
+    let results = stride_core::plan::results_of_at(&active.block, &facts, today);
+    let read = stride_core::plan_block::block_of(&results, today);
+
+    // The athlete's own race — the one the paces of a session's shape are
+    // resolved against.
+    let anchor = race_of(api)?;
+    // The races the athlete declared: the block's race is the last of them
+    // that falls inside the block.
+    let races = athlete_races(api)?;
+    let race = stride_core::plan_block::race_of(&races, &read).cloned();
+
+    let weeks: Vec<PlanBlockWeek> = read
+        .weeks
+        .iter()
+        .map(|week| {
+            // The days the plan named, each with what happened on it.
+            //
+            // **One reading, two readers**: the kind of run a day held is
+            // read through the same seam the plan's week reads it through,
+            // so the block and the week cannot disagree about a day.
+            let sessions: Vec<PlanSession> = week
+                .results
+                .iter()
+                .map(|result| {
+                    let mut row = plan::session_of(&active, result, today, anchor.as_ref());
+                    row.run_kind = None;
+                    row.kind_comparison = None;
+                    if let Some(reading) =
+                        kind_of_day(api, &row.date, &result.session.kind, &active)
+                    {
+                        row.run_kind = reading.kind.clone();
+                        row.kind_comparison = reading.comparison.clone();
+                    }
+                    row
+                })
+                .collect();
+            PlanBlockWeek {
+                week: week.number,
+                week_start: week.start.to_iso(),
+                week_end: week.end.to_iso(),
+                state: week.state.as_str().to_string(),
+                // The phase the plan names for the week. **The rig names
+                // none itself**: a phase is the plan's own word, and a
+                // plan that names none carries none.
+                phase: None,
+                target: render::distance(if week.target_m > 0.0 {
+                    Some(week.target_m)
+                } else {
+                    None
+                }),
+                counts: Counts {
+                    done: week.done,
+                    planned: week.planned,
+                    not_done: week.not_done,
+                },
+                race: race
+                    .as_ref()
+                    .map(|race| stride_core::plan_block::week_holds_race(week, race))
+                    .unwrap_or(false),
+                sessions,
+            }
+        })
+        .collect();
+
+    let response = PlanBlock {
+        block: PlanBlockFacts {
+            name: active.name.clone(),
+            source: active.source_name().to_string(),
+            start_date: read.start.map(|date| date.to_iso()),
+            end_date: read.end.map(|date| date.to_iso()),
+            goal: active.goal.clone(),
+            session_count: active.block.sessions.len(),
+            is_baseline: active.is_baseline(),
+        },
+        today: today.to_iso(),
+        race: race.as_ref().map(|race| PlanBlockRace {
+            date: race.date.to_iso(),
+            label: race.label.clone(),
+            distance: render::distance(Some(race.distance_m)),
+        }),
+        race_unavailable: match race.as_ref() {
+            Some(_) => None,
+            None => crate::routes::core_line("statement.plan.block.no_race"),
+        },
+        weeks,
+        generated_at: api.generated_at(),
+    };
+    ok(&response)
+}
+
+/// The athlete's own races, as the core's block reads them.
+///
+/// The rows the athlete typed: the day, the distance and their own label
+/// for the race. A row whose day cannot be read is not a race.
+fn athlete_races(api: &Api) -> ApiResult<Vec<stride_core::plan_block::BlockRace>> {
+    let stored = api
+        .store()
+        .races()
+        .map_err(|error| api.store_error("the races could not be read", &error))?;
+    let mut read: Vec<stride_core::plan_block::BlockRace> = Vec::with_capacity(stored.len());
+    for race in stored.iter() {
+        let date = match Date::parse(&race.race_date) {
+            Some(date) => date,
+            None => continue,
+        };
+        read.push(stride_core::plan_block::BlockRace {
+            date,
+            distance_m: race.distance_m,
+            label: race.label.clone(),
+        });
+    }
+    Ok(read)
+}
+
 /// The plan's blocks.
 ///
 /// The blocks that were written down. The baseline is not one of them: it
@@ -202,13 +337,13 @@ pub fn blocks(api: &Api, request: &Request) -> ApiResult<Value> {
         .store()
         .plan_blocks()
         .map_err(|error| api.store_error("the plan could not be read", &error))?;
-    let mut rendered: Vec<PlanBlock> = Vec::with_capacity(blocks.len());
+    let mut rendered: Vec<PlanBlockRow> = Vec::with_capacity(blocks.len());
     for block in blocks.iter() {
         let sessions = api
             .store()
             .plan_sessions_for_block(block.id)
             .map_err(|error| api.store_error("the plan could not be read", &error))?;
-        rendered.push(PlanBlock {
+        rendered.push(PlanBlockRow {
             id: Some(block.id),
             name: block.name.clone(),
             source: block.source.clone(),
@@ -441,8 +576,8 @@ pub(crate) fn kind_of_day(
     plan_week::kind_reading(planned, first, active.source)
 }
 
-fn block_of(active: &plan::ActivePlan) -> PlanBlock {
-    PlanBlock {
+fn block_of(active: &plan::ActivePlan) -> PlanBlockRow {
+    PlanBlockRow {
         id: active.stored.as_ref().map(|block| block.id),
         name: active.name.clone(),
         source: active.source_name().to_string(),

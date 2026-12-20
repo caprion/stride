@@ -818,6 +818,13 @@ export const catalogue = {
   'plan.import.done': { type: 'status', text: 'The plan is imported' },
   'plan.days.actual': { type: 'status', text: '{distance} run' },
 
+  // ------------------------------------------------------- the whole plan
+  'plan.block.heading': { type: 'status', text: 'The whole plan' },
+  'plan.block.week': { type: 'status', text: 'Week {n}' },
+  'plan.block.race': { type: 'status', text: 'the race is on {date}' },
+  /** The link from the plan's week to the whole block. */
+  'plan.block.link': { type: 'status', text: 'The whole plan' },
+
   // --------------------------------------------------------- activity
   'activity.heading': { type: 'status', text: 'Activity' },
   /** The action that opens the run's film. */

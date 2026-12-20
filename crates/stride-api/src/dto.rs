@@ -1104,7 +1104,7 @@ pub struct PlanSession {
 
 /// One plan block.
 #[derive(Clone, Debug, PartialEq, Serialize)]
-pub struct PlanBlock {
+pub struct PlanBlockRow {
     /// The block's id. `null` for the baseline, which is not stored.
     pub id: Option<i64>,
     /// The block's name.
@@ -1454,16 +1454,118 @@ pub struct Counts {
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct PlanBlocks {
     /// The blocks.
-    pub blocks: Vec<PlanBlock>,
+    pub blocks: Vec<PlanBlockRow>,
     /// When this answer was produced.
     pub generated_at: String,
+}
+
+/// The whole block in force, week by week.
+///
+/// **One answer for the whole plan.** The block's own span, the race it
+/// ends on, and every week of the block in the block's own order — each
+/// week with its dates, its target, its counts and its days.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct PlanBlock {
+    /// The block in force: its name, where it came from, its span and its
+    /// goal.
+    pub block: PlanBlockFacts,
+    /// The athlete's day, as the api counts it.
+    ///
+    /// The app draws the week the athlete is in first, and it does not
+    /// keep a clock of its own: the api's day is the athlete's day.
+    pub today: String,
+    /// The race the block ends on.
+    ///
+    /// The athlete's own race: the last one they declared that falls
+    /// inside the block. `null` when the block holds no race.
+    pub race: Option<PlanBlockRace>,
+    /// Why the block holds no race, when it holds none.
+    ///
+    /// A missing value is named with its reason, and it is never a zero.
+    pub race_unavailable: Option<String>,
+    /// The weeks of the block, in the block's own order.
+    pub weeks: Vec<PlanBlockWeek>,
+    /// When this answer was produced.
+    pub generated_at: String,
+}
+
+/// The block in force, as the whole-block answer carries it.
+///
+/// The span is the block's **own**: the first day and the last day the
+/// plan named. A block with no day has no span, and it says so rather
+/// than carrying an empty string.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct PlanBlockFacts {
+    /// The block's name.
+    pub name: String,
+    /// Where the block came from: `baseline`, `prescribed` or `typed`.
+    pub source: String,
+    /// The first day the plan named.
+    pub start_date: Option<String>,
+    /// The last day the plan named.
+    pub end_date: Option<String>,
+    /// The block's goal.
+    pub goal: Option<String>,
+    /// How many days the block holds.
+    pub session_count: usize,
+    /// Whether the block is a **baseline**: inferred from the athlete's own
+    /// history rather than written down.
+    pub is_baseline: bool,
+}
+
+/// One week of the block.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct PlanBlockWeek {
+    /// The week's number in the block, counted from one.
+    pub week: usize,
+    /// The Monday the week starts on.
+    pub week_start: String,
+    /// The Sunday the week ends on.
+    pub week_end: String,
+    /// Where the week stands against the athlete's day: `past`, `current`
+    /// or `future`.
+    ///
+    /// A name and not a sentence: the week is over, the week is running,
+    /// or the week is to come.
+    pub state: String,
+    /// The phase the plan names for the week, in the plan's own words.
+    ///
+    /// `null` when the plan names none. The rig never names one itself:
+    /// a phase is the plan's word, not the app's.
+    pub phase: Option<String>,
+    /// The week's target, as the core renders it.
+    pub target: Option<RenderedValue>,
+    /// The week's counts, by status.
+    ///
+    /// Three numbers and never a percentage: the api counts them, so the
+    /// app never counts the plan's sessions itself.
+    pub counts: Counts,
+    /// Whether the week holds the block's race.
+    pub race: bool,
+    /// The days the plan named, oldest first.
+    ///
+    /// The days that have gone carry what happened — the actual against
+    /// the target, the status and the kind comparison — and the days to
+    /// come carry the plan's intent.
+    pub sessions: Vec<PlanSession>,
+}
+
+/// The race a block ends on.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct PlanBlockRace {
+    /// The day of the race.
+    pub date: String,
+    /// The athlete's own label for the race: "10K".
+    pub label: String,
+    /// The distance of the race, as the core renders it.
+    pub distance: Option<RenderedValue>,
 }
 
 /// The plan in force.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct CurrentPlan {
     /// The block in force. `null` when there is none.
-    pub block: Option<PlanBlock>,
+    pub block: Option<PlanBlockRow>,
     /// The source of the plan in force, always named.
     ///
     /// `baseline` when the athlete has no plan of their own: the baseline is

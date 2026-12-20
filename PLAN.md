@@ -3539,6 +3539,66 @@ the plan file's own words and its own week roles ·
 `docs/contract/schema.sql` — the column and the version ·
 `docs/checkpoint.md` — the design ·
 `android/.../PhoneRoutes.kt` — the phone's copy of the frozen route table.
+### Amendment — the whole block, in one answer (2026-12-20)
+
+The frozen route table gains **one** route: `/plan/block` — the whole
+block in force, week by week, in one answer.
+
+**Why a route and not twelve calls to `/plan/week`.** The Plan page
+shows one week and a row of links to the others, and the athlete's
+question is the whole block: *what does this look like from here to the
+race?* Twelve calls would answer it, and the answer would be the app's:
+
+* the **block** is a domain thing — its span, its weeks, the race it
+  ends on — and an app that stitches twelve weeks together is a second
+  implementation of it, with a second answer to "where does the race
+  fall" and to "which week is this week";
+* the **sentences** would be wrong. A session's sentence is rendered
+  against the day the answer is about, so a week asked for by its Monday
+  says "Today" on that Monday — thirteen Mondays in a row, on days that
+  are not today. The block's answer renders every session against the
+  athlete's own day, so one day says "Today" and no other does;
+* **one call, not thirteen.** The phone's bridge and the desktop's
+  loopback both pay once, and the classification of a run is read once
+  per day rather than once per week that holds it.
+
+The answer is the core's: the **calendar weeks** of the plan's own days
+(Monday through Sunday, the same week the plan's week route and the
+athlete's own history use), the **target** of each week, the **counts**
+by the engine's own statuses, and the **state** each week stands in
+against the athlete's day. The app draws them and counts nothing.
+
+**The past and the future are the same shape.** A week that has gone
+carries what happened — the actual against the target, the status and the
+kind comparison — and a week to come carries the plan's intent. There is
+no grade, no percentage and no traffic light anywhere in the answer, and
+the word "missed" is not in it.
+
+**The race is the athlete's own.** It is the last race they declared
+that falls inside the block, and the week that holds it says so. A
+block that holds no race says why: the reason is in the core's words,
+and the race is `null` — never a zero and never a made-up race.
+
+**A phase is the plan's word, and the rig never writes one.** The week
+carries the phase the plan names for it, and it is `null` when the plan
+names none — which is the case for every plan file the rig reads today.
+Making it live is its own change: a plan file that names a phase, a
+schema version 10, and the reader that keeps it. The rig does not guess
+a phase from a week's volume, and it does not call a week a recovery
+week on its own.
+
+**The files it touches.** `crates/stride-core/src/plan_block.rs` — the
+weeks, the counts, the state and the race ·
+`crates/stride-core/src/strings.rs` and `crates/stride-core/strings.json`
+— the reason a block holds no race ·
+`crates/stride-api/src/routes/plan.rs` and `crates/stride-api/src/dto.rs`
+— the route and the shape ·
+`crates/stride-api/src/router.rs` — the route table ·
+`docs/contract/api-paths.md` — the route table and the shape ·
+`frontend/src/lib/types.ts` — the app's copy of the shape ·
+`frontend/src/pages/PlanBlockPage.tsx` — the whole plan, on one surface ·
+`android/.../PhoneRoutes.kt` — the phone's copy of the frozen route
+table.
 
 ### Amendment — the plan session carries its shape (2026-12-16)
 

@@ -429,6 +429,12 @@ pub const ROUTES: &[Route] = &[
         method: Method::Get,
         handler: crate::routes::plan::week,
     },
+    // The whole block in force: every week of the plan, in one answer.
+    Route {
+        pattern: "/plan/block",
+        method: Method::Get,
+        handler: crate::routes::plan::block,
+    },
     Route {
         // The Sunday checkpoint: the week that ended, against the plan,
         // with the plan's own rule.
