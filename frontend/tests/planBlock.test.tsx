@@ -35,6 +35,7 @@ function session(over: Partial<PlanSession> & { date: string }): PlanSession {
     status: 'planned',
     source: 'prescribed',
     shape: null,
+    training: null,
     ...over,
   }
 }

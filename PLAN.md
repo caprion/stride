@@ -3600,6 +3600,63 @@ weeks, the counts, the state and the race ·
 `android/.../PhoneRoutes.kt` — the phone's copy of the frozen route
 table.
 
+### Amendment — the training block a day carries (2026-12-21)
+
+A plan session may carry a **training block** beside its run: the gym work
+or the plyometric work the day holds. The schema gains **one column**,
+`training_block`, and the **schema version moves from 10 to 11**.
+
+**Why a block and not free text.** The athlete's plan already named the
+gym and the plyometric work, and the rig dropped it: the words went into
+the plan file's detail column, the rig stored that column, and no route
+ever returned it. So the plan said "gym: legs after the run" and the app
+showed nothing. A block is **data the rig can resolve**: the id the plan
+wrote is looked up in the athlete's own blocks, and the answer carries
+the movements, the guidance and where the block sits.
+
+**The block is the athlete's own, and the rig invents nothing.** The
+catalogue lives in `crates/stride-core/src/training.json`, beside the
+rules that place the blocks — and the plan maker reads the same file, so
+the plan and the app cannot disagree about where a block belongs. A
+block the rig does not hold comes back with the id and the rig's own
+"the rig holds no block called …" and nothing else.
+
+**The placement rules are the athlete's own, and they are not in a book.**
+The methods' rules — the book's week, the recovery week, the progression,
+the taper — live in `method_rules.json`, read from the books with their
+chapters. The athlete's own rules about their own training are in no
+book, so they live in `training.json`: the gym work is on a hard day, the
+plyometric work is on an easy day, and the two gym days keep the
+athlete's own distance apart. The rig states the placement; it does not
+judge the athlete by it.
+
+**A day off is neither a hard day nor an easy day.** The rig does not
+call a rest day easy, and a block placed on a day off does not break the
+rule: the placement is read against the kind the session's own kind
+makes, and the day off makes neither.
+
+**The block rides beside the run.** The session's own sentence is the
+session's own, and the shape — the repetitions, the recovery, the anchor
+— is unchanged. The block is one more thing the day carries, and it
+never replaces the words.
+
+**The files it touches.** `crates/stride-core/src/training.rs` and
+`crates/stride-core/src/training.json` — the blocks and the rules ·
+`crates/stride-core/src/plan.rs` — the session's block, and the kind of
+day a kind makes ·
+`crates/stride-core/src/amendment.rs` — the amendment's block ·
+`crates/stride-core/src/strings.rs` and `crates/stride-core/strings.json`
+— the block's own words ·
+`crates/stride-api/src/planfile.rs` — the block column ·
+`crates/stride-api/src/routes/plan.rs` and `crates/stride-api/src/dto.rs`
+— the import and the shape ·
+`crates/stride-store/src/schema.rs` and `crates/stride-store/src/model.rs`
+— the column and the model ·
+`docs/contract/api-paths.md` and `docs/contract/schema.sql` — the contract
+and the schema ·
+`frontend/src/lib/types.ts` and `frontend/src/components/TrainingBlock.tsx`
+— the app's copy of the shape.
+
 ### Amendment — the plan session carries its shape (2026-12-16)
 
 The frozen schema gains **five columns** on `plan_sessions`, and **the

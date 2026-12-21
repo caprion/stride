@@ -101,6 +101,12 @@ pub struct Change {
     pub target_distance_m: Option<f64>,
     /// The session's new shape, when the change gives one.
     pub shape: Option<SessionShape>,
+    /// The session's new training block, when the change gives one.
+    ///
+    /// The block is the gym work or the plyometric work the day carries,
+    /// by the block's own id. A change that does not name one leaves the
+    /// block as it was.
+    pub training: Option<String>,
 }
 
 impl Change {
@@ -113,6 +119,7 @@ impl Change {
             details: None,
             target_distance_m: None,
             shape: None,
+            training: None,
         }
     }
 

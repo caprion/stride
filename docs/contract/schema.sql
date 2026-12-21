@@ -498,3 +498,13 @@ ALTER TABLE plan_sessions ADD COLUMN slots TEXT;
 -- against a plan that says which of its weeks is a recovery week. A block
 -- that carries no role is a block that does not say, and the answer says so.
 ALTER TABLE plan_sessions ADD COLUMN week_phase VARCHAR(24);
+
+-- Old: (nothing - the old app never held a plan session's training). v11:
+-- the **training block the day carries** - the gym work or the plyometric
+-- work.
+--
+-- The id is the plan's own word - 'legs', 'upper', 'plyo-a' - and the rig
+-- resolves it against the athlete's own blocks. A block the rig does not
+-- hold is a block the rig does not invent: the session keeps its own
+-- words, and the answer says the rig holds no block by that name.
+ALTER TABLE plan_sessions ADD COLUMN training_block VARCHAR(64);

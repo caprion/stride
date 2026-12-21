@@ -27,6 +27,7 @@ import { formatDateMedium, formatDateShort, renderedText } from '../lib/format'
 import type { PlanSession } from '../lib/types'
 import { t } from '../i18n'
 import { PlanImport } from '../components/PlanImport'
+import { TrainingBlock } from '../components/TrainingBlock'
 import { AdoptedWeekCard } from './planWeek'
 import { PageHeader } from '../ui/layout/PageHeader'
 import { QueryError } from '../components/QueryError'
@@ -324,6 +325,12 @@ export function PlanWeekPage() {
                   ) : null}
                 </p>
               ) : null}
+              {/*
+                The training block the day carries: the gym work or the
+                plyometric work. **The view prints what the answer
+                carries.**
+              */}
+              <TrainingBlock training={planned.training} />
             </>
           )
         })()}

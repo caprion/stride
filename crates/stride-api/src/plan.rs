@@ -29,7 +29,7 @@ use stride_core::training_paces::Race;
 use stride_store::model::plan_source;
 use stride_store::{PlanBlock as StoredBlock, PlanSession as StoredSession};
 
-use crate::dto::{Adherence, Counts, PlanResult, PlanSession};
+use crate::dto::{Adherence, Counts, PlanExercise, PlanResult, PlanSession, PlanTraining};
 use crate::error::ApiResult;
 use crate::render;
 use crate::state::Api;
@@ -203,11 +203,12 @@ fn core_session(session: &StoredSession) -> Option<CoreSession> {
     // The label is the core's own rendering of the session — "10 km · easy"
     // — not the athlete's title. The title rides beside it in the DTO, never
     // in the sentence.
-    Some(CoreSession::with_shape(
+    Some(CoreSession::with_training(
         date,
         kind_of(&session.session_type),
         session.target_distance_m,
         session.shape.clone(),
+        session.training.clone(),
     ))
 }
 
@@ -322,6 +323,60 @@ pub fn session_of(
             .shape
             .as_ref()
             .map(|shape| stride_core::plan::shape_reading(shape, race)),
+        training: result
+            .session
+            .training
+            .as_ref()
+            .map(|id| training_of(id, &result.session.kind)),
+    }
+}
+
+/// The training block a session carries, read for the app.
+///
+/// The rig resolves the id the plan wrote against the athlete's own
+/// blocks. A block the rig does not hold is a block the rig does not
+/// guess at: the reading carries the id and says so.
+fn training_of(id: &str, kind: &stride_core::plan::SessionKind) -> PlanTraining {
+    match stride_core::training::reading(id) {
+        Some(reading) => {
+            let placement = stride_core::training::check_placement(id, kind.day())
+                .map(|placement| placement.line)
+                .filter(|line| !line.is_empty());
+            PlanTraining {
+                id: reading.id,
+                name: Some(reading.name),
+                kind: Some(reading.kind_key),
+                day: Some(reading.day_key),
+                minutes: Some(reading.minutes),
+                when: Some(reading.when),
+                guidance: Some(reading.guidance),
+                exercises: reading
+                    .exercises
+                    .iter()
+                    .map(|exercise| PlanExercise {
+                        name: exercise.name.clone(),
+                        sets: exercise.sets,
+                        reps: exercise.reps.clone(),
+                        load: exercise.load.clone(),
+                        line: exercise.line(),
+                    })
+                    .collect(),
+                placement,
+                missing: None,
+            }
+        }
+        None => PlanTraining {
+            id: id.to_string(),
+            name: None,
+            kind: None,
+            day: None,
+            minutes: None,
+            when: None,
+            guidance: None,
+            exercises: Vec::new(),
+            placement: None,
+            missing: Some(stride_core::training::missing_line(id)),
+        },
     }
 }
 

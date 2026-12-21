@@ -1100,6 +1100,58 @@ pub struct PlanSession {
     ///
     /// `null` when the session carries no shape.
     pub shape: Option<stride_core::plan::ShapeReading>,
+    /// The training block the day carries: the gym work or the
+    /// plyometric work.
+    ///
+    /// `null` when the day carries no block. The block rides beside the
+    /// run: it never replaces the session's own words.
+    pub training: Option<PlanTraining>,
+}
+
+/// The training block a day carries: the gym work or the plyometric work.
+///
+/// The block is the athlete's own: the rig resolves the id the plan wrote
+/// against the athlete's own blocks, and it invents nothing. A block the
+/// rig does not hold is a block the rig does not guess at — `missing` says
+/// so in the rig's own words.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct PlanTraining {
+    /// The block's id, as the plan wrote it.
+    pub id: String,
+    /// The block's name, when the rig holds the block.
+    pub name: Option<String>,
+    /// What kind of training it is: `gym` or `plyo`.
+    pub kind: Option<String>,
+    /// The kind of day it belongs on: `hard` or `easy`.
+    pub day: Option<String>,
+    /// How long it takes, in minutes.
+    pub minutes: Option<u32>,
+    /// When the block sits against the run: "after the run", "before the
+    /// run".
+    pub when: Option<String>,
+    /// The athlete's own note about it.
+    pub guidance: Option<String>,
+    /// Its movements, in the order the athlete wrote them.
+    pub exercises: Vec<PlanExercise>,
+    /// Where the block sits against the day it is on, in the rig's words.
+    pub placement: Option<String>,
+    /// What the rig says when it holds no block by that id.
+    pub missing: Option<String>,
+}
+
+/// One movement in a training block.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct PlanExercise {
+    /// The movement's own name, in the athlete's words.
+    pub name: String,
+    /// How many sets of it.
+    pub sets: u32,
+    /// What one set is, in the athlete's words.
+    pub reps: String,
+    /// The load: "RPE 7", "bodyweight", "light band".
+    pub load: String,
+    /// The movement as the rig prints it.
+    pub line: String,
 }
 
 /// One plan block.

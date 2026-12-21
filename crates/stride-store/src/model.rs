@@ -624,6 +624,12 @@ pub struct PlanSession {
     /// rig reads the plan's own word: the book's recovery-week rule can
     /// only be read against a plan that says which week it is.
     pub week_phase: Option<String>,
+    /// The training block the day carries: the gym work or the
+    /// plyometric work, by the block's own id.
+    ///
+    /// `None` when the day carries no block. The block is **additional**: it
+    /// rides beside the run, and it never replaces the session's own words.
+    pub training: Option<String>,
 }
 
 /// A planned session to write.
@@ -652,6 +658,10 @@ pub struct NewPlanSession {
     /// The plan's own word: `recover`, `taper`, `race` — or whatever the
     /// plan file said. `None` when the plan file carried none.
     pub week_phase: Option<String>,
+    /// The training block the day carries, by the block's own id.
+    ///
+    /// `None` when the day carries no block.
+    pub training: Option<String>,
 }
 
 /// One note.

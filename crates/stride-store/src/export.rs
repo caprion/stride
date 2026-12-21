@@ -479,14 +479,14 @@ const PLAN_SESSIONS: FrozenTable = FrozenTable {
     name: "plan_sessions",
     select: "SELECT id, block_id, date, session_type, title, details, target_distance_m, \
              pace_low_s_km, pace_high_s_km, reps, duration_s, recovery_s, anchor_m, slots, \
-             week_phase \
+             week_phase, training_block \
              FROM plan_sessions",
     insert: "INSERT INTO plan_sessions (id, block_id, date, session_type, title, details, \
               target_distance_m, pace_low_s_km, pace_high_s_km, reps, duration_s, \
-              recovery_s, anchor_m, slots, week_phase) \
+              recovery_s, anchor_m, slots, week_phase, training_block) \
               VALUES (:id, :block_id, :date, :session_type, :title, :details, \
               :target_distance_m, :pace_low_s_km, :pace_high_s_km, :reps, :duration_s, \
-              :recovery_s, :anchor_m, :slots, :week_phase)",
+              :recovery_s, :anchor_m, :slots, :week_phase, :training_block)",
     columns: "PRAGMA main.table_info(\"plan_sessions\")",
 };
 
@@ -1796,7 +1796,8 @@ fn update_session(
              SET title = ?2, details = ?3, target_distance_m = ?4,
                  pace_low_s_km = ?5, pace_high_s_km = ?6,
                  reps = ?7, duration_s = ?8, recovery_s = ?9,
-                 anchor_m = ?10, slots = ?11
+                 anchor_m = ?10, slots = ?11, week_phase = ?12,
+                 training_block = ?13
              WHERE id = ?1",
             rusqlite::params![
                 id,
@@ -1811,6 +1812,8 @@ fn update_session(
                 shape.2,
                 shape.3,
                 shape.4,
+                optional_text(row, "week_phase"),
+                optional_text(row, "training_block"),
             ],
         )
         .map_err(|error| StoreError::query("update the plan session", error))?;
@@ -1829,8 +1832,9 @@ fn insert_session(
             "INSERT INTO plan_sessions (
                 block_id, date, session_type, title, details,
                 target_distance_m, pace_low_s_km, pace_high_s_km,
-                reps, duration_s, recovery_s, anchor_m, slots
-             ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)
+                reps, duration_s, recovery_s, anchor_m, slots, week_phase,
+                training_block
+             ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)
              RETURNING id",
             rusqlite::params![
                 block_id,
@@ -1847,6 +1851,8 @@ fn insert_session(
                 shape.2,
                 shape.3,
                 shape.4,
+                optional_text(row, "week_phase"),
+                optional_text(row, "training_block"),
             ],
             |row| row.get::<_, i64>(0),
         )

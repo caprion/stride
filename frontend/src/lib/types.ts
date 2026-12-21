@@ -186,6 +186,58 @@ export interface PlanSession {
    * `null` when the session carries no shape.
    */
   shape: PlanShape | null
+  /**
+   * The training block the day carries: the gym work or the plyometric
+   * work.
+   *
+   * `null` when the day carries no block. The block rides beside the run:
+   * it never replaces the session's own words.
+   */
+  training: PlanTraining | null
+}
+
+/**
+ * The training block a day carries, read for the app.
+ *
+ * The rig resolves the id the plan wrote against the athlete's own
+ * blocks, and it invents nothing: a block the rig does not hold carries
+ * the `missing` line and nothing else.
+ */
+export interface PlanTraining {
+  /** The block's id, as the plan wrote it. */
+  id: string
+  /** The block's name, when the rig holds the block. */
+  name: string | null
+  /** What kind of training it is: `gym` or `plyo`. */
+  kind: string | null
+  /** The kind of day it belongs on: `hard` or `easy`. */
+  day: string | null
+  /** How long it takes, in minutes. */
+  minutes: number | null
+  /** When the block sits against the run: "after the run", "before the run". */
+  when: string | null
+  /** The athlete's own note about it. */
+  guidance: string | null
+  /** Its movements, in the order the athlete wrote them. */
+  exercises: PlanExercise[]
+  /** Where the block sits against the day it is on, in the rig's words. */
+  placement: string | null
+  /** What the rig says when it holds no block by that id. */
+  missing: string | null
+}
+
+/** One movement in a training block. */
+export interface PlanExercise {
+  /** The movement's own name, in the athlete's words. */
+  name: string
+  /** How many sets of it. */
+  sets: number
+  /** What one set is, in the athlete's words. */
+  reps: string
+  /** The load: "RPE 7", "bodyweight", "light band". */
+  load: string
+  /** The movement as the rig prints it. */
+  line: string
 }
 
 /**

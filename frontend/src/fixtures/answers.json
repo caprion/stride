@@ -12790,7 +12790,8 @@
             "raw": 8000,
             "text": "8 km"
           },
-          "title": "Easy 8"
+          "title": "Easy 8",
+          "training": null
         },
         {
           "actual": null,
@@ -12806,7 +12807,8 @@
             "raw": 10000,
             "text": "10 km"
           },
-          "title": "Easy 10"
+          "title": "Easy 10",
+          "training": null
         },
         {
           "actual": null,
@@ -12822,7 +12824,8 @@
             "raw": 5000,
             "text": "5 km"
           },
-          "title": "Easy 5"
+          "title": "Easy 5",
+          "training": null
         },
         {
           "actual": null,
@@ -12838,7 +12841,8 @@
             "raw": 16000,
             "text": "16 km"
           },
-          "title": "Long 16"
+          "title": "Long 16",
+          "training": null
         },
         {
           "actual": null,
@@ -12851,7 +12855,8 @@
           "source": "prescribed",
           "status": "planned",
           "target": null,
-          "title": "Easy 30 minutes"
+          "title": "Easy 30 minutes",
+          "training": null
         },
         {
           "actual": null,
@@ -12867,7 +12872,8 @@
             "raw": 6000,
             "text": "6 km"
           },
-          "title": "Easy 6"
+          "title": "Easy 6",
+          "training": null
         }
       ],
       "planned": {
@@ -12884,7 +12890,8 @@
           "raw": 10000,
           "text": "10 km"
         },
-        "title": "Easy 10"
+        "title": "Easy 10",
+        "training": null
       },
       "week": {
         "days": [
@@ -16634,7 +16641,8 @@
                 "raw": 8000,
                 "text": "8 km"
               },
-              "title": "Easy 8"
+              "title": "Easy 8",
+              "training": null
             },
             {
               "actual": null,
@@ -16650,7 +16658,8 @@
                 "raw": 10000,
                 "text": "10 km"
               },
-              "title": "Easy 10"
+              "title": "Easy 10",
+              "training": null
             },
             {
               "actual": null,
@@ -16666,7 +16675,8 @@
                 "raw": 10000,
                 "text": "10 km"
               },
-              "title": "Easy 10"
+              "title": "Easy 10",
+              "training": null
             },
             {
               "actual": null,
@@ -16682,7 +16692,8 @@
                 "raw": 5000,
                 "text": "5 km"
               },
-              "title": "Easy 5"
+              "title": "Easy 5",
+              "training": null
             },
             {
               "actual": null,
@@ -16698,7 +16709,8 @@
                 "raw": 16000,
                 "text": "16 km"
               },
-              "title": "Long 16"
+              "title": "Long 16",
+              "training": null
             },
             {
               "actual": null,
@@ -16711,7 +16723,8 @@
               "source": "prescribed",
               "status": "planned",
               "target": null,
-              "title": "Easy 30 minutes"
+              "title": "Easy 30 minutes",
+              "training": null
             },
             {
               "actual": null,
@@ -16727,7 +16740,8 @@
                 "raw": 6000,
                 "text": "6 km"
               },
-              "title": "Easy 6"
+              "title": "Easy 6",
+              "training": null
             }
           ],
           "state": "current",
@@ -16777,7 +16791,8 @@
             "raw": 8000,
             "text": "8 km"
           },
-          "title": "Easy 8"
+          "title": "Easy 8",
+          "training": null
         },
         {
           "actual": null,
@@ -16793,7 +16808,8 @@
             "raw": 10000,
             "text": "10 km"
           },
-          "title": "Easy 10"
+          "title": "Easy 10",
+          "training": null
         },
         {
           "actual": null,
@@ -16809,7 +16825,8 @@
             "raw": 10000,
             "text": "10 km"
           },
-          "title": "Easy 10"
+          "title": "Easy 10",
+          "training": null
         },
         {
           "actual": null,
@@ -16825,7 +16842,8 @@
             "raw": 5000,
             "text": "5 km"
           },
-          "title": "Easy 5"
+          "title": "Easy 5",
+          "training": null
         },
         {
           "actual": null,
@@ -16841,7 +16859,8 @@
             "raw": 16000,
             "text": "16 km"
           },
-          "title": "Long 16"
+          "title": "Long 16",
+          "training": null
         },
         {
           "actual": null,
@@ -16854,7 +16873,8 @@
           "source": "prescribed",
           "status": "planned",
           "target": null,
-          "title": "Easy 30 minutes"
+          "title": "Easy 30 minutes",
+          "training": null
         },
         {
           "actual": null,
@@ -16870,7 +16890,8 @@
             "raw": 6000,
             "text": "6 km"
           },
-          "title": "Easy 6"
+          "title": "Easy 6",
+          "training": null
         }
       ],
       "source": "prescribed",
@@ -16903,8 +16924,8 @@
         "note_count": 0,
         "plan_session_count": 7,
         "size": {
-          "raw": 852656,
-          "text": "832.7 KB"
+          "raw": 860896,
+          "text": "840.7 KB"
         },
         "wellness_day_count": 30
       }
@@ -33471,8 +33492,8 @@
         "note_count": 0,
         "plan_session_count": 0,
         "size": {
-          "raw": 757896,
-          "text": "740.1 KB"
+          "raw": 766136,
+          "text": "748.2 KB"
         },
         "wellness_day_count": 30
       }

@@ -49,6 +49,7 @@ fn session(
         pace_high_s_km: None,
         shape,
         week_phase: None,
+        training: None,
     }
 }
 
