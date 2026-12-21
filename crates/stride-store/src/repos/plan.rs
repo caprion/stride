@@ -37,7 +37,7 @@ const BLOCK_COLUMNS: &str = "id, name, source, start_date, end_date, goal, statu
 /// The columns of `plan_sessions`.
 const SESSION_COLUMNS: &str = "id, block_id, date, session_type, title, details, \
     target_distance_m, pace_low_s_km, pace_high_s_km, reps, duration_s, recovery_s, \
-    anchor_m, slots";
+    anchor_m, slots, week_phase";
 
 /// The sources a plan block may have.
 const SOURCES: [&str; 3] = [
@@ -83,6 +83,7 @@ fn map_session(row: &Row<'_>) -> rusqlite::Result<PlanSession> {
             row.get("anchor_m")?,
             row.get("slots")?,
         ),
+        week_phase: row.get("week_phase")?,
     })
 }
 
@@ -381,7 +382,7 @@ impl Store {
                          SET title = ?2, details = ?3, target_distance_m = ?4,
                              pace_low_s_km = ?5, pace_high_s_km = ?6,
                              reps = ?7, duration_s = ?8, recovery_s = ?9,
-                             anchor_m = ?10, slots = ?11
+                             anchor_m = ?10, slots = ?11, week_phase = ?12
                          WHERE id = ?1",
                         params![
                             id,
@@ -395,6 +396,7 @@ impl Store {
                             recovery_s,
                             anchor_m,
                             slots,
+                            planned.week_phase,
                         ],
                     )
                     .map_err(|source| StoreError::query("update the plan session", source))?;
@@ -405,8 +407,8 @@ impl Store {
                     "INSERT INTO plan_sessions (
                         block_id, date, session_type, title, details,
                         target_distance_m, pace_low_s_km, pace_high_s_km,
-                        reps, duration_s, recovery_s, anchor_m, slots
-                     ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)
+                        reps, duration_s, recovery_s, anchor_m, slots, week_phase
+                     ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)
                      RETURNING id",
                     params![
                         planned.block_id,
@@ -422,6 +424,7 @@ impl Store {
                         recovery_s,
                         anchor_m,
                         slots,
+                        planned.week_phase,
                     ],
                     |row| row.get::<_, i64>(0),
                 )
@@ -432,6 +435,53 @@ impl Store {
             .commit()
             .map_err(|source| StoreError::query("COMMIT", source))?;
         Ok(id)
+    }
+
+    /// The amendment's own write: one session of the block, changed.
+    ///
+    /// **The day does not move and the block does not change.** An
+    /// amendment writes the sessions the plan already holds — their kind,
+    /// their words, their target and their shape — and nothing else. A
+    /// session that moves to another day is a different session, and the
+    /// rig does not invent one.
+    ///
+    /// The write is one statement in one transaction: a session is either
+    /// changed or it is not.
+    pub fn amend_plan_session(&self, id: i64, planned: &NewPlanSession) -> Result<()> {
+        let (reps, duration_s, recovery_s, anchor_m, slots) = shape_columns(planned.shape.as_ref());
+        let mut conn = self.lock()?;
+        let transaction = conn
+            .transaction_with_behavior(TransactionBehavior::Immediate)
+            .map_err(|source| StoreError::query("BEGIN", source))?;
+        transaction
+            .execute(
+                "UPDATE plan_sessions
+                 SET session_type = ?2, title = ?3, details = ?4, target_distance_m = ?5,
+                     pace_low_s_km = ?6, pace_high_s_km = ?7,
+                     reps = ?8, duration_s = ?9, recovery_s = ?10,
+                     anchor_m = ?11, slots = ?12, week_phase = ?13
+                 WHERE id = ?1",
+                params![
+                    id,
+                    planned.session_type,
+                    planned.title,
+                    planned.details,
+                    planned.target_distance_m,
+                    planned.pace_low_s_km,
+                    planned.pace_high_s_km,
+                    reps,
+                    duration_s,
+                    recovery_s,
+                    anchor_m,
+                    slots,
+                    planned.week_phase,
+                ],
+            )
+            .map_err(|source| StoreError::query("amend the plan session", source))?;
+        transaction
+            .commit()
+            .map_err(|source| StoreError::query("COMMIT", source))?;
+        Ok(())
     }
 
     /// One planned session.

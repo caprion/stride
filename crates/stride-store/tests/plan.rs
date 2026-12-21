@@ -34,6 +34,7 @@ fn planned(block_id: i64, date: &str, kind: &str) -> NewPlanSession {
         pace_low_s_km: Some(300.0),
         pace_high_s_km: Some(330.0),
         shape: None,
+        week_phase: None,
     }
 }
 

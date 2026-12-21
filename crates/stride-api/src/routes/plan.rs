@@ -353,7 +353,7 @@ pub fn import(api: &Api, request: &Request) -> ApiResult<Value> {
         None => return Err(ApiError::bad_request("the import has no plan in it")),
     };
 
-    let (sessions, source, name, start_date, end_date, goal) = read_plan(api, &body)?;
+    let (sessions, source, name, start_date, end_date, goal, notes) = read_plan(api, &body)?;
 
     let block = NewPlanBlock {
         name: name.clone(),
@@ -362,7 +362,9 @@ pub fn import(api: &Api, request: &Request) -> ApiResult<Value> {
         end_date: end_date.clone(),
         goal: goal.clone(),
         status: plan_status::ACTIVE.to_string(),
-        notes: None,
+        // The plan's own words: the rule and the checklist the athlete
+        // wrote with the plan. The checkpoint quotes them as they stand.
+        notes,
         created_at: api.now(),
     };
     let block_id = api
@@ -384,6 +386,8 @@ pub fn import(api: &Api, request: &Request) -> ApiResult<Value> {
             // The shape the reader took from the session's own words: it
             // is stored beside them, never in place of them.
             shape: session.shape.clone(),
+            // The plan's own role for the week the session sits in.
+            week_phase: session.week_phase.clone(),
         };
         api.store()
             .upsert_plan_session(&planned)
@@ -408,7 +412,7 @@ pub fn import(api: &Api, request: &Request) -> ApiResult<Value> {
 /// The day's runs are read through the one seam, and the comparison is the
 /// core's own. A day with no run, or with runs that do not agree on a
 /// kind, has no reading.
-fn kind_of_day(
+pub(crate) fn kind_of_day(
     api: &Api,
     date: &str,
     planned: &stride_core::plan::SessionKind,
@@ -467,6 +471,7 @@ fn read_plan(
     &'static str,
     String,
     String,
+    Option<String>,
     Option<String>,
     Option<String>,
 )> {
@@ -557,7 +562,18 @@ fn read_plan(
                     .map(|text| text.trim().to_string())
                     .filter(|text| !text.is_empty())
             });
-            Ok((sessions, plan_source::PRESCRIBED, name, start, end, goal))
+            // The plan's own words: the file's notes, or the ones the
+            // request carried beside it.
+            let notes = plan.notes.or_else(|| notes_of(body));
+            Ok((
+                sessions,
+                plan_source::PRESCRIBED,
+                name,
+                start,
+                end,
+                goal,
+                notes,
+            ))
         }
         // A plan the athlete typed in.
         None => {
@@ -603,6 +619,13 @@ fn read_plan(
                     // A typed plan carries no shape: the athlete's own
                     // words are all it holds.
                     shape: None,
+                    // A typed plan carries no week either: the athlete
+                    // names the days, and not the role of the week.
+                    week_phase: session
+                        .get("week_phase")
+                        .and_then(|value| value.as_str())
+                        .map(|text| text.trim().to_string())
+                        .filter(|text| !text.is_empty()),
                 });
             }
             if read.is_empty() {
@@ -636,8 +659,41 @@ fn read_plan(
                 .and_then(|value| value.as_str())
                 .map(|text| text.trim().to_string())
                 .filter(|text| !text.is_empty());
-            Ok((read, plan_source::TYPED, name, start, end, goal))
+            let notes = notes_of(body);
+            Ok((read, plan_source::TYPED, name, start, end, goal, notes))
         }
+    }
+}
+
+/// The plan's own words, as a request carries them.
+///
+/// The notes are the athlete's own words with the plan: **the plan's own
+/// rule and its own checklist live here**, and the checkpoint quotes them
+/// as they stand. A string, or a list of lines.
+fn notes_of(body: &serde_json::Value) -> Option<String> {
+    match body.get("notes") {
+        Some(serde_json::Value::String(text)) => {
+            let text = text.trim().to_string();
+            if text.is_empty() {
+                None
+            } else {
+                Some(text)
+            }
+        }
+        Some(serde_json::Value::Array(items)) => {
+            let lines: Vec<String> = items
+                .iter()
+                .filter_map(|item| item.as_str())
+                .map(|text| text.trim().to_string())
+                .filter(|text| !text.is_empty())
+                .collect();
+            if lines.is_empty() {
+                None
+            } else {
+                Some(lines.join("\n"))
+            }
+        }
+        _ => None,
     }
 }
 

@@ -65,6 +65,13 @@ pub mod note_kind {
     /// in their own zone. **It is a setting and not a fact about the
     /// athlete**: it says which hours the app reads, and the app says so.
     pub const UTC_OFFSET: &str = "utc_offset";
+    /// A decision about the plan, and the sessions it changed.
+    ///
+    /// The athlete's own words, the days the decision touched, and when
+    /// the decision was made. It is the **record of who decided what and
+    /// when** — the athlete is the rig's only writer, and the note says
+    /// what they decided and which days it was about.
+    pub const AMENDMENT: &str = "amendment";
 }
 
 /// The kinds of data a sync keeps a cursor for.
@@ -611,6 +618,12 @@ pub struct PlanSession {
     /// `None` when the session carries no shape. The shape is **additional**:
     /// the athlete's own words stay exactly as they were written.
     pub shape: Option<SessionShape>,
+    /// The plan's own role for the week the session sits in.
+    ///
+    /// The plan file says which of its weeks is a recovery week, and the
+    /// rig reads the plan's own word: the book's recovery-week rule can
+    /// only be read against a plan that says which week it is.
+    pub week_phase: Option<String>,
 }
 
 /// A planned session to write.
@@ -634,6 +647,11 @@ pub struct NewPlanSession {
     pub pace_high_s_km: Option<f64>,
     /// The shape of the session: its repetitions, or its strength slots.
     pub shape: Option<SessionShape>,
+    /// The plan's own role for the week the session sits in.
+    ///
+    /// The plan's own word: `recover`, `taper`, `race` — or whatever the
+    /// plan file said. `None` when the plan file carried none.
+    pub week_phase: Option<String>,
 }
 
 /// One note.

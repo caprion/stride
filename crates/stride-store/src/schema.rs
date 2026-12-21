@@ -33,7 +33,7 @@ use rusqlite::Connection;
 use crate::error::{Result, StoreError};
 
 /// The version of the schema this build reads and writes.
-pub const SCHEMA_VERSION: i64 = 9;
+pub const SCHEMA_VERSION: i64 = 10;
 
 /// The statements that create the tables, in creation order.
 ///
@@ -586,6 +586,20 @@ pub const V9_STATEMENTS: &[&str] = &[
 "#,
 ];
 
+/// The column version 10 adds to `plan_sessions`.
+///
+/// The **plan's own role for the week** a session sits in: `recover`,
+/// `taper`, `race` — or whatever the plan file said.
+///
+/// The role is the plan's own word, and the rig reads the plan's word: the
+/// book's recovery-week rule can only be read against a plan that says
+/// which of its weeks is a recovery week. A block that carries no role is
+/// a block that does not say, and the answer says so.
+pub const V10_STATEMENTS: &[&str] = &[
+    r#"ALTER TABLE plan_sessions ADD COLUMN week_phase VARCHAR(24);
+"#,
+];
+
 /// Every statement of the schema, in order: the tables first, then the
 /// indexes.
 pub fn all_statements() -> Vec<&'static str> {
@@ -598,6 +612,7 @@ pub fn all_statements() -> Vec<&'static str> {
         .chain(V7_INDEX_STATEMENTS.iter())
         .chain(V8_INDEX_STATEMENTS.iter())
         .chain(V9_STATEMENTS.iter())
+        .chain(V10_STATEMENTS.iter())
         .copied()
         .collect()
 }
@@ -631,8 +646,9 @@ pub struct Migration {
 /// version 5; the thirteenth, fourteenth and fifteenth — the race, the
 /// threshold and the activity observations — are version 6; the sixteenth
 /// and the seventeenth — the adopted plan and its sessions — are version 7;
-/// the eighteenth — the athlete's declared heart rates — is version 8; and
-/// the columns version 9 adds to `plan_sessions` are version 9.
+/// the eighteenth — the athlete's declared heart rates — is version 8; the
+/// columns version 9 adds to `plan_sessions` are version 9; and the column
+/// version 10 adds — the plan's own role for the week — is version 10.
 pub fn migrations() -> Vec<Migration> {
     vec![
         Migration {
@@ -692,8 +708,12 @@ pub fn migrations() -> Vec<Migration> {
                 .collect(),
         },
         Migration {
-            version: SCHEMA_VERSION,
+            version: 9,
             statements: V9_STATEMENTS.to_vec(),
+        },
+        Migration {
+            version: SCHEMA_VERSION,
+            statements: V10_STATEMENTS.to_vec(),
         },
     ]
 }

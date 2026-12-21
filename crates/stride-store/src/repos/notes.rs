@@ -18,13 +18,14 @@ use crate::store::Store;
 const COLUMNS: &str = "id, kind, activity_id, text, value, start_date, end_date, created_at";
 
 /// The kinds a note may have.
-const KINDS: [&str; 6] = [
+const KINDS: [&str; 7] = [
     note_kind::NOTE,
     note_kind::GOAL,
     note_kind::PAUSE,
     note_kind::CHALLENGE_WEEK,
     note_kind::CHALLENGE_RUN,
     note_kind::UTC_OFFSET,
+    note_kind::AMENDMENT,
 ];
 
 /// Read one row of `notes`.
@@ -120,6 +121,45 @@ impl Store {
         Ok(id)
     }
 
+    /// Write one note, and keep it as its own row.
+    ///
+    /// **A decision is an event, not a setting.** The notes the rig writes
+    /// as settings — the goal, the pause, the calendar offset — are
+    /// upserted, so the same note written twice is one note. A decision
+    /// about the plan is not a setting: two decisions with the same words
+    /// are two decisions, and the second one keeps its own moment.
+    ///
+    /// Returns the note's primary key.
+    pub fn insert_note(&self, note: &NewNote) -> Result<i64> {
+        if !KINDS.contains(&note.kind.as_str()) {
+            return Err(StoreError::Invariant(format!(
+                "the note kind {:?} is not one of {}",
+                note.kind,
+                KINDS.join(", ")
+            )));
+        }
+        let conn = self.lock()?;
+        let id = conn
+            .query_row(
+                "INSERT INTO notes (
+                    kind, activity_id, text, value, start_date, end_date, created_at
+                 ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
+                 RETURNING id",
+                params![
+                    note.kind,
+                    note.activity_id,
+                    note.text,
+                    note.value,
+                    note.start_date,
+                    note.end_date,
+                    DbDateTime(note.created_at),
+                ],
+                |row| row.get::<_, i64>(0),
+            )
+            .map_err(|source| StoreError::query("insert the note", source))?;
+        Ok(id)
+    }
+
     /// One note.
     pub fn note(&self, id: i64) -> Result<Option<Note>> {
         let conn = self.lock()?;
@@ -170,6 +210,15 @@ impl Store {
             .query_map(params![kind], map_note)
             .map_err(|source| StoreError::query("notes of a kind", source))?;
         collect(mapped)
+    }
+
+    /// The amendments of the plan, oldest first.
+    ///
+    /// **The record of who decided what and when**: each note is the
+    /// athlete's own words, the days the decision touched, and the moment
+    /// it was made.
+    pub fn amendments(&self) -> Result<Vec<Note>> {
+        self.notes_of_kind(note_kind::AMENDMENT)
     }
 
     /// The weekly goal, in kilometres.

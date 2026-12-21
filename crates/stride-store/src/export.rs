@@ -478,14 +478,15 @@ const PLAN_BLOCKS: FrozenTable = FrozenTable {
 const PLAN_SESSIONS: FrozenTable = FrozenTable {
     name: "plan_sessions",
     select: "SELECT id, block_id, date, session_type, title, details, target_distance_m, \
-             pace_low_s_km, pace_high_s_km, reps, duration_s, recovery_s, anchor_m, slots \
+             pace_low_s_km, pace_high_s_km, reps, duration_s, recovery_s, anchor_m, slots, \
+             week_phase \
              FROM plan_sessions",
     insert: "INSERT INTO plan_sessions (id, block_id, date, session_type, title, details, \
               target_distance_m, pace_low_s_km, pace_high_s_km, reps, duration_s, \
-              recovery_s, anchor_m, slots) \
+              recovery_s, anchor_m, slots, week_phase) \
               VALUES (:id, :block_id, :date, :session_type, :title, :details, \
               :target_distance_m, :pace_low_s_km, :pace_high_s_km, :reps, :duration_s, \
-              :recovery_s, :anchor_m, :slots)",
+              :recovery_s, :anchor_m, :slots, :week_phase)",
     columns: "PRAGMA main.table_info(\"plan_sessions\")",
 };
 

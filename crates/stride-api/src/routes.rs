@@ -15,6 +15,7 @@
 pub mod app;
 pub mod athlete;
 pub mod challenges;
+pub mod checkpoint;
 pub mod classification;
 pub mod compression;
 pub mod data;

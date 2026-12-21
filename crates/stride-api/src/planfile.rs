@@ -209,6 +209,11 @@ pub struct FileSession {
     ///
     /// `None` when the words carry no shape the reader can read.
     pub shape: Option<SessionShape>,
+    /// The plan's own role for the week the session sits in.
+    ///
+    /// The plan file says which of its weeks is a recovery week, and the
+    /// rig reads the plan's own word.
+    pub week_phase: Option<String>,
 }
 
 /// A plan, as a file carries it.
@@ -222,6 +227,11 @@ pub struct FilePlan {
     pub end_date: Option<String>,
     /// The plan's goal, when the file carried one.
     pub goal: Option<String>,
+    /// The plan's own words, when the file carried them.
+    ///
+    /// The plan's notes are the athlete's own words with the plan: its own
+    /// rule and its own checklist live here, and the rig quotes them.
+    pub notes: Option<String>,
     /// The sessions the file carried.
     pub sessions: Vec<FileSession>,
 }
@@ -302,6 +312,12 @@ const DETAIL_NAMES: [&str; 7] = [
     "comments",
     "comment",
 ];
+
+/// The names a week-phase column may carry.
+///
+/// The plan's own role for the week a session sits in: `recover`, `taper`,
+/// `race` — or whatever the plan file said. The rig reads the plan's word.
+const PHASE_NAMES: [&str; 2] = ["week phase", "phase"];
 
 /// The names a distance column may carry.
 ///
@@ -671,6 +687,7 @@ fn session_of_line(text: &str, line: usize) -> ApiResult<FileSession> {
         target_distance_m,
         details: None,
         shape: shape_of_session(Some(text), None),
+        week_phase: None,
     })
 }
 
@@ -714,6 +731,7 @@ fn read_rows(rows: &[Vec<String>], garmin: bool) -> ApiResult<FilePlan> {
     );
     let title_column = column_of(&names, &TITLE_NAMES);
     let detail_column = column_of(&names, &DETAIL_NAMES);
+    let phase_column = column_of(&names, &PHASE_NAMES);
 
     let date_column = date_column.ok_or_else(|| {
         ApiError::bad_request("the plan could not be read: the file has no date column")
@@ -775,6 +793,11 @@ fn read_rows(rows: &[Vec<String>], garmin: bool) -> ApiResult<FilePlan> {
         // The shape is read out of the session's own words, and it is
         // additional: the words stay exactly as the file wrote them.
         let shape = shape_of_session(title.as_deref(), details.as_deref());
+        // The plan's own role for the week, when the file carried one.
+        let week_phase = phase_column
+            .and_then(|column| cell_of(row, column))
+            .map(|text| text.trim().to_string())
+            .filter(|text| !text.is_empty());
         sessions.push(FileSession {
             date,
             session_type: kind.unwrap_or("unclassified").to_string(),
@@ -782,6 +805,7 @@ fn read_rows(rows: &[Vec<String>], garmin: bool) -> ApiResult<FilePlan> {
             target_distance_m,
             details,
             shape,
+            week_phase,
         });
     }
     if sessions.is_empty() {
@@ -883,6 +907,12 @@ fn read_json(content: &str) -> ApiResult<FilePlan> {
             .map(|text| text.trim().to_string())
             .filter(|text| !text.is_empty());
         let shape = shape_of_session(title.as_deref(), None);
+        // The plan's own role for the week, when the file carried one.
+        let week_phase = ["week_phase", "weekPhase", "phase"]
+            .iter()
+            .find_map(|name| session.get(*name).and_then(|value| value.as_str()))
+            .map(|text| text.trim().to_string())
+            .filter(|text| !text.is_empty());
         read.push(FileSession {
             date,
             session_type: kind.unwrap_or("unclassified").to_string(),
@@ -890,6 +920,7 @@ fn read_json(content: &str) -> ApiResult<FilePlan> {
             target_distance_m,
             details: None,
             shape,
+            week_phase,
         });
     }
     mark_long_runs(&mut read);
@@ -917,11 +948,33 @@ fn read_json(content: &str) -> ApiResult<FilePlan> {
         .and_then(|value| value.as_str())
         .map(|text| text.trim().to_string())
         .filter(|text| !text.is_empty());
+    // The plan's own words: a string, or a list of lines.
+    let notes = object
+        .as_ref()
+        .and_then(|map| map.get("notes"))
+        .and_then(|value| match value {
+            serde_json::Value::String(text) => Some(text.clone()),
+            serde_json::Value::Array(items) => {
+                let lines: Vec<String> = items
+                    .iter()
+                    .filter_map(|item| item.as_str())
+                    .map(|text| text.trim().to_string())
+                    .filter(|text| !text.is_empty())
+                    .collect();
+                if lines.is_empty() {
+                    None
+                } else {
+                    Some(lines.join("\n"))
+                }
+            }
+            _ => None,
+        });
     Ok(FilePlan {
         name,
         start_date,
         end_date,
         goal,
+        notes,
         sessions: read,
     })
 }
@@ -1634,6 +1687,7 @@ mod tests {
             target_distance_m: Some(5_000.0),
             details: None,
             shape: None,
+            week_phase: None,
         }];
         let anchor = Anchor::Start(Date::parse("2026-05-12").unwrap());
         let shift = shift(&mut sessions, anchor);

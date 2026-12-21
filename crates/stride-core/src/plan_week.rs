@@ -598,6 +598,46 @@ fn totals_line(actual_m: f64, planned_m: f64) -> Option<String> {
     )
 }
 
+/// The week's totals, against the plan's, for a **block**'s week.
+///
+/// **Like for like**: the days that have passed on both sides. The plan's
+/// first three days are compared with the athlete's first three days, and
+/// the rest of the plan's week is not counted against a part of a week.
+///
+/// The block's week is the calendar week the sessions sit in, and the
+/// sessions are the block's own.
+pub fn totals_of_block(
+    block: &crate::plan::PlanBlock,
+    start: Date,
+    end: Date,
+    day: Date,
+    facts: &[WeekFact],
+) -> Option<WeekTotals> {
+    let elapsed_end = if day < end { day } else { end };
+    if elapsed_end < start {
+        return None;
+    }
+    let planned_m: f64 = block
+        .sessions
+        .iter()
+        .filter(|session| session.date >= start && session.date <= elapsed_end)
+        .filter(|session| session.date < day || facts.iter().any(|fact| fact.date == session.date))
+        .filter_map(|session| session.target_distance_m)
+        .sum();
+    let actual_m: f64 = facts
+        .iter()
+        .filter(|fact| fact.date >= start && fact.date <= elapsed_end)
+        .filter_map(|fact| fact.distance_m)
+        .sum();
+    let line = totals_line(actual_m, planned_m);
+    Some(WeekTotals {
+        planned_m,
+        actual_m,
+        difference_m: actual_m - planned_m,
+        line,
+    })
+}
+
 /// The pace that was run, read against the plan's pace.
 ///
 /// **Both must exist.** A session with no pace — the general aerobic

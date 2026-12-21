@@ -541,6 +541,9 @@ pub fn map_plan_session(old: &OldPlanSession, block_id: i64) -> Result<NewPlanSe
         // The old app's sessions carry no shape: the prose is all they
         // hold, and the rig invents nothing for them.
         shape: None,
+        // The old app's sessions carry no week either: the plan says
+        // nothing about the role of the week they sit in.
+        week_phase: None,
     })
 }
 

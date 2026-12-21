@@ -192,6 +192,8 @@ object PhoneRoutes {
         "/plan/import",
         "/plan/bases",
         "/plan/adopt",
+        "/checkpoint",
+        "/checkpoint/amendment",
         "/insights/today",
         "/insights/progress",
         "/insights/load",
