@@ -185,7 +185,7 @@ pub struct Entry {
 /// **A static, not a const**: the catalogue has grown past the size at
 /// which a const array is copied wherever it is named, and a static is
 /// named in place.
-pub static CATALOGUE: [Entry; 480] = [
+pub static CATALOGUE: [Entry; 490] = [
     // The vitals.
     Entry {
         id: "vital.rest.label",
@@ -2501,6 +2501,68 @@ pub static CATALOGUE: [Entry; 480] = [
         kind: StringKind::Statement,
         role: None,
         template: "{anchor} pace",
+    },
+    // The athlete's own training: the gym work, the plyometric work, and
+    // the rules that place them.
+    Entry {
+        id: "plan.training.kind.gym",
+        kind: StringKind::Statement,
+        role: None,
+        template: "gym",
+    },
+    Entry {
+        id: "plan.training.kind.plyo",
+        kind: StringKind::Statement,
+        role: None,
+        template: "plyometric",
+    },
+    Entry {
+        id: "plan.training.day.hard",
+        kind: StringKind::Statement,
+        role: None,
+        template: "a hard day",
+    },
+    Entry {
+        id: "plan.training.day.easy",
+        kind: StringKind::Statement,
+        role: None,
+        template: "an easy day",
+    },
+    Entry {
+        id: "plan.training.block",
+        kind: StringKind::Statement,
+        role: None,
+        template: "{name} — {minutes} minutes",
+    },
+    Entry {
+        id: "plan.training.exercise",
+        kind: StringKind::Statement,
+        role: None,
+        template: "{name} — {sets} × {reps}, {load}",
+    },
+    Entry {
+        id: "plan.training.unknown",
+        kind: StringKind::Statement,
+        role: None,
+        template: "the rig holds no block called {block}",
+    },
+    Entry {
+        id: "plan.training.placed",
+        kind: StringKind::Statement,
+        role: None,
+        template: "{block} is on {day}, as the athlete's own rule places it",
+    },
+    Entry {
+        id: "plan.training.misplaced",
+        kind: StringKind::Statement,
+        role: None,
+        template: "{block} is on {day}, and the athlete's own rule places it on {wanted}",
+    },
+    Entry {
+        id: "plan.training.spacing",
+        kind: StringKind::Statement,
+        role: None,
+        template: "the two are {days} days apart; the athlete's own rule keeps them {minimum} days apart",
     },
     // The guide's own table, and what the plan asked for, side by side.
     Entry {

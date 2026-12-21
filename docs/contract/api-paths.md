@@ -162,8 +162,8 @@ Two rules hold for every shape below.
 | `/activities/{id}` | `ActivitySummary` and `splits: {lap_index, distance, duration, pace, heart_rate}[]`, `samples: {offset_s, distance_m, pace, heart_rate, altitude_m, kind}[]`, `plan_line: {text} \| null`, `note: string \| null` |
 | `/activities/{id}/film` | `activity_id`, `local_date`, `basis: string \| null`, `model: ZoneModel \| null`, `zones: {label, range, from_bpm, to_bpm}[]`, `outside_label: string \| null`, `samples: {elapsed, distance, pace, heart_rate, zone}[]`, `ground: {offset_s, elevation}[]`, `splits: {lap_index, offset_s, distance, duration, pace, heart_rate}[]`, `unavailable: string \| null`, `zones_unavailable: string \| null`, `generated_at` |
 | `/physiology/vitals` | `date`, `generated_at`, `rest: {label, line}`, `vitals: {key, label, value_text, direction_text, deviation_text, travel_text, status_text, band}[]`, `history: {sleep, hrv, resting_hr}` (each point: `date`, nullable `value`, nullable core-rendered `text` with units), `patterns: {id, text, sample_size}[]` |
-| `/plan/week` | `block_name`, `source`, `week_start`, `week_end`, `today`, `target`, `sessions: {date, session_type, title, sentence, target, actual, status, source, shape: PlanShape \| null}[]`, `adherence: {done, planned} \| null`, `counts: {done, planned, not_done}`, `adopted: AdoptedWeek \| null`, `against: PlanWeekAgainst` |
-| `/checkpoint` | `date`, `week_start`, `week_end`, `state`, `state_line: string \| null`, `plan: {name, source, notes: string \| null} \| null`, `sessions: {date, session_type, title, sentence, target, actual, status, source, shape: PlanShape \| null}[]`, `counts: {done, planned, not_done}`, `totals: {planned, actual, difference, line} \| null`, `evidence: {lens, what, value, previous, sample, note, cite}[]`, `rule: {cite, lines} \| null`, `decision: {text, at, from, to, sessions, cite} \| null`, `amendment: {state, days, findings, existing, unread, refusal} \| null`, `missing: {what, why}[]`, `generated_at` |
+| `/plan/week` | `block_name`, `source`, `week_start`, `week_end`, `today`, `target`, `sessions: {date, session_type, title, sentence, target, actual, status, source, shape: PlanShape \| null, training: PlanTraining \| null}[]`, `adherence: {done, planned} \| null`, `counts: {done, planned, not_done}`, `adopted: AdoptedWeek \| null`, `against: PlanWeekAgainst` |
+| `/checkpoint` | `date`, `week_start`, `week_end`, `state`, `state_line: string \| null`, `plan: {name, source, notes: string \| null} \| null`, `sessions: {date, session_type, title, sentence, target, actual, status, source, shape: PlanShape \| null, training: PlanTraining \| null}[]`, `counts: {done, planned, not_done}`, `totals: {planned, actual, difference, line} \| null`, `evidence: {lens, what, value, previous, sample, note, cite}[]`, `rule: {cite, lines} \| null`, `decision: {text, at, from, to, sessions, cite} \| null`, `amendment: {state, days, findings, existing, unread, refusal} \| null`, `missing: {what, why}[]`, `generated_at` |
 | `/plan/block` | `block: {name, source, start_date, end_date, goal, session_count, is_baseline}`, `today`, `race: {date, label, distance} \| null`, `race_unavailable: string \| null`, `weeks: {week, week_start, week_end, state, phase, target, counts, race, sessions}[]`, `generated_at` |
 | `/settings` | `goal: {value: {text, raw} \| null, km: number \| null}`, `pause: {start_date, end_date, reason} \| null`, `storage: {size, activity_count, wellness_day_count, plan_session_count, note_count}`, `calendar: {offset_minutes, machine_offset_minutes, source, offset_label, machine_offset_label, stated_offset}`, `generated_at` |
 | `/settings/export` | `exported: boolean`, `size: {text, raw} \| null`, `generated_at` |
@@ -924,6 +924,37 @@ is a function of the run *and* of the week the run sits in — the long-run
 rule reads the week's own distance, its longest run and how many runs it
 holds — so a stored kind would be a value as of a week, and the reader
 would not know which week.
+
+### The training block a day carries
+
+A session may carry a **training block** beside its run: the gym work or
+the plyometric work the day holds. The block is the athlete's own — the
+rig resolves the id the plan wrote against the athlete's own blocks, and
+it invents nothing.
+
+| field | what it is |
+|---|---|
+| `training.id` | the block's id, as the plan wrote it |
+| `training.name` | the block's own name — "Legs" — or absent when the rig holds no block by that id |
+| `training.kind` | `gym` or `plyo` |
+| `training.day` | the kind of day the block belongs on: `hard` or `easy` |
+| `training.minutes` | how long the block takes, in minutes |
+| `training.guidance` | the athlete's own note about it |
+| `training.exercises` | its movements: each with a `name`, `sets`, `reps`, `load` and the `line` the rig prints |
+| `training.placement` | where the block sits against the day it is on, in the rig's words |
+| `training.missing` | what the rig says when it holds no block by that id |
+
+**The block rides beside the run.** The session's own `sentence` is the
+session's own, and the block never replaces it.
+
+**A block the rig does not hold is not invented.** The rig resolves the id
+against its own blocks; a block it does not carry comes back with the id
+and the `missing` line, and nothing else.
+
+**The placement is a fact about the plan, not a verdict on the athlete.**
+`training.placement` states where the block sits against the kind of day
+the session's own kind makes — a hard day, an easy day, or neither, for a
+day off.
 
 ### The Sunday checkpoint
 

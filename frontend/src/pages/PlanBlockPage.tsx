@@ -27,6 +27,7 @@ import type { PlanBlock, PlanBlockWeek, PlanSession } from '../lib/types'
 import { t } from '../i18n'
 import { PageHeader } from '../ui/layout/PageHeader'
 import { QueryError } from '../components/QueryError'
+import { TrainingBlock } from '../components/TrainingBlock'
 
 /** The source banner's wording. */
 function sourceText(source: PlanBlock['block']['source']): string {
@@ -85,6 +86,11 @@ function Day({ planned }: { planned: PlanSession }) {
             {planned.shape.table}
           </p>
         ) : null}
+        {/*
+          The training block the day carries: the gym work or the
+          plyometric work. **The view prints what the answer carries.**
+        */}
+        <TrainingBlock training={planned.training} />
         {/*
           What kind of run the day actually held, and how that stands
           against the kind the plan prescribed. **A statement, not a mark.**

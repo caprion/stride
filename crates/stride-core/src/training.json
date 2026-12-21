@@ -1,0 +1,293 @@
+{
+  "schema": "stride.training/v1",
+  "written": "2026-12-21",
+  "source": {
+    "athlete": "the athlete's own training: the gym work and the plyometric work, stated on 21 December 2026",
+    "read": "the athlete's own words, kept here. The rig reads the blocks and the rules from this one file, and the plan maker reads the same one, so the plan and the app cannot disagree about where a block belongs."
+  },
+  "blocks": [
+    {
+      "id": "legs",
+      "name": "Legs",
+      "kind": "gym",
+      "day": "hard",
+      "minutes": 35,
+      "guidance": "the hinge first and the calves last — five movements in about thirty-five minutes.",
+      "exercises": [
+        {
+          "name": "Deadlift",
+          "sets": 3,
+          "reps": "5",
+          "load": "RPE 7"
+        },
+        {
+          "name": "Bulgarian split squat",
+          "sets": 3,
+          "reps": "8 each side",
+          "load": "RPE 7"
+        },
+        {
+          "name": "Hamstring curl",
+          "sets": 3,
+          "reps": "10",
+          "load": "RPE 7"
+        },
+        {
+          "name": "Calf raise",
+          "sets": 3,
+          "reps": "15",
+          "load": "RPE 8"
+        },
+        {
+          "name": "Dead bug",
+          "sets": 2,
+          "reps": "8 each side",
+          "load": "bodyweight"
+        }
+      ],
+      "when": "after the run"
+    },
+    {
+      "id": "upper",
+      "name": "Upper",
+      "kind": "gym",
+      "day": "hard",
+      "minutes": 35,
+      "guidance": "the press first and the rows last — five movements in about thirty-five minutes.",
+      "exercises": [
+        {
+          "name": "Overhead press",
+          "sets": 3,
+          "reps": "6",
+          "load": "RPE 7"
+        },
+        {
+          "name": "Row",
+          "sets": 3,
+          "reps": "10",
+          "load": "RPE 7"
+        },
+        {
+          "name": "Push-ups",
+          "sets": 3,
+          "reps": "10",
+          "load": "bodyweight"
+        },
+        {
+          "name": "Face pull",
+          "sets": 2,
+          "reps": "15",
+          "load": "light band"
+        },
+        {
+          "name": "Plank",
+          "sets": 2,
+          "reps": "40 seconds",
+          "load": "bodyweight"
+        }
+      ],
+      "when": "after the run"
+    },
+    {
+      "id": "plyo-a",
+      "name": "Plyo A",
+      "kind": "plyo",
+      "day": "easy",
+      "minutes": 20,
+      "guidance": "the basics, with the full recovery between the jumps.",
+      "exercises": [
+        {
+          "name": "Pogo hops",
+          "sets": 2,
+          "reps": "20",
+          "load": "both feet"
+        },
+        {
+          "name": "Ankle hops",
+          "sets": 2,
+          "reps": "20",
+          "load": "both feet"
+        },
+        {
+          "name": "Line hops",
+          "sets": 2,
+          "reps": "20 metres",
+          "load": "both feet"
+        },
+        {
+          "name": "Squat jump",
+          "sets": 3,
+          "reps": "5",
+          "load": "bodyweight"
+        },
+        {
+          "name": "Broad jump",
+          "sets": 3,
+          "reps": "5",
+          "load": "bodyweight"
+        }
+      ],
+      "when": "before the run"
+    },
+    {
+      "id": "plyo-b",
+      "name": "Plyo B",
+      "kind": "plyo",
+      "day": "easy",
+      "minutes": 20,
+      "guidance": "one leg at a time, and the jumps that travel.",
+      "exercises": [
+        {
+          "name": "Single-leg pogos",
+          "sets": 2,
+          "reps": "15 each side",
+          "load": "one foot"
+        },
+        {
+          "name": "Hops for distance",
+          "sets": 3,
+          "reps": "20 metres",
+          "load": "both feet"
+        },
+        {
+          "name": "Lateral bound and stick",
+          "sets": 3,
+          "reps": "5 each side",
+          "load": "bodyweight"
+        },
+        {
+          "name": "Split-squat jump",
+          "sets": 3,
+          "reps": "5 each side",
+          "load": "bodyweight"
+        },
+        {
+          "name": "Depth jump from a 20 cm box",
+          "sets": 3,
+          "reps": "4",
+          "load": "bodyweight"
+        }
+      ],
+      "when": "before the run"
+    },
+    {
+      "id": "plyo-c",
+      "name": "Plyo C",
+      "kind": "plyo",
+      "day": "easy",
+      "minutes": 20,
+      "guidance": "the elastic work: bounding, hurdles, and the drop from a box.",
+      "exercises": [
+        {
+          "name": "Bounding",
+          "sets": 3,
+          "reps": "20 metres",
+          "load": "both feet"
+        },
+        {
+          "name": "Hurdle hops",
+          "sets": 3,
+          "reps": "4",
+          "load": "both feet"
+        },
+        {
+          "name": "Drop jump from a 40 cm box",
+          "sets": 4,
+          "reps": "3",
+          "load": "bodyweight"
+        },
+        {
+          "name": "Plyometric push-ups",
+          "sets": 3,
+          "reps": "6",
+          "load": "bodyweight"
+        },
+        {
+          "name": "Bound and stick for height",
+          "sets": 3,
+          "reps": "4",
+          "load": "bodyweight"
+        }
+      ],
+      "when": "before the run"
+    },
+    {
+      "id": "plyo-deload",
+      "name": "Plyo deload",
+      "kind": "plyo",
+      "day": "easy",
+      "minutes": 12,
+      "guidance": "the recovery week: hops only, and half the volume.",
+      "exercises": [
+        {
+          "name": "Pogo hops",
+          "sets": 2,
+          "reps": "15",
+          "load": "both feet"
+        },
+        {
+          "name": "Ankle hops",
+          "sets": 2,
+          "reps": "15",
+          "load": "both feet"
+        },
+        {
+          "name": "Line hops",
+          "sets": 2,
+          "reps": "10 metres",
+          "load": "both feet"
+        }
+      ],
+      "when": "before the run"
+    },
+    {
+      "id": "plyo-taper",
+      "name": "Plyo taper",
+      "kind": "plyo",
+      "day": "easy",
+      "minutes": 15,
+      "guidance": "the taper: hops and the squat jump, and no drops.",
+      "exercises": [
+        {
+          "name": "Pogo hops",
+          "sets": 2,
+          "reps": "15",
+          "load": "both feet"
+        },
+        {
+          "name": "Line hops",
+          "sets": 2,
+          "reps": "10 metres",
+          "load": "both feet"
+        },
+        {
+          "name": "Squat jump",
+          "sets": 3,
+          "reps": "3",
+          "load": "bodyweight"
+        }
+      ],
+      "when": "before the run"
+    }
+  ],
+  "rules": [
+    {
+      "id": "athlete.gym_day",
+      "citation": "the athlete's own, 21 December 2026",
+      "about": "the gym work is on a hard day — the threshold day or the X day",
+      "day": "hard"
+    },
+    {
+      "id": "athlete.plyo_day",
+      "citation": "the athlete's own, 21 December 2026",
+      "about": "the plyometric block is on an easy day",
+      "day": "easy"
+    },
+    {
+      "id": "athlete.gym_spacing",
+      "citation": "the athlete's own, 21 December 2026",
+      "about": "two gym days are at least this many days apart",
+      "min_days": 2
+    }
+  ]
+}

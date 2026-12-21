@@ -49,6 +49,7 @@ fn plan_with_rule(harness: &Harness) -> i64 {
             pace_high_s_km: None,
             shape: None,
             week_phase: None,
+            training: None,
         });
     }
     block_id
@@ -142,6 +143,7 @@ fn the_amendment_changes_a_future_session_and_records_the_decision() {
         pace_high_s_km: None,
         shape: None,
         week_phase: None,
+        training: None,
     });
 
     let answer = harness.post(
@@ -251,6 +253,7 @@ fn the_amendment_refuses_a_change_that_breaks_a_rule() {
         pace_high_s_km: None,
         shape: None,
         week_phase: None,
+        training: None,
     });
 
     let answer = harness.post(

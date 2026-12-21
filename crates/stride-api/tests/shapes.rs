@@ -490,6 +490,7 @@ fn the_plan_routes_carry_their_shapes() {
                 "status",
                 "target",
                 "title",
+                "training",
             ],
             "/plan/week: a session",
         );

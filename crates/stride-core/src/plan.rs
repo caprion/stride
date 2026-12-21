@@ -272,6 +272,39 @@ impl SessionKind {
     pub fn is_run(&self) -> bool {
         !matches!(self, SessionKind::Rest | SessionKind::RestCross)
     }
+
+    /// The kind of day this kind makes: a hard day, an easy day, or
+    /// neither.
+    ///
+    /// **A day off is neither.** The rig does not call a rest day easy, and
+    /// it does not call it hard: a block placed on a day off is a finding
+    /// about the plan, and the rig states it as one.
+    ///
+    /// The book's own words decide the hard days: the tempo, the
+    /// intervals, the speed repetitions, the race paces, the long run and
+    /// the races are hard; the easy run, the general aerobic run, the
+    /// endurance run and the recovery run are easy.
+    pub fn day(&self) -> Option<crate::training::TrainingDay> {
+        use crate::training::TrainingDay;
+        match self {
+            SessionKind::Quality
+            | SessionKind::Long
+            | SessionKind::ProgressionLongRun
+            | SessionKind::Threshold
+            | SessionKind::Vo2Max
+            | SessionKind::SpeedRepetitions
+            | SessionKind::RacePace
+            | SessionKind::RacePaceSpeed
+            | SessionKind::TuneUpRace
+            | SessionKind::GoalRace => Some(TrainingDay::Hard),
+            SessionKind::Easy
+            | SessionKind::GeneralAerobic
+            | SessionKind::GeneralAerobicSpeed
+            | SessionKind::Endurance
+            | SessionKind::Recovery => Some(TrainingDay::Easy),
+            SessionKind::Rest | SessionKind::RestCross | SessionKind::Other(_) => None,
+        }
+    }
 }
 
 /// The anchor a session was run at: a race pace.
@@ -445,6 +478,12 @@ pub struct PlanSession {
     /// `None` when the session carries no shape — the words it was written
     /// in are all it has, and that is enough.
     pub shape: Option<SessionShape>,
+    /// The training block the day carries: the gym work or the
+    /// plyometric work, by the block's own id.
+    ///
+    /// `None` when the day carries no block. The block is **additional**: it
+    /// rides beside the run, and it never replaces the session's own words.
+    pub training: Option<String>,
 }
 
 impl PlanSession {
@@ -458,6 +497,7 @@ impl PlanSession {
             target_distance_m,
             label: String::new(),
             shape: None,
+            training: None,
         };
         planned.label = session_label(&planned);
         planned
@@ -476,6 +516,24 @@ impl PlanSession {
     ) -> Self {
         let mut planned = Self::new(date, kind, target_distance_m);
         planned.shape = shape;
+        planned
+    }
+
+    /// A dated intent that carries a training block.
+    ///
+    /// The block is the gym work or the plyometric work the day holds. It
+    /// rides beside the run and never in place of it: the label is rendered
+    /// exactly as it is for a day with no block.
+    pub fn with_training(
+        date: Date,
+        kind: SessionKind,
+        target_distance_m: Option<f64>,
+        shape: Option<SessionShape>,
+        training: Option<String>,
+    ) -> Self {
+        let mut planned = Self::new(date, kind, target_distance_m);
+        planned.shape = shape;
+        planned.training = training;
         planned
     }
 }

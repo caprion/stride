@@ -214,6 +214,13 @@ pub struct FileSession {
     /// The plan file says which of its weeks is a recovery week, and the
     /// rig reads the plan's own word.
     pub week_phase: Option<String>,
+    /// The training block the day carries: the gym work or the
+    /// plyometric work, by the block's own id.
+    ///
+    /// The plan file's own word. The rig resolves it against the athlete's
+    /// own blocks, and a block the rig does not hold is a block the rig
+    /// does not invent.
+    pub training: Option<String>,
 }
 
 /// A plan, as a file carries it.
@@ -318,6 +325,13 @@ const DETAIL_NAMES: [&str; 7] = [
 /// The plan's own role for the week a session sits in: `recover`, `taper`,
 /// `race` — or whatever the plan file said. The rig reads the plan's word.
 const PHASE_NAMES: [&str; 2] = ["week phase", "phase"];
+
+/// The names a training-block column may carry.
+///
+/// The block the day carries: the gym work or the plyometric work, by the
+/// block's own id — "legs", "upper", "plyo-a". The rig reads the plan's own
+/// word, and resolves it against the athlete's own blocks.
+const BLOCK_NAMES: [&str; 3] = ["block", "training block", "training"];
 
 /// The names a distance column may carry.
 ///
@@ -688,6 +702,9 @@ fn session_of_line(text: &str, line: usize) -> ApiResult<FileSession> {
         details: None,
         shape: shape_of_session(Some(text), None),
         week_phase: None,
+        // A markdown line carries no block: the reader has no column to
+        // read it from.
+        training: None,
     })
 }
 
@@ -731,6 +748,7 @@ fn read_rows(rows: &[Vec<String>], garmin: bool) -> ApiResult<FilePlan> {
     );
     let title_column = column_of(&names, &TITLE_NAMES);
     let detail_column = column_of(&names, &DETAIL_NAMES);
+    let block_column = column_of(&names, &BLOCK_NAMES);
     let phase_column = column_of(&names, &PHASE_NAMES);
 
     let date_column = date_column.ok_or_else(|| {
@@ -798,6 +816,11 @@ fn read_rows(rows: &[Vec<String>], garmin: bool) -> ApiResult<FilePlan> {
             .and_then(|column| cell_of(row, column))
             .map(|text| text.trim().to_string())
             .filter(|text| !text.is_empty());
+        // The training block the day carries, when the file carried one.
+        let training = block_column
+            .and_then(|column| cell_of(row, column))
+            .map(|text| text.trim().to_string())
+            .filter(|text| !text.is_empty());
         sessions.push(FileSession {
             date,
             session_type: kind.unwrap_or("unclassified").to_string(),
@@ -806,6 +829,7 @@ fn read_rows(rows: &[Vec<String>], garmin: bool) -> ApiResult<FilePlan> {
             details,
             shape,
             week_phase,
+            training,
         });
     }
     if sessions.is_empty() {
@@ -913,6 +937,12 @@ fn read_json(content: &str) -> ApiResult<FilePlan> {
             .find_map(|name| session.get(*name).and_then(|value| value.as_str()))
             .map(|text| text.trim().to_string())
             .filter(|text| !text.is_empty());
+        // The training block the day carries, when the plan carried one.
+        let training = ["training", "training_block", "trainingBlock", "block"]
+            .iter()
+            .find_map(|name| session.get(*name).and_then(|value| value.as_str()))
+            .map(|text| text.trim().to_string())
+            .filter(|text| !text.is_empty());
         read.push(FileSession {
             date,
             session_type: kind.unwrap_or("unclassified").to_string(),
@@ -921,6 +951,7 @@ fn read_json(content: &str) -> ApiResult<FilePlan> {
             details: None,
             shape,
             week_phase,
+            training,
         });
     }
     mark_long_runs(&mut read);
@@ -1688,6 +1719,7 @@ mod tests {
             details: None,
             shape: None,
             week_phase: None,
+            training: None,
         }];
         let anchor = Anchor::Start(Date::parse("2026-05-12").unwrap());
         let shift = shift(&mut sessions, anchor);

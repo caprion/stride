@@ -186,6 +186,7 @@ impl Harness {
                 pace_high_s_km: None,
                 shape: None,
                 week_phase: None,
+                training: None,
             };
             if let Err(error) = self.store.upsert_plan_session(&planned) {
                 panic!("the plan session could not be written: {error}");

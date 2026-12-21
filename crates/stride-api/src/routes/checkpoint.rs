@@ -115,11 +115,12 @@ pub fn amend(api: &Api, request: &Request) -> ApiResult<Value> {
         .filter_map(|row| {
             let date = Date::parse(&row.date)?;
             Some(Planned::with_role(
-                stride_core::plan::PlanSession::with_shape(
+                stride_core::plan::PlanSession::with_training(
                     date,
                     crate::plan::kind_of(&row.session_type),
                     row.target_distance_m,
                     row.shape.clone(),
+                    row.training.clone(),
                 ),
                 row.week_phase.clone(),
             ))
@@ -165,6 +166,9 @@ pub fn amend(api: &Api, request: &Request) -> ApiResult<Value> {
             pace_high_s_km: row.pace_high_s_km,
             shape,
             week_phase: row.week_phase.clone(),
+            // The training block rides with the session: a change that
+            // does not name one leaves the block as it was.
+            training: change.training.clone().or_else(|| row.training.clone()),
         };
         api.store()
             .amend_plan_session(row.id, &written)

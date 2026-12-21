@@ -523,6 +523,8 @@ pub fn import(api: &Api, request: &Request) -> ApiResult<Value> {
             shape: session.shape.clone(),
             // The plan's own role for the week the session sits in.
             week_phase: session.week_phase.clone(),
+            // The training block the day carries, by the plan's own word.
+            training: session.training.clone(),
         };
         api.store()
             .upsert_plan_session(&planned)
@@ -759,6 +761,13 @@ fn read_plan(
                     week_phase: session
                         .get("week_phase")
                         .and_then(|value| value.as_str())
+                        .map(|text| text.trim().to_string())
+                        .filter(|text| !text.is_empty()),
+                    // The training block the day carries, by the athlete's
+                    // own word.
+                    training: ["training", "training_block", "trainingBlock", "block"]
+                        .iter()
+                        .find_map(|name| session.get(*name).and_then(|value| value.as_str()))
                         .map(|text| text.trim().to_string())
                         .filter(|text| !text.is_empty()),
                 });

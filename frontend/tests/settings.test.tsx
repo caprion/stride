@@ -233,10 +233,10 @@ describe('the storage', () => {
 
     // The size is the host's, answered by the api — and it is shown as
     // the api answered it, in the api's own words.
-    expect(settingsFixture.storage.size).toEqual({ raw: 852_656, text: '832.7 KB' })
+    expect(settingsFixture.storage.size).toEqual({ raw: 860_896, text: '840.7 KB' })
     expect(
       container.querySelector('[data-testid="settings-storage-size"]')?.textContent,
-    ).toContain('832.7 KB')
+    ).toContain('840.7 KB')
   })
 
   it('takes the word before it deletes anything', async () => {

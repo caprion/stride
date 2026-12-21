@@ -37,7 +37,7 @@ const BLOCK_COLUMNS: &str = "id, name, source, start_date, end_date, goal, statu
 /// The columns of `plan_sessions`.
 const SESSION_COLUMNS: &str = "id, block_id, date, session_type, title, details, \
     target_distance_m, pace_low_s_km, pace_high_s_km, reps, duration_s, recovery_s, \
-    anchor_m, slots, week_phase";
+    anchor_m, slots, week_phase, training_block";
 
 /// The sources a plan block may have.
 const SOURCES: [&str; 3] = [
@@ -84,6 +84,7 @@ fn map_session(row: &Row<'_>) -> rusqlite::Result<PlanSession> {
             row.get("slots")?,
         ),
         week_phase: row.get("week_phase")?,
+        training: row.get("training_block")?,
     })
 }
 
@@ -382,7 +383,8 @@ impl Store {
                          SET title = ?2, details = ?3, target_distance_m = ?4,
                              pace_low_s_km = ?5, pace_high_s_km = ?6,
                              reps = ?7, duration_s = ?8, recovery_s = ?9,
-                             anchor_m = ?10, slots = ?11, week_phase = ?12
+                             anchor_m = ?10, slots = ?11, week_phase = ?12,
+                             training_block = ?13
                          WHERE id = ?1",
                         params![
                             id,
@@ -397,6 +399,7 @@ impl Store {
                             anchor_m,
                             slots,
                             planned.week_phase,
+                            planned.training,
                         ],
                     )
                     .map_err(|source| StoreError::query("update the plan session", source))?;
@@ -407,8 +410,9 @@ impl Store {
                     "INSERT INTO plan_sessions (
                         block_id, date, session_type, title, details,
                         target_distance_m, pace_low_s_km, pace_high_s_km,
-                        reps, duration_s, recovery_s, anchor_m, slots, week_phase
-                     ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)
+                        reps, duration_s, recovery_s, anchor_m, slots, week_phase,
+                        training_block
+                     ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)
                      RETURNING id",
                     params![
                         planned.block_id,
@@ -425,6 +429,7 @@ impl Store {
                         anchor_m,
                         slots,
                         planned.week_phase,
+                        planned.training,
                     ],
                     |row| row.get::<_, i64>(0),
                 )
