@@ -365,6 +365,7 @@ fn router_answers(router: &Router) -> serde_json::Map<String, Value> {
         "/fitness/zones",
         "/fitness/fingerprint",
         "/plan/week",
+        "/plan/block",
         "/insights/today",
         "/insights/progress",
         "/insights/progress?weeks=4",

@@ -30,6 +30,7 @@ reference only).
 | Route | Notes |
 |---|---|
 | `/plan/{current,today,week,blocks,sources,adherence,results,import}` | the plan engine |
+| `/plan/block` | the **whole block in force**: every week of the plan, week by week — its dates, its target, its counts and its days, and the race the block ends on (see "The whole block" below) |
 | `/plan/bases` | the **programmes** the app can adopt: the Pfitzinger 10K and half-marathon templates, with their entry requirement, their length and their weeks (see "The plan's bases" below) |
 | `/plan/adopt` | the **adoption**: the athlete adopts a programme, and the plan that is in force is read back — its programme, its tier, its dates, what it was paced with, and the tier's entry requirement beside the athlete's own weekly mileage (see "The adopted plan" below) |
 | `/checkpoint` | the **Sunday checkpoint**: the week that ended, against the plan — the week's sessions and what happened on them, the readings the week carries, **the plan's own rule** and **the athlete's own decision** (see "The Sunday checkpoint" below) |
@@ -163,6 +164,7 @@ Two rules hold for every shape below.
 | `/physiology/vitals` | `date`, `generated_at`, `rest: {label, line}`, `vitals: {key, label, value_text, direction_text, deviation_text, travel_text, status_text, band}[]`, `history: {sleep, hrv, resting_hr}` (each point: `date`, nullable `value`, nullable core-rendered `text` with units), `patterns: {id, text, sample_size}[]` |
 | `/plan/week` | `block_name`, `source`, `week_start`, `week_end`, `today`, `target`, `sessions: {date, session_type, title, sentence, target, actual, status, source, shape: PlanShape \| null}[]`, `adherence: {done, planned} \| null`, `counts: {done, planned, not_done}`, `adopted: AdoptedWeek \| null`, `against: PlanWeekAgainst` |
 | `/checkpoint` | `date`, `week_start`, `week_end`, `state`, `state_line: string \| null`, `plan: {name, source, notes: string \| null} \| null`, `sessions: {date, session_type, title, sentence, target, actual, status, source, shape: PlanShape \| null}[]`, `counts: {done, planned, not_done}`, `totals: {planned, actual, difference, line} \| null`, `evidence: {lens, what, value, previous, sample, note, cite}[]`, `rule: {cite, lines} \| null`, `decision: {text, at, from, to, sessions, cite} \| null`, `amendment: {state, days, findings, existing, unread, refusal} \| null`, `missing: {what, why}[]`, `generated_at` |
+| `/plan/block` | `block: {name, source, start_date, end_date, goal, session_count, is_baseline}`, `today`, `race: {date, label, distance} \| null`, `race_unavailable: string \| null`, `weeks: {week, week_start, week_end, state, phase, target, counts, race, sessions}[]`, `generated_at` |
 | `/settings` | `goal: {value: {text, raw} \| null, km: number \| null}`, `pause: {start_date, end_date, reason} \| null`, `storage: {size, activity_count, wellness_day_count, plan_session_count, note_count}`, `calendar: {offset_minutes, machine_offset_minutes, source, offset_label, machine_offset_label, stated_offset}`, `generated_at` |
 | `/settings/export` | `exported: boolean`, `size: {text, raw} \| null`, `generated_at` |
 | `/settings/delete` | `deleted: boolean`, `generated_at` |
@@ -1015,6 +1017,50 @@ both and stops there. There is no score, no "too hard" and no "wrong".
 **A session with no shape has no shape.** It is `null`, and it is never a
 zero repetition or an empty string: the words the plan wrote are all it
 holds.
+
+### The whole block
+
+`GET /plan/block` answers one question: **what does the whole plan look
+like, from here to the race?** The Plan page shows one week and a row of
+links to the others; this is the answer that needs no clicking — the
+block in force, week by week, in one answer.
+
+| field | what it is |
+|---|---|
+| `block.name` · `block.source` | the block's own name, in the plan's words, and where it came from: `baseline`, `prescribed` or `typed` |
+| `block.start_date` · `block.end_date` | the block's own span: the first day and the last day the plan named. `null` when the block holds no day |
+| `block.goal` · `block.session_count` · `block.is_baseline` | the block's goal, how many days it holds, and whether it is a **baseline** — inferred from the athlete's own history rather than written down |
+| `today` | the athlete's day, as the api counts it |
+| `race` | the race the block ends on: the athlete's own race, with its `date`, their own `label` for it and its `distance`. `null` when no race of theirs falls inside the block |
+| `race_unavailable` | why the block holds no race, in the core's words |
+| `weeks[]` | every week of the block, in the block's own order |
+| `weeks[].week` · `weeks[].week_start` · `weeks[].week_end` | the week's number, and the calendar week it is: Monday through Sunday, the same week the plan's week route and the athlete's own history use |
+| `weeks[].state` | `past`, `current` or `future` — where the week stands against the athlete's day |
+| `weeks[].phase` | the phase the plan names for the week, in the plan's own words. `null` when the plan names none: **the rig never names one itself** |
+| `weeks[].target` | the week's target, as the core renders it: the sum of the days the plan named |
+| `weeks[].counts` | the week's counts by status: `done`, `planned` and `not_done`. Three numbers and never a percentage |
+| `weeks[].race` | whether the week holds the block's race |
+| `weeks[].sessions[]` | the days the plan named, oldest first, each one as the plan's week carries it: the `sentence`, the `target`, the `actual`, the plain `status`, the `run_kind` and the `kind_comparison` |
+
+**The weeks are the calendar weeks of the plan's own days.** A day the
+plan did not name is not a rest day: it is a day the plan said nothing
+about, and it is not in the week.
+
+**The past and the future are the same shape.** A week that has gone
+carries what happened — the actual against the target, the status and the
+kind comparison — and a week that is to come carries the plan's intent.
+There is no grade, no percentage and no traffic light anywhere in the
+answer, and the word "missed" is not in it.
+
+**The race is the athlete's own.** It is the last race they declared that
+falls inside the block; a race before the block or after it is not this
+block's race. A block that holds no race says so, and the reason is in
+`race_unavailable`.
+
+**One model at a time.** A session's shape — its repetitions, its anchor
+and the band they resolve to — is read against the athlete's own race,
+exactly as the plan's week reads it. The block brings in no second model
+and no other pace.
 
 ### The heatmap
 

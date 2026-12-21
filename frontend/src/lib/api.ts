@@ -33,6 +33,7 @@ import type {
   NoteResult,
   PacesInsight,
   PlanAdherence,
+  PlanBlock,
   PlanImportResult,
   PlanWeek,
   ProgressInsight,
@@ -121,6 +122,14 @@ export const ROUTES = {
   planCurrent: '/plan/current',
   planToday: '/plan/today',
   planWeek: '/plan/week',
+  /**
+   * The whole block in force.
+   *
+   * Every week of the plan in force, in one answer: the block's own
+   * span, the race it ends on, and each week with its dates, its target,
+   * its counts and its days.
+   */
+  planBlock: '/plan/block',
   planBlocks: '/plan/blocks',
   planSources: '/plan/sources',
   planAdherence: '/plan/adherence',
@@ -376,6 +385,10 @@ export const api = {
    * any week of a block can be asked for by name.
    */
   planWeekOf: (date: string) => get<PlanWeek>(ROUTES.planWeek, { date }),
+  /**
+   * The whole block in force: every week of the plan, in one answer.
+   */
+  planBlock: () => get<PlanBlock>(ROUTES.planBlock),
   planBlocks: () => get<unknown>(ROUTES.planBlocks),
   planSources: () => get<unknown>(ROUTES.planSources),
   planAdherence: () => get<PlanAdherence>(ROUTES.planAdherence),

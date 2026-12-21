@@ -149,6 +149,7 @@
     { "id": "statement.plan.result.empty", "kind": "statement", "role": null, "template": "no run recorded · no distance target" },
     { "id": "statement.plan.result.no_distance_with_target", "kind": "statement", "role": null, "template": "run recorded · no distance recorded · {target} target" },
     { "id": "statement.plan.result.no_distance", "kind": "statement", "role": null, "template": "run recorded · no distance recorded" },
+    { "id": "statement.plan.block.no_race", "kind": "statement", "role": null, "template": "no race of yours falls inside this block" },
     { "id": "statement.distance.more", "kind": "statement", "role": null, "template": "{gap} more than the {target} target" },
     { "id": "statement.distance.less", "kind": "statement", "role": null, "template": "{gap} less than the {target} target" },
     { "id": "statement.distance.line", "kind": "statement", "role": null, "template": "{distance} · {comparison}" },

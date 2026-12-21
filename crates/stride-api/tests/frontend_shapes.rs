@@ -451,6 +451,38 @@ fn the_plan_week_carries_the_shape_the_app_declares() {
 }
 
 #[test]
+fn the_whole_block_carries_the_shape_the_app_declares() {
+    let declarations = declarations();
+    let harness = common::Harness::seeded("frontend-block");
+    harness.write_plan(
+        "the block",
+        "prescribed",
+        &[
+            ("2026-05-11", "easy", Some(8_000.0)),
+            ("2026-05-13", "easy", Some(10_000.0)),
+        ],
+    );
+    // A race the athlete declared inside the block: the block's own race.
+    let mut race = common::race();
+    race.race_date = "2026-05-13".to_string();
+    harness.write_race(race);
+    let body = harness.ok_get("/plan/block");
+    assert_declared(&declarations, "PlanBlock", &body);
+    if let Some(block) = at(&body, &["block"]) {
+        assert_declared(&declarations, "PlanBlockFacts", block);
+    }
+    if let Some(race) = at(&body, &["race"]) {
+        assert_declared(&declarations, "PlanBlockRace", race);
+    }
+    if let Some(week) = first_at(&body, &["weeks"]) {
+        assert_declared(&declarations, "PlanBlockWeek", week);
+        if let Some(session) = first_at(week, &["sessions"]) {
+            assert_declared(&declarations, "PlanSession", session);
+        }
+    }
+}
+
+#[test]
 fn today_carries_the_shape_the_app_declares() {
     let declarations = declarations();
     let harness = common::Harness::seeded("frontend-today");

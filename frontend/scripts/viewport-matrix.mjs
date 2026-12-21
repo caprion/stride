@@ -185,6 +185,14 @@ const ROUTES = [
   },
   { path: '/body', name: 'Body', primary: '[data-testid="body-signals"]' },
   { path: '/plan', name: 'Plan week', primary: '[data-testid="plan-week"]' },
+  {
+    // The whole plan: every week of the block in force, on one surface.
+    // It is reached from the plan's week, and it is a page and not a
+    // destination.
+    path: '/plan/block',
+    name: 'Plan · the whole plan',
+    primary: '[data-testid="plan-block-head"]',
+  },
   { path: '/compare/101', name: 'Compare', primary: '[data-testid="compare-metrics"]' },
   { path: '/settings', name: 'Settings', primary: '[data-testid="settings-connection"]' },
   { path: '/settings?section=training', name: 'Training preferences', primary: '[data-testid="settings-goal"]' },

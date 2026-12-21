@@ -31,6 +31,7 @@ pub mod pace;
 pub mod pattern;
 pub mod plan;
 pub mod plan_bases;
+pub mod plan_block;
 pub mod plan_week;
 pub mod profile;
 pub mod rest;

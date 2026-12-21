@@ -185,6 +185,7 @@ object PhoneRoutes {
         "/plan/current",
         "/plan/today",
         "/plan/week",
+        "/plan/block",
         "/plan/blocks",
         "/plan/sources",
         "/plan/adherence",

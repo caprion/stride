@@ -16596,6 +16596,151 @@
       "generated_at": "2026-05-13T06:30:00Z",
       "unavailable": null
     },
+    "/plan/block": {
+      "block": {
+        "end_date": "2026-05-17",
+        "goal": null,
+        "is_baseline": false,
+        "name": "Base block",
+        "session_count": 7,
+        "source": "prescribed",
+        "start_date": "2026-05-11"
+      },
+      "generated_at": "2026-05-13T06:30:00Z",
+      "race": null,
+      "race_unavailable": "no race of yours falls inside this block",
+      "today": "2026-05-13",
+      "weeks": [
+        {
+          "counts": {
+            "done": 0,
+            "not_done": 2,
+            "planned": 5
+          },
+          "phase": null,
+          "race": false,
+          "sessions": [
+            {
+              "actual": null,
+              "date": "2026-05-11",
+              "kind_comparison": null,
+              "run_kind": null,
+              "sentence": "11 May 2026 — 8 km · easy",
+              "session_type": "easy",
+              "shape": null,
+              "source": "prescribed",
+              "status": "not_done",
+              "target": {
+                "raw": 8000,
+                "text": "8 km"
+              },
+              "title": "Easy 8"
+            },
+            {
+              "actual": null,
+              "date": "2026-05-12",
+              "kind_comparison": null,
+              "run_kind": null,
+              "sentence": "12 May 2026 — 10 km · easy",
+              "session_type": "easy",
+              "shape": null,
+              "source": "prescribed",
+              "status": "not_done",
+              "target": {
+                "raw": 10000,
+                "text": "10 km"
+              },
+              "title": "Easy 10"
+            },
+            {
+              "actual": null,
+              "date": "2026-05-13",
+              "kind_comparison": null,
+              "run_kind": null,
+              "sentence": "Today — 10 km · easy",
+              "session_type": "easy",
+              "shape": null,
+              "source": "prescribed",
+              "status": "planned",
+              "target": {
+                "raw": 10000,
+                "text": "10 km"
+              },
+              "title": "Easy 10"
+            },
+            {
+              "actual": null,
+              "date": "2026-05-14",
+              "kind_comparison": null,
+              "run_kind": null,
+              "sentence": "14 May 2026 — 5 km · easy",
+              "session_type": "easy",
+              "shape": null,
+              "source": "prescribed",
+              "status": "planned",
+              "target": {
+                "raw": 5000,
+                "text": "5 km"
+              },
+              "title": "Easy 5"
+            },
+            {
+              "actual": null,
+              "date": "2026-05-15",
+              "kind_comparison": null,
+              "run_kind": null,
+              "sentence": "15 May 2026 — 16 km · long",
+              "session_type": "long",
+              "shape": null,
+              "source": "prescribed",
+              "status": "planned",
+              "target": {
+                "raw": 16000,
+                "text": "16 km"
+              },
+              "title": "Long 16"
+            },
+            {
+              "actual": null,
+              "date": "2026-05-16",
+              "kind_comparison": null,
+              "run_kind": null,
+              "sentence": "16 May 2026 — easy · no distance target",
+              "session_type": "easy",
+              "shape": null,
+              "source": "prescribed",
+              "status": "planned",
+              "target": null,
+              "title": "Easy 30 minutes"
+            },
+            {
+              "actual": null,
+              "date": "2026-05-17",
+              "kind_comparison": null,
+              "run_kind": null,
+              "sentence": "17 May 2026 — 6 km · easy",
+              "session_type": "easy",
+              "shape": null,
+              "source": "prescribed",
+              "status": "planned",
+              "target": {
+                "raw": 6000,
+                "text": "6 km"
+              },
+              "title": "Easy 6"
+            }
+          ],
+          "state": "current",
+          "target": {
+            "raw": 55000,
+            "text": "55 km"
+          },
+          "week": 1,
+          "week_end": "2026-05-17",
+          "week_start": "2026-05-11"
+        }
+      ]
+    },
     "/plan/week": {
       "adherence": {
         "done": 0,
@@ -33260,6 +33405,22 @@
       ],
       "generated_at": "2026-05-13T06:30:00Z",
       "unavailable": null
+    },
+    "/plan/block": {
+      "block": {
+        "end_date": null,
+        "goal": null,
+        "is_baseline": true,
+        "name": "No plan",
+        "session_count": 0,
+        "source": "baseline",
+        "start_date": null
+      },
+      "generated_at": "2026-05-13T06:30:00Z",
+      "race": null,
+      "race_unavailable": "no race of yours falls inside this block",
+      "today": "2026-05-13",
+      "weeks": []
     },
     "/plan/week": {
       "adherence": {
