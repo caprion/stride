@@ -123,13 +123,13 @@ fn the_block_rides_beside_the_run_and_never_replaces_it() {
     import(&harness, "legs");
 
     let week = harness.ok_get("/plan/week?date=2026-05-12");
-    let session = session_of(&week, "2026-05-12");
+    let day = session_of(&week, "2026-05-12");
     // The session's own sentence is still the session's own.
-    let sentence = session["sentence"].as_str().unwrap_or_default();
+    let sentence = day["sentence"].as_str().unwrap_or_default();
     assert!(sentence.contains("8 km"), "the sentence was {sentence}");
     assert!(sentence.contains("quality"), "the sentence was {sentence}");
     // And the block's movements are there beside it.
-    let exercises = session["training"]["exercises"]
+    let exercises = day["training"]["exercises"]
         .as_array()
         .map(|items| items.len())
         .unwrap_or_default();
