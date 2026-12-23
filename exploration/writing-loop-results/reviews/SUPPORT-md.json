@@ -1,0 +1,76 @@
+{
+  "doc": "SUPPORT.md",
+  "reviews": [
+    {
+      "stage": "review",
+      "result": {
+        "verdict": "pass",
+        "readerAnswers": [
+          {
+            "question": "Will anyone answer me, and how long will it take?",
+            "answer": "Yes for bugs: a reproducible report (what you did, what you expected, what happened, and the version) will get a response, and contributors get credit. There is no promised time \u2014 there is no SLA and no on-call, so a report may sit for weeks, which the page says is not neglect, just one person. This answer sits in the 'What you can expect' and 'What you cannot expect' sections rather than in the opening paragraph."
+          },
+          {
+            "question": "Where do I open an issue, and which of the three templates do I use?",
+            "answer": "In this repository's GitHub issue tracker, one queue with three templates, each with a direct link: Bug ('Something did not do what it should have'), Feedback ('What works, what does not, and what it should have said instead'), and Request ('Something you want the app to do'). Each asks for what it needs and each is labelled on arrival."
+          },
+          {
+            "question": "What do I need to put in the report so it can be acted on?",
+            "answer": "The version, the platform, the steps and the expected result \u2014 the version and platform are asked for because they are usually the cause. Before that, check the plan (PLAN.md and its approved amendments, plus the media gallery for implemented screens and docs/plan.html for the original design) and search the issues, including closed ones."
+          },
+          {
+            "question": "What must I keep out of a public issue?",
+            "answer": "Real routes, health records, credentials, backups and database files do not belong in a public tracker. Use a synthetic example or a redacted description; the section 'Before you attach anything' says so."
+          },
+          {
+            "question": "Can I ask for a feature, or get hosting, an account or paid support?",
+            "answer": "Features: welcome as an idea, usually declined as a request; the scope is set in PLAN.md and kept small on purpose, with Android as the primary release target and desktop hosting the same responsive UI. Hosting/account service: none is provided \u2014 the current browser app needs its local Rust host and no standalone PWA is delivered by this release. Paid support: none; the licence is AGPL-3.0 and you are welcome to build it yourself."
+          },
+          {
+            "question": "What do I do if the problem is a security one?",
+            "answer": "Do not open a public issue. Use private vulnerability reporting via SECURITY.md#reporting-a-vulnerability."
+          }
+        ],
+        "blocking": [],
+        "nonBlocking": [
+          {
+            "quote": "**Issues are welcome. Features are the maintainer's call.**\n\nOpen an issue and pick one of three templates. This is one person's project: no company behind it, no support contract, and no service level.",
+            "issue": "The reader's first question \u2014 will anyone answer, and how long \u2014 is not answered on the first screen: the reply promise ('will get a response') and the timing truth ('may sit for weeks') only appear below the template table, and 'no service level' is not plain language for the guarantee the reader is looking for. Suggest one plain sentence in the lead, e.g. bugs get a reply, but there is no reply time. No fact is wrong; this is a placement/emphasis improvement."
+          },
+          {
+            "quote": "Three templates, one queue. Each asks for what it needs, and each is labelled on arrival.",
+            "issue": "Relative to the original's 'Each asks for what it needs and nothing else, and each is labelled on arrival \u2014 so a report that used one is already sorted', two clauses are dropped: 'and nothing else' and the consequence 'so a report that used one is already sorted'. Both are restatements of what the reader-facing meaning keeps, so not blocking."
+          },
+          {
+            "quote": "A report that starts in the app arrives with both facts already filled in.",
+            "issue": "The original's closing reassurance 'and the person typing it is left with the part only they can write' is dropped. It is a rhetorical close rather than a route, number or user-visible behaviour, so not blocking."
+          },
+          {
+            "quote": "Open an issue and pick one of three templates.",
+            "issue": "Duplicates the immediately following heading and table ('## Open an issue'). Not two sections, so not blocking, but the lead sentence and the heading could carry different information."
+          },
+          {
+            "quote": "- **A larger scope.** The scope is set in [PLAN.md](PLAN.md) and kept small on purpose. Android is the primary release target, and desktop hosts the same responsive UI.",
+            "issue": "31 words, the longest bullet in the file (check_prose reports max_bullet_words 31). On a phone this runs past two lines. Splitting 'scope is set in PLAN.md / kept small on purpose' from the platform fact would fit the bullet rule."
+          },
+          {
+            "quote": "Put the version, the platform, the steps and the expected result in the report. The version and the platform are asked for because they are usually the cause.",
+            "issue": "Stated under the general 'Open an issue' heading, so it reads as applying to all three templates, but the Feedback template asks for kind, area, version, feedback and context \u2014 not platform, steps or expected. The original had the same general instruction, so nothing is changed or invented; a note like 'the Bug template asks for the steps and expected result' would be more accurate."
+          },
+          {
+            "quote": "The current browser app needs its local Rust host",
+            "issue": "'Rust host' is technical for a general reader (it was also in the original). Consider 'a local host program running on your own computer' alongside it, so the reader knows what they are being asked to install."
+          }
+        ],
+        "factIssues": [],
+        "lostContent": [
+          "Original: 'Each asks for what it needs and nothing else' \u2014 the clause 'and nothing else' is cut.",
+          "Original: 'each is labelled on arrival \u2014 so a report that used one is already sorted' \u2014 the consequence 'so a report that used one is already sorted' is cut.",
+          "Original: 'the person typing it is left with the part only they can write' \u2014 cut.",
+          "Original: 'This is one athlete's project, maintained by one person' \u2014 'maintained by one person' is cut (the meaning survives in 'one person's project' and 'it is one person').",
+          "Original: 'What that means in practice:' \u2014 rhetorical lead-in cut."
+        ]
+      }
+    }
+  ]
+}

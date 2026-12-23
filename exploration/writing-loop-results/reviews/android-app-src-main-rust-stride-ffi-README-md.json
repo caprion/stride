@@ -1,0 +1,67 @@
+{
+  "doc": "android/app/src/main/rust/stride-ffi/README.md",
+  "reviews": [
+    {
+      "stage": "review",
+      "result": {
+        "blocking": [],
+        "factIssues": [],
+        "lostContent": [
+          "Original: 'and then the phone's answer would not be the router's' \u2014 dropped from the 'Why the body crosses as bytes' rationale; the reason for keeping the bytes is retained without that closing consequence.",
+          "Original: 'the query string is not part of the route' \u2014 dropped; the retained clause 'the query string never changes which route is called' carries the meaning.",
+          "Original: '\"exactly one\" would be a coincidence rather than a rule' \u2014 the draft keeps 'would be a coincidence' and drops 'rather than a rule'.",
+          "Original: 'the surface the Kotlin shell calls' \u2014 the draft says 'This is the crate the Kotlin shell calls'; the internal noun 'surface' is correctly dropped without loss of meaning."
+        ],
+        "nonBlocking": [
+          {
+            "issue": "A new standalone assertion about the workspace, not in the original wording. It is consistent with the original's '`unsafe` is allowed here and nowhere else' and with the `scripts/check-contract-greps.sh` rule, so it is not a changed fact, but it reads as a claim of its own in the first section.",
+            "quote": "It is the one crate in the workspace allowed to hold `unsafe`."
+          },
+          {
+            "issue": "Added framing the original does not contain. It is the kind of addition the brief allows, and it does not contradict anything, but it is new text a reader may take as a rule the build enforces.",
+            "quote": "If you change it, three things are yours: an exported function, the panic boundary, and the phone's native build."
+          },
+          {
+            "issue": "The original heading said 'The shell owns it'. 'Makes the second attempt' narrows the ownership claim to the second call, while the body still says 'The **caller** may make exactly **one** more attempt' without naming the shell until the detail section. The answer is still given, but the main text could have said the shell owns the retry, as the original did.",
+            "quote": "Garmin sync: the shell makes the second attempt"
+          },
+          {
+            "issue": "'If both did' is slightly ambiguous about who 'both' are (the original said 'if it did *and* the shell did'). The reasoning survives, but the referent is less clear.",
+            "quote": "The ingest client does not add a hidden credential re-exchange/retry loop. If both did, the phone would exchange and retry twice, and \"exactly one\" would be a coincidence."
+          },
+          {
+            "issue": "The prose check reports 11 hits for 'the core'. For a README, docs/writing.md bans internal vocabulary in user-facing docs, but this reader is a contributor or agent working in the seam, and the original uses the same term throughout, so this is a note rather than a defect.",
+            "quote": "the core"
+          }
+        ],
+        "readerAnswers": [
+          {
+            "answer": "The first screen says it: 'The phone runs the Rust core in this process. This crate is the seam between the core and the Kotlin shell.' and 'If you change it, three things are yours: an exported function, the panic boundary, and the phone's native build. Break a rule below and the build or the contract fails.' The 'What this crate is' section adds that it is where a panic in the core stops instead of killing the process, and 'It is the one crate in the workspace allowed to hold `unsafe`.'",
+            "question": "What is this crate, and what am I responsible for if I change it?"
+          },
+          {
+            "answer": "The 'Which file to open' table maps each file to its job: `src/stride.udl` (exported functions, JSON envelope), `src/seam.rs` (the trait the core must meet plus envelope helpers), `src/boundary.rs` (panic boundary), `src/real.rs` (the core, `stride-api`'s router), `src/stub.rs`, `build.rs` (UniFFI scaffolding), `../stride-bindgen` (the generator that writes the Kotlin bindings), plus the note that '`src/stride.udl` is authoritative for the public UniFFI surface.'",
+            "question": "Which file do I open for the thing I need to change?"
+          },
+          {
+            "answer": "'The rules the seam keeps' lists them with the enforcement named: the Garmin key and the database key are arguments (never returned, never logged, never written outside the Keystore-protected file); a panic is an error with its payload not logged and the location logged but not the message; 'The routes are the frozen ones' with the link to the API contract and 'The router names the route'; '`unsafe` is allowed here and nowhere else', enforced by `scripts/check-contract-greps.sh` (no `unsafe` outside the FFI crate), and 'A `#[allow]` does not get past that check.'",
+            "question": "Which rules will break the build or the contract if I break them?"
+          },
+          {
+            "answer": "'What a call answers with' gives the envelope examples `{\"ok\": true, \"status\": 200, \"body\": { ... }}` and `{\"ok\": false, \"status\": 404, \"error\": {\"detail\": \"...\"}}`, the note that it is the same envelope the desktop's router answers with, and that the router matches on the path without the query string. On the body: 'The body crosses the boundary as **the bytes the core wrote**. The seam carries it as text, and the shell hands it to the app as it stands', with the detail section 'Why the body crosses as bytes' (decimals and slashes would change on a re-parse).",
+            "question": "What does a call across the boundary actually answer with, and does the body change on the way past?"
+          },
+          {
+            "answer": "The section 'Garmin sync: the shell makes the second attempt' states `stride_garmin_sync` is one bounded sync attempt, that an expired token answers the typed failure `needs_reconnect` (`{\"ok\": false, \"status\": 401, \"error\": {\"code\": \"needs_reconnect\", \"detail\": \"...\"}}`), that the caller may make exactly one more attempt with one fresh token exchange, and that a second failure stops. It names the owner in the detail: 'The shell's side of it is `PullPolicy` and `SyncEngine`, and the shell's test asserts one retry per sync', plus 'Why the client does not retry'.",
+            "question": "When the Garmin token expires, who retries \u2014 this crate or the Kotlin shell?"
+          },
+          {
+            "answer": "'Build and check it' gives the root gate commands (`cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`) and the phone build `(cd android && ./gradlew :app:assembleDebug)` run from the repository root, pointing to 'The two cargo steps Gradle runs' for the exact `cargo run --release --manifest-path .../stride-bindgen/Cargo.toml` and `cargo ndk -t arm64-v8a build --release --manifest-path .../stride-ffi/Cargo.toml` commands. It also says a build without the `real-core` feature runs the stub and that the release build refuses to be assembled against the stub.",
+            "question": "How do I build it for the phone and check my change?"
+          }
+        ],
+        "verdict": "pass"
+      }
+    }
+  ]
+}

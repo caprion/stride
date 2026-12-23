@@ -1,0 +1,61 @@
+{
+  "doc": "docs/merge-gate.md",
+  "reviews": [
+    {
+      "stage": "review",
+      "result": {
+        "verdict": "pass",
+        "readerAnswers": [
+          {
+            "question": "What has to pass before my change can merge, and in what order?",
+            "answer": "The first screen says it directly: 'Nothing merges without all six gates', and the order is fixed 'because each one catches what the previous one cannot'. The table 'The six gates' lists them in order: 1 `bash scripts/gate.sh`, 2 `scripts/scan-pr.sh`, 3 the contract greps (`scripts/check-contract-greps.sh`), 3b the history scan (`scripts/scan-history.sh`), 4 an independent review, 5 your own read of the diff, 6 the plan. Each row states what it catches. The intro adds the practical step: 'Run `bash scripts/gate.sh` before you push; CI runs it again on the pull request.'"
+          },
+          {
+            "question": "Which of these do I run myself, and which does CI run for me?",
+            "answer": "The table's 'who runs it' column answers it. Gate 1 is 'CI, and every agent locally' and the intro tells you to run `bash scripts/gate.sh` before you push. Gates 2, 3 and 3b are CI's ('CI, on every pull request', 'CI (`scripts/check-contract-greps.sh`)', 'CI (`scripts/scan-history.sh`)'). Gate 4 is 'a second agent, on a clean clone, with the brief \"report, do not fix\"' \u2014 you arrange it. Gate 5 is 'you, every time, before approving the merge'. Gate 6 is a plan edit that 'travels in the same pull request, or it does not happen'. The intro sums it up: 'You also arrange an independent review, read the diff yourself, and ask whether the change belongs in the plan.'"
+          },
+          {
+            "question": "Does my change need anything beyond a passing build - the contract, the schema, an API shape, a new dependency?",
+            "answer": "Yes, and the section 'Changes that need more than a green build' covers the five cases: a frozen contract under `docs/contract/*` 'is frozen after Slice 0' and a change 'travels with the matching edit to `PLAN.md` **and** `docs/plan.html`, in the same pull request, and the reason is written down'; an incompatible schema change 'needs a documented migration/format decision and matching host tests', and 'Shared database semantics do not make the desktop directory and the Android passphrase ZIP interchangeable'; deliberate API additions 'travel with the contract, typed frontend consumers and backend shape tests'; '**No new dependency** without a justification in the pull request description'; and '**The voice is linted, not reviewed.** No imperatives, no verdicts, no score. The direction words are a closed set.'"
+          },
+          {
+            "question": "How do I get the independent review, and what counts as a finding?",
+            "answer": "'Ask for the independent review on a clean clone' tells you what the reviewer gets: 'the area, the contract that area must satisfy, and the instruction to report rather than fix'. It 'gets a **clean clone** \u2014 never your worktree \u2014 so it reads what the pull request says, not what you intended'. A finding 'must be a real, reachable problem, with the path that reaches it'; '\"Could be improved\" is not a finding', and 'If an area is clean, the reviewer says so plainly'. The table adds the case the review covers: 'a **reachable** problem the tests do not cover \u2014 a wrong number, a wrong rounding, a missing guard, a false claim in a document'."
+          },
+          {
+            "question": "What exactly do the scanners look for in my data, and what fails the build?",
+            "answer": "'What the scanners check in your data' lists five things that must hold 'Before a pull request is merged': every added line goes through `scan-pr.sh` (a credential, a coordinate in the plausible band, a Garmin profile value, an email, a phone number or a free-text note fails the build); every binary in the corpus is decoded and its positions asserted to be within 1\u00b0 of the synthetic anchor (`crates/stride-testkit`, run by `cargo test`); every corpus file has provenance in `fixtures/README.md` and a corpus file changed without that log fails `scan-pr.sh`; the repository history carries no personal data, checked on every ref, not just the tip, by `scripts/scan-history.sh`, because 'a leak that was added and later removed is exactly what the tree scanners cannot see'; and the build threads never saw the key \u2014 live development credentials are injected at runtime by a secret manager and are not printed."
+          }
+        ],
+        "blocking": [],
+        "nonBlocking": [
+          {
+            "quote": "Run `bash scripts/gate.sh` before you push; CI runs it again on the pull request. You also arrange an independent review, read the diff yourself, and ask whether the change belongs in the plan.",
+            "issue": "The opening paragraph restates the 'who runs it' cells of table rows 1, 4, 5 and 6, so the same content appears in the intro and in the table. It reads as a deliberate answer-first summary, so it is not blocking, but the 30% second-pass cut could drop the second and third sentences and leave only the gate.sh instruction."
+          },
+          {
+            "quote": "- **The voice is linted, not reviewed.** No imperatives, no verdicts, no score. The direction words are a closed set.",
+            "issue": "This bullet sits under 'Changes that need more than a green build', but the voice rule is enforced by the lint inside the green build (gate 1), not by an extra step the contributor takes. The heading slightly over-promises what the section contains; the original heading 'The rules behind it' was neutral."
+          },
+          {
+            "quote": "| 3 | the contract greps | ... | CI (`scripts/check-contract-greps.sh`) |",
+            "issue": "Gates 3 and 3b are listed as CI-only, yet `scripts/gate.sh` also runs `scripts/check-contract-greps.sh` (line 27) and `scripts/scan-history.sh` (line 55) locally, so the contributor who runs gate.sh before pushing already runs them. The original said the same thing, so this is pre-existing, not introduced; naming the local availability would answer the 'which do I run myself' question more completely."
+          },
+          {
+            "quote": "## What the scanners check in your data",
+            "issue": "The original heading named the 'inspect all data' requirement; that phrase is not referenced anywhere else in the repository, so nothing dangles. A reader who has heard the requirement named elsewhere would lose the phrase, but the section body carries the substance."
+          },
+          {
+            "quote": "## The six gates",
+            "issue": "The table has seven rows (1, 2, 3, 3b, 4, 5, 6) under a 'six gates' claim. The original had the same structure, so it is inherited, not introduced; a one-line note that 3b is part of gate 3 would remove the small count mismatch a careful reader may notice."
+          }
+        ],
+        "factIssues": [],
+        "lostContent": [
+          "The role word 'the integrator' (row 5: 'the integrator's own read of the diff' / 'the integrator, every time') becomes 'your read of the diff' / 'you, every time'. The role name appears nowhere else in the repository, and the responsibility is unchanged, so the reader-facing meaning survives.",
+          "The original's 'the builder's worktree' and 'what the builder intended' become 'your worktree' and 'what you intended'. Same instruction, addressed to the reader instead of to a third role; 'the builder' is not a defined role anywhere in the repository."
+        ]
+      }
+    }
+  ]
+}

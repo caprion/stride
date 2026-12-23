@@ -9,28 +9,26 @@ specified separately in [the API contract](contract/api-paths.md). An upstream
 endpoint, a client method, a stored observation and a working screen are four
 different levels of support.
 
-## Evidence and boundaries
+## Start here: what to open before you change sync
 
-- [Official Personal API specification][swagger]: OpenAPI 3.0.1, API 1.0.0,
-  26 documented data endpoints, all GET.
-- Official API host: `https://personal.connectapi.garmin.com`.
-- Fifteen relevant data endpoints were read live. Only HTTP outcomes and field
-  names/types were retained. No measurement values, identifiers, names,
-  coordinates, workout notes, raw payloads or credentials belong in this document.
-- Live reads did not run Stride sync, modify its database, change account
-  settings or publish anything. The zone request explicitly used
-  `generateDefaults=false`.
-- HTTP 200 confirms access to that response, not completeness. HTTP 204 or an
-  empty result is not proof that a metric is permanently unsupported. A scalar
-  field can still contain a sentinel or an unusable reading.
-- Unrelated sensitive data and out-of-scope measurements were not probed.
+If you are about to change Garmin sync, these are the files that hold the
+behaviour:
 
-Authentication exchanges the Personal API key for a short-lived access value.
-The key comes from Key Vault in process memory; neither key nor bearer is
-printed or saved. The exchange can return plain text, so a probe must not
-require an `application/json` response for that request.
+| You are changing | Open |
+|---|---|
+| Transport, endpoints, constants | [crates/stride-ingest/src/garmin.rs](../crates/stride-ingest/src/garmin.rs) — constants at lines 21-66, methods at lines 431-575 |
+| The sync loop, wellness loop, zone model | [crates/stride-api/src/routes/app.rs](../crates/stride-api/src/routes/app.rs) — activity loop, wellness loop, and `wellness_of` / `zone_model_of` in the helpers below; completion guard at lines 164-289 and 795-839 |
+| How a Garmin payload becomes observation rows | [crates/stride-api/src/wellness.rs](../crates/stride-api/src/wellness.rs) |
+| Stored fields | [crates/stride-store/src/model.rs](../crates/stride-store/src/model.rs) — `NewActivity`, `WellnessDaily`, `WellnessObservation` / `NewWellnessObservation`, `HeartRateZoneModel` |
+| Writing and reading observations | [crates/stride-store/src/repos/observations.rs](../crates/stride-store/src/repos/observations.rs) — `write_wellness_observations` and the reads beside it |
+| Writing and reading the zone model | [crates/stride-store/src/repos/zones.rs](../crates/stride-store/src/repos/zones.rs) — `write_hr_zone_model_if_new`, `current_hr_zone_model` |
+| The default sync budget | [crates/stride-api/src/state.rs](../crates/stride-api/src/state.rs) — lines 208-210 |
+| Android scheduling | `sync/SyncScheduler.kt`, `sync/GarminSyncWorker.kt` |
 
-## What Stride currently pulls
+Read this page and [the local API contract](contract/api-paths.md) before
+probing anything upstream.
+
+## What Stride pulls today
 
 The normal sync uses activity search and original FIT downloads, plus daily
 sleep, daily HRV and daily user summaries. It persists sleep duration/stages,
@@ -55,28 +53,61 @@ selected scalars, but the source's own readings are no longer discarded:
 the original sleep, HRV and daily-summary payloads are not stored verbatim,
 yet every field they carried is kept as an observation.
 
-Implementation evidence:
+## What will break or lose data if you extend the sync
 
-- [Transport and endpoint methods](../crates/stride-ingest/src/garmin.rs),
-  constants at lines 21-66 and methods at lines 431-575.
-- [Sync, wellness and zone-model mapping](../crates/stride-api/src/routes/app.rs),
-  the activity loop, the wellness loop, and `wellness_of` /
-  `zone_model_of` in the helpers below.
-- [The wellness observations](../crates/stride-api/src/wellness.rs): a Garmin
-  payload and the rows it carries.
-- [Stored activity, wellness and zone-model fields](../crates/stride-store/src/model.rs),
-  `NewActivity`, `WellnessDaily`, `WellnessObservation` /
-  `NewWellnessObservation` and `HeartRateZoneModel`.
-- [Wellness-observations repository](../crates/stride-store/src/repos/observations.rs),
-  `write_wellness_observations` and the reads beside it.
-- [Zone-model repository](../crates/stride-store/src/repos/zones.rs),
-  `write_hr_zone_model_if_new` and `current_hr_zone_model`.
-- [Default sync budget](../crates/stride-api/src/state.rs), lines 208-210.
+Fix these before you widen any pull.
+
+1. **A partial scan can delete local history.** The activity listing loop can
+   exit after spending its download budget, without setting `stopped`. The
+   subsequent `stopped.is_none()` deletion guard can then treat unseen stored
+   activities as absent upstream. Fix and regression-test this completion
+   distinction before expanding backfill. Neither a partial scan nor a
+   provider pagination cap proves deletion; local history must survive by
+   default. This audit did not run a destructive reproduction against live
+   data.
+2. **The sleep range helper sends the wrong parameter.** The client helper
+   for `/sleep-service/sleep/dailySleepSummariesByDate` sends `date`;
+   documented parameters are `startDate` and `endDate`. Correct it before
+   wiring it into sync.
+3. **A no-content response must stay missing.** `/hrv-service/hrv/{calendarDate}`
+   returned 204 in the sampled window. A no-content response must stay
+   missing, not become zero.
+4. **Failures must not become missing measurements.** Do not silently turn API
+   failures into missing measurements; map each response's actual date and
+   units.
+
+### Incremental sync is not complete backfill
+
+Stride already skips unchanged FIT downloads and Android already schedules
+background pulls. The remaining orchestration gap is durable per-resource
+history coverage and resumable dated work, not the absence of a scheduler.
+The activity scan starts at page zero on each call; its saved `newest` field
+is not a persisted page/date backfill position. Wellness refreshes recent
+days rather than progressively advancing through older missing windows.
+
+## How far back you can pull, and what the caps prove
+
+| Layer | Verified fact | What it does not establish |
+|---|---|---|
+| Official sleep range | At most 31 days per request, using `startDate` / `endDate`. | How many years the account can recover or whether every day has data. |
+| Official v2 daily-summary range | At most one year per request. | A one-year retention policy or permission to request all data eagerly. |
+| Stride transport | Caps activity search traversal at 300 and date ranges at 365 days. | An independently verified universal Garmin history ceiling. The current specification's search parameters do not state that 300 is a provider-wide lifetime cap. |
+| Stride default sync | 30-day lookback, at most 20 activity downloads and 14 wellness days per sync. | Full historical import, or recovery of an old gap by repeatedly fetching only the newest 14 days. Host configuration can override these defaults. |
+
+No long-history, pagination-ceiling or maximum-date experiment was performed.
+Until tested separately, document those limits as unknown and keep backup,
+FIT import and durable wellness preservation independent of a future resync.
 
 ## Complete upstream inventory
 
-Paths are relative to the official API host. "Unused" means not pulled by
+Paths are relative to the official API host
+`https://personal.connectapi.garmin.com`. "Unused" means not pulled by
 normal v2 sync, not that no code or test mentions the endpoint.
+
+Verification levels, used precisely: **documented** (in the official spec
+only), **live response** (read live, HTTP outcome and field names/types
+only), then whatever follows from it — **ingested**, **stored**,
+**displayed**.
 
 | GET path | Verification | Current Stride use / limitation |
 |---|---|---|
@@ -124,37 +155,20 @@ These are implementation proposals, not features shipped by this audit.
 Cadence and run/walk segmentation are already decoded from FIT. Restoring
 their useful presentation is not an upstream API expansion.
 
-### Existing incremental sync is not complete backfill
-
-Stride already skips unchanged FIT downloads and Android already schedules
-background pulls. The remaining orchestration gap is durable per-resource
-history coverage and resumable dated work, not the absence of a scheduler.
-The activity scan starts at page zero on each call; its saved `newest` field
-is not a persisted page/date backfill position. Wellness refreshes recent
-days rather than progressively advancing through older missing windows.
-
-**Source-level data-loss risk:** the activity listing loop can exit after
-spending its download budget, without setting `stopped`. The subsequent
-`stopped.is_none()` deletion guard can then treat unseen stored activities
-as absent upstream. Fix and regression-test this completion distinction
-before expanding backfill. Neither a partial scan nor a provider pagination
-cap proves deletion; local history must survive by default.
-
-See `routes/app.rs` lines 164-289 and 795-839, and the existing Android
-`sync/SyncScheduler.kt` and `sync/GarminSyncWorker.kt`. This audit did not
-run a destructive reproduction against live data.
-
 ## Plans: completed workouts are not future schedules
 
-The 26-route specification has no scheduled-workout calendar, future plan,
-workout publishing or device push endpoint. It also has no standalone
-training-readiness or training-status endpoint. Do not borrow routes from an
-unofficial Connect library and describe them as Personal API support.
+No, Garmin cannot give you next week's scheduled workouts, a training plan or
+a readiness score.
 
-The recorded-activity `/workouts` response did expose workout steps. That
-can enrich the activity's historical context; it cannot populate next week's
-calendar. A reference such as `metadataDTO.calendarEventInfo` is not a
-future-calendar API either.
+- The 26-route specification has no scheduled-workout calendar, future plan,
+  workout publishing or device push endpoint.
+- It also has no standalone training-readiness or training-status endpoint.
+- Do not borrow routes from an unofficial Connect library and describe them as
+  Personal API support.
+- The recorded-activity `/workouts` response did expose workout steps. That
+  can enrich the activity's historical context; it cannot populate next
+  week's calendar. A reference such as `metadataDTO.calendarEventInfo` is
+  not a future-calendar API either.
 
 Stride's `/plan/week` reads its local plan engine: imported/prescribed,
 typed, or inferred baseline. See
@@ -163,18 +177,26 @@ The first experience should show actual weekly activity plus an optional
 user-set goal. An explicit local plan may add planned sessions. A usual
 week inferred from history must be labelled a baseline, not a prescription.
 
-## Request bounds are not retention guarantees
+## Evidence and boundaries
 
-| Layer | Verified fact | What it does not establish |
-|---|---|---|
-| Official sleep range | At most 31 days per request, using `startDate` / `endDate`. | How many years the account can recover or whether every day has data. |
-| Official v2 daily-summary range | At most one year per request. | A one-year retention policy or permission to request all data eagerly. |
-| Stride transport | Caps activity search traversal at 300 and date ranges at 365 days. | An independently verified universal Garmin history ceiling. The current specification's search parameters do not state that 300 is a provider-wide lifetime cap. |
-| Stride default sync | 30-day lookback, at most 20 activity downloads and 14 wellness days per sync. | Full historical import, or recovery of an old gap by repeatedly fetching only the newest 14 days. Host configuration can override these defaults. |
+- [Official Personal API specification][swagger]: OpenAPI 3.0.1, API 1.0.0,
+  26 documented data endpoints, all GET.
+- Official API host: `https://personal.connectapi.garmin.com`.
+- Fifteen relevant data endpoints were read live. Only HTTP outcomes and field
+  names/types were retained. No measurement values, identifiers, names,
+  coordinates, workout notes, raw payloads or credentials belong in this document.
+- Live reads did not run Stride sync, modify its database, change account
+  settings or publish anything. The zone request explicitly used
+  `generateDefaults=false`.
+- HTTP 200 confirms access to that response, not completeness. HTTP 204 or an
+  empty result is not proof that a metric is permanently unsupported. A scalar
+  field can still contain a sentinel or an unusable reading.
+- Unrelated sensitive data and out-of-scope measurements were not probed.
 
-No long-history, pagination-ceiling or maximum-date experiment was performed.
-Until tested separately, document those limits as unknown and keep backup,
-FIT import and durable wellness preservation independent of a future resync.
+Authentication exchanges the Personal API key for a short-lived access value.
+The key comes from Key Vault in process memory; neither key nor bearer is
+printed or saved. The exchange can return plain text, so a probe must not
+require an `application/json` response for that request.
 
 ## Refresh this inventory rather than rediscovering it
 

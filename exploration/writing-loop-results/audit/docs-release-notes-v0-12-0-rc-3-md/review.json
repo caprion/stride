@@ -1,0 +1,116 @@
+{
+  "doc": "docs/release-notes-v0.12.0-rc.3.md",
+  "review": {
+    "verdict": "revise",
+    "readerAnswers": [
+      {
+        "question": "What is this release, and does it replace the version I am on now?",
+        "answer": "It is Stride 0.12.0-rc.3, a signed Android testing pre-release that keeps the existing app identity and signing certificate, so it installs over the app you already have and your history stays in place. It does not replace the stable release: stable remains v0.11.0, and the closing section repeats that it does not publish a PWA or replace the stable release. So a reader who wants the production version stays on v0.11.0. The one gap is that the note never says where to get this testing build or how to install it."
+      },
+      {
+        "question": "Is it safe to install - will I lose my history, and what do I do first?",
+        "answer": "Safe, with one rule. First: back up important history before upgrading, and do not uninstall the existing app to work around an upgrade error, because uninstalling removes local history. There is no database reset, no storage migration and no change to Garmin credentials. Desktop backup opens the working backup and restore tools, and passphrase handling and document delivery stay native in the Android app. The note does not spell out the backup steps themselves."
+      },
+      {
+        "question": "What will look different on the screens I use every day?",
+        "answer": "Today shows the named latest run and the weekly running history before wellness on compact screens, each weekday opens its saved runs, and Body and Plan have direct entry points even when no plan has been imported. Runs uses compact rows, real local route previews and a monthly calendar; date filters now search stored history rather than loaded pages, while text search still covers only loaded results, and FIT import sits behind a disclosure with successful imports refreshing the cached screens. Run detail uses the activity's real name, opens splits and elevation, keeps your selected history window, shows pace on splits, and shows heart-rate bars whose bands use that run's maximum rather than your personal training zones. Body offers seven clickable dates with previous/next week navigation and links to the runs on that date. Progress shows selected-period distance, moving time, sessions and weeks with saved activity, with weekly bars and a week selector opening the stored history. Compare aligns its metric table, renders visible chart lines after a compact A/B switch, and can be explored by heart rate or pace. Data & connection is split into storage, training preferences, import and About. Several of these (the wide two-column Progress layout, Compare's desktop columns, the desktop backup and connection pages) are desktop-side changes, and the note does not say which is which."
+      },
+      {
+        "question": "Can I trust what the app shows me about my training, or does it now claim more than it knows?",
+        "answer": "The app claims less than it knows, and the note is explicit about the limits. Nothing is reset or migrated and Garmin credentials do not change. Route previews use at most 64 points decoded locally from your saved FIT files, the detailed route stays separately bounded, local outlines make no tile requests, and the optional Street map action keeps its external-tile notice and local fallback. Zero saved runs is not proof of a rest day or complete Garmin coverage; missing wellness observations stay missing; historical import is still bounded and resumable, and this release does not establish that the whole requested history has arrived; no new readiness score or matched-effort fitness claim is introduced. Heart-rate bars say their bands use that run's maximum, not your personal training zones."
+      },
+      {
+        "question": "What has not been checked on a phone yet, so what should I watch for?",
+        "answer": "On a physical phone, upgrade and startup, background sync, map gestures, locking, opening a document shared from another app, and cross-phone recovery still require device acceptance - those are what to watch. What was checked: the shared UI against local desktop history at desktop and compact widths, including linked date and history journeys, actual route previews, Compare chart lines, selected-period totals and failed street tiles, plus an automated release gate over the Rust workspace, the frontend and the responsive viewport matrix. The note closes by saying this remains a testing pre-release and does not publish a PWA or replace the stable release."
+      }
+    ],
+    "blocking": [
+      {
+        "quote": "The shared UI was checked against local desktop history at desktop and compact widths, including linked date/history journeys, actual route previews, Compare chart lines, selected-period totals and failed street tiles.",
+        "issue": "31 words, over the 30-word hard limit in docs/writing.md rule 4 and the review checklist (scripts/check_prose.py --strict --audience user fails only on this sentence). It is also a five-item list inside one sentence; split it into a short sentence plus a list of what was checked, so the reader can scan the items."
+      },
+      {
+        "quote": "Splits show core-rendered pace.",
+        "issue": "Banned internal vocabulary in a user-facing document: writing.md's audience table bans 'the core' and any internal term not on screen or defined. 'core-rendered pace' tells the phone reader nothing; state what the reader sees (the pace per kilometre the app computes for each split)."
+      },
+      {
+        "quote": "## Acceptance boundary",
+        "issue": "Heading is internal vocabulary. writing.md rule 10 and the checklist require headings to be things the reader recognises; a phone user scanning headings has no idea what an 'acceptance boundary' is. A heading like 'What has not been tested on a phone yet' carries the reader's question 5."
+      },
+      {
+        "quote": "The checked-in desktop bundle is refreshed too, so a clean Rust-only desktop build does not fall back to the older screens.",
+        "issue": "Internal build vocabulary ('checked-in', 'Rust-only desktop build') is banned in user-facing docs, and the bullet is invisible to the phone reader anyway. Either cut it or restate it in reader terms (the desktop app now ships the same screens)."
+      },
+      {
+        "quote": "The automated release gate covers the Rust workspace, frontend and responsive viewport matrix.",
+        "issue": "Internal build vocabulary ('Rust workspace', 'frontend', 'viewport matrix') in a user-facing note. Say what was checked in reader terms: the automated checks cover the core app, the screens and several phone widths."
+      },
+      {
+        "quote": "Desktop backup opens the working host-owned backup/restore tools. Desktop connection and backup pages use the shared Azure styling. Native passphrase handling and document delivery stay in the Android host.",
+        "issue": "Three internal terms a phone reader does not know: 'host-owned backup/restore tools', 'Azure styling' and 'the Android host'. Restate as what happens to the reader: the desktop backup screen opens backup and restore, the backup and connection pages look the same as the rest of the app, and your passphrase and shared documents are handled on the phone by Android itself."
+      },
+      {
+        "quote": "The layouts use the same compact Azure/amber design and shared navigation.",
+        "issue": "Internal design-system naming ('Azure/amber') that is not a screen name the reader recognises; rule 9 asks for concrete names, and writing.md bans internal vocabulary unless it is on screen or defined. Either name it as the app's usual colours or drop the sentence."
+      },
+      {
+        "quote": "Body shares date selection through its URL, offers seven clickable dates with previous/next week navigation, and links to runs on that date.",
+        "issue": "Implementation jargon in a user-facing bullet: 'through its URL'. Restate as the reader's action - a link to a chosen date can be copied and shared - and keep the concrete facts (seven clickable dates, previous/next week, links to that day's runs)."
+      },
+      {
+        "quote": "Physical-phone upgrade/startup, background sync, map gestures, locking, document-provider delivery and cross-phone recovery still require device acceptance.",
+        "issue": "'document-provider delivery' is Android platform jargon and the reader cannot tell what to watch for. Name it as opening a file shared from another app. The rest of the list (upgrade and startup, background sync, map gestures, locking, cross-phone recovery) is exactly the right vocabulary for this list."
+      }
+    ],
+    "nonBlocking": [
+      {
+        "quote": "- Today puts the named latest run and weekly running history before wellness on compact screens. Each weekday opens its saved runs. Body and Plan have direct entry points, including when no plan has been imported.",
+        "issue": "Not a defect, but the whole 'What changed' section is one list of eight multi-line bullets of three to five sentences each; a phone reader skims bullets, and rule 4 wants a bullet to fit two screen lines. Consider a short bold lead per screen and one line per change, or sub-headings per screen."
+      },
+      {
+        "quote": "Sleep follows run analysis and notes.",
+        "issue": "Unclear what the reader sees: say where Sleep appears on the run page (after the analysis and the notes), or cut it if nothing changed visibly."
+      },
+      {
+        "quote": "No new readiness score or matched-effort fitness claim is introduced.",
+        "issue": "'matched-effort' is internal; the reader-facing fact is that the app does not invent a fitness or readiness score, and does not compare effort across different activity types."
+      },
+      {
+        "quote": "Text search remains explicitly scoped to loaded results.",
+        "issue": "Abstract phrasing about a limit the reader feels: say the search box only looks at the runs already loaded, while the date filters now search everything stored."
+      },
+      {
+        "quote": "the optional Street map action retains its external-tile disclosure and local fallback",
+        "issue": "Phrased as a change-log note about the disclosure itself. Restate for the reader: the optional Street map shows a notice that it loads map tiles from the internet, and falls back to the local outline when tiles fail."
+      },
+      {
+        "quote": "Progress restores the wide two-column layout",
+        "issue": "The note mixes phone-side and desktop-side changes (wide two-column Progress, Compare's desktop columns, the desktop backup and connection pages, the desktop bundle) without marking which is which, so a phone reader cannot tell what to expect. Suggest one line that names the desktop-only items, or a separate short desktop paragraph."
+      },
+      {
+        "quote": "Stable remains v0.11.0.",
+        "issue": "The decision-changing fact sits in the last paragraph ('It does not publish a PWA or replace the stable release'). Rule 12 keeps such facts on the main text: state in the first screen that this is a test build and that stable stays on v0.11.0. Also the version is styled '0.12.0-rc.3' in the title and 'v0.11.0' here; pick one style."
+      },
+      {
+        "quote": "This update addresses the desktop/mobile interaction gaps found after rc.2.",
+        "issue": "The opening of the second paragraph describes the release in terms of 'gaps found after rc.2', which only matters to someone who was on rc.2. Say what is better now, or cut it."
+      },
+      {
+        "quote": "keeps the selected history window when returning. / Changing dates preserves the chosen history window. / Links back to runs retain the selected history window.",
+        "issue": "The same fact (your chosen history window survives navigation) is stated three times in three bullets. Since it is one behaviour, state it once in a named place and refer back, unless each bullet must stand alone."
+      },
+      {
+        "quote": "Physical-phone upgrade/startup, background sync, map gestures, locking, document-provider delivery and cross-phone recovery still require device acceptance.",
+        "issue": "Suggestion only: the note never says where to get this testing build or how to install it, and a reader deciding whether to update needs that. The original does not contain it, so this is an addition for the writer to consider, not a lost fact."
+      }
+    ],
+    "factIssues": [
+      "No invented facts. This stage audited the tracked document in place (audit posture), so the comparison is the document against itself: no fact, route, command, number, link or frozen statement was lost, changed or invented by a rewrite.",
+      "The numbers in the document check out against the code: 'at most 64 points' matches the API's route sample cap (crates/stride-api/src/routes/data.rs and routes/insight.rs call series::geo_n(&decoded, 64)), 'Stable remains v0.11.0' matches the stable release notes in this repository, and 'seven clickable dates', 'two-column layout', '0.12.0-rc.3' are internally consistent. Keep all of them verbatim in the rewrite.",
+      "One inconsistency to keep an eye on in the rewrite, not a defect in the original: the reader is a phone user, but several bullets describe desktop-only behaviour (the wide two-column Progress layout, Compare's desktop columns, the desktop backup and connection pages, the checked-in desktop bundle). The original does not label them, so the writer must not invent a label - either carry the words as they are or cut them."
+    ],
+    "lostContent": [
+      "None to report: the reviewed text is the tracked original (docs/release-notes-v0.12.0-rc.3.md is unmodified in the working tree), so there is no rewritten draft to diff against it. Every fact the rewrite must carry over is listed in the reader answers above: version and signing certificate, back up before upgrading, do not uninstall, stable remains v0.11.0, the per-screen changes (Today, Runs, Run detail, Body, Progress, Compare, Data & connection), no database reset / storage migration / Garmin credential change, at most 64 points decoded locally from saved FIT files, detailed route separately bounded, no tile requests for local outlines, Street map disclosure and local fallback, zero saved runs is not proof of a rest day, missing wellness observations stay missing, import bounded and resumable, no new readiness or matched-effort fitness claim, heart-rate bands use the run maximum not personal zones, what was checked (desktop and compact widths, date/history journeys, route previews, Compare chart lines, selected-period totals, failed street tiles), the automated gate, the unproven list (physical-phone upgrade/startup, background sync, map gestures, locking, document delivery, cross-phone recovery), and that this remains a testing pre-release that does not publish a PWA or replace the stable release."
+    ]
+  }
+}

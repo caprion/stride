@@ -1,0 +1,67 @@
+{
+  "doc": "desktop/README.md",
+  "reviews": [
+    {
+      "stage": "review",
+      "result": {
+        "verdict": "pass",
+        "readerAnswers": [
+          {
+            "question": "What is this thing, and is it a separate app from the phone one?",
+            "answer": "The first screen says it: 'The desktop rig is one Rust binary. It serves the same app and the same router as the phone, against a local encrypted database on your machine', and adds 'the desktop rig is not a second UI'. A reader learns within the first 50 words that it is the same app on a local machine, with no Stride account and no hosted data store."
+          },
+          {
+            "question": "What do I need installed, and what is the one command that builds and starts it?",
+            "answer": "'You need Rust (the repository pins the toolchain) and Git. No Python, no Node, no npm, no second server process.' Then the clone/cd/`cargo run -p stride-desktop` block, with 'That one command builds the rig and starts it. It prints the URL, normally http://127.0.0.1:8080.' The five other subcommands are in a table, and `stride-desktop --help` is named."
+          },
+          {
+            "question": "What happens the first time I open the URL, and what do I need from Garmin?",
+            "answer": "The Garmin section gives the four numbered first-run steps: create a Garmin Personal API key (link), paste the consumer key (not the consumer secret) into the one field, choose Test the key and watch Checking\u2026 / Syncing\u2026 / Connected \u00b7 20 runs, then the Connect page disappears and the rig opens on Today. It also covers the refusal message, the Not now empty state, where the key is stored (mode 0600), and that the key is never shown on any other page."
+          },
+          {
+            "question": "How do I reach it from my phone on my network, and what stops anyone else from reaching it?",
+            "answer": "The trust model table states three lines \u2014 loopback always allowed, an address inside a CIDR in STRIDE_TRUSTED_NETWORKS allowed, anything else refused with a message naming the variable \u2014 and adds 'There is no other way in.' The runnable example shows STRIDE_TRUSTED_NETWORKS=192.168.1.0/24 with --bind 0.0.0.0, --tls-cert and --tls-key, then https://<the-machine's-address>:8080, plus the refusal of plain HTTP on a network address unless --allow-plain-http is chosen explicitly."
+          },
+          {
+            "question": "What is the /rig page, and does it need anything from me before the app is useful?",
+            "answer": "'The rig serves a page at http://127.0.0.1:8080/rig. It is the host's face, not the app's', with a four-row table (index, status, storage, connection) and the bold lead 'The page never carries a key.' The three things only the reader can supply (a race, a threshold, a programme) are listed with where to give each, and 'A fresh rig leaves all three empty, says so, and asks for nothing' \u2014 so the answer to 'do I need anything first?' is no, only if you want those three."
+          },
+          {
+            "question": "How do I get my data out of the rig and back in, and what does it refuse?",
+            "answer": "'Move data in and out' opens with the UI path (Data & connection > Backup, restore and export \u2192 http://127.0.0.1:8080/rig/tools) and the shell equivalents. Export lists manifest.json, stride.db and db.key and the contents; import describes the merge semantics and the six refusal conditions (missing/foreign manifest, unknown format or schema version, database not a plain file in the directory, size or SHA-256 mismatch, readable db.key, upload over 128 MiB) plus 'A refused import changes nothing'. The FIT drop target and its 20 MiB limit and duplicate message are also covered."
+          }
+        ],
+        "blocking": [],
+        "nonBlocking": [
+          {
+            "quote": "It runs the shared responsive application, supports local development and lets someone use the same running log without a Stride account or hosted data store.",
+            "issue": "The clause 'supports local development' is dropped in the cut. It is implied by building and running from source in the next section, so no reader decision changes \u2014 but if you want the claim kept, it fits the first paragraph of 'What you get'."
+          },
+          {
+            "quote": "The desktop rig is one Rust binary. It serves the same app and the same router as the phone, against a local encrypted database on your machine.",
+            "issue": "'the shared responsive application' becomes 'the same app'. Responsiveness is preserved later in Reference ('shared at every width'), so no fact is lost \u2014 the first screen just no longer names it."
+          },
+          {
+            "quote": "The app bundle is carried in the repository and compiled into the binary, so nothing else gets built.",
+            "issue": "The original says 'the command does not need a separate frontend build'. 'so nothing else gets built' is a slightly wider claim than the original \u2014 a reader could read it as 'no build happens at all', whereas cargo still compiles the binary. Tightening to 'so no separate frontend build is needed' would match the original exactly."
+          },
+          {
+            "quote": "It is the **host's** face, not the app's.",
+            "issue": "The original's clarifying clause 'the app is the athlete's face, and the rig is the machine it runs on' is cut. The retained sentence carries the same distinction for the reader, and the dropped clause used a banned term, so removing it is an improvement rather than a loss."
+          },
+          {
+            "quote": "**The page never carries a key.** It says *whether* a Garmin key is kept and where the file is.",
+            "issue": "The original's trailing clause 'the key itself has no path onto the page' is dropped, but the bold lead above states the same fact. No information lost."
+          }
+        ],
+        "factIssues": [],
+        "lostContent": [
+          "Original 'supports local development' (first paragraph of 'What you get') \u2014 dropped; implied by the build-from-source instructions.",
+          "Original 'the shared responsive application' \u2014 narrowed to 'the same app'; responsiveness survives in the Reference section ('shared at every width').",
+          "Original 'the app is the athlete's face, and the rig is the machine it runs on' \u2014 dropped; the retained 'It is the host's face, not the app's' preserves the meaning.",
+          "Original 'the key itself has no path onto the page' \u2014 dropped; preserved by the bold lead 'The page never carries a key.'"
+        ]
+      }
+    }
+  ]
+}

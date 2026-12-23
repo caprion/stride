@@ -1,0 +1,85 @@
+{
+  "reader": "A person who already has Stride on their phone (a stable install or v0.12.0-rc.3) and has opened the published 1.0.0 record to decide whether to install this build and how to do it without losing their run history. They have not read the rc notes, the plan, or the design notes, and they will skim for about thirty seconds.",
+  "task": "Rewrite docs/release-notes-v1.0.0.md so this reader learns in the first screen what 1.0.0 is, whether it upgrades their install, what they must do before installing, what changes about their data and privacy, and what is still unverified \u2014 with the full feature inventory, the earlier release notes and the demo kept one labelled step away. Every route, command, number, link and stated limit in the original must survive the rewrite.",
+  "posture": "release note",
+  "questions": [
+    "What is Stride 1.0.0 \u2014 does it add anything, or is it the release candidate I already have with a new version number?",
+    "Will it install over the app I have now, and what exactly do I do to upgrade safely?",
+    "What can the app do in this release \u2014 which screens and which features do I get?",
+    "Does anything happen to my stored runs, my Garmin connection, or my privacy when I install it?",
+    "What has not been verified on a real phone, and what should I not expect it to do?",
+    "Where do I find the earlier release notes, the older-table import notes, and the screenshots?"
+  ],
+  "outline": [
+    {
+      "heading": "What 1.0.0 is",
+      "purpose": "Say in the first 50 words that this is the stable release of the app published as v0.12.0-rc.3, that it starts the v1.0 line, and that it adds no new features and changes no stored data. End the card with the new fact: the APK is rebuilt as version name 1.0.0 with a higher Android version code, not renamed."
+    },
+    {
+      "heading": "Upgrade: install over the app you have",
+      "purpose": "Give the action the reader must take: back up important history, install over the existing app, do not uninstall to work around an upgrade error because uninstalling removes local history. Say why it upgrades in place \u2014 same package app.stride.running and the original signing certificate, so existing stable and rc.3 installs upgrade."
+    },
+    {
+      "heading": "What the app does",
+      "purpose": "One scannable pass over what is in the release, in the reader's words: the screens (Today, Runs, run detail, Body, Progress, Compare, Plan, Settings) and the features (calendar and history windows, comparisons, route outlines with pace/heart rate, splits and elevation, Street map, Garmin import, encrypted backups and exports). Keep it short enough to read on a phone; each bullet one point."
+    },
+    {
+      "heading": "Your data and your privacy",
+      "purpose": "Answer the safety question on the main text, never as a detail: no new database reset, storage migration or Garmin credential change relative to rc.3; saved data stays local; Garmin sync needs network access; selecting Street map reveals the viewed area to the tile provider."
+    },
+    {
+      "heading": "What is not verified yet",
+      "purpose": "State the limits plainly: stable publication does not establish physical-phone acceptance, and name what remains unverified on physical devices; history import is bounded and resumable and its 365-day target is not proof every requested record arrived; missing wellness observations stay missing; no new readiness score or matched-effort fitness claim; this release is the Android APK with the existing local desktop host, and it does not publish an installable PWA or deploy a hosted connector. Repeat that the reader should back up before installing."
+    },
+    {
+      "heading": "Earlier notes, the older-table import and the demo",
+      "purpose": "One labelled section holding the recoverability links in the reader's words: the v0.11.0 migration notes for the one-time importer for older tables and its limits, the rc.1 / rc.2 / rc.3 notes for the development history, and the 52-second desktop demo and screenshots (which use entirely invented HR, HRV, sleep and GPS observations)."
+    }
+  ],
+  "keepInMain": [
+    "1.0.0 is the stable release of the app published as v0.12.0-rc.3, and it starts the v1.0 release line",
+    "It adds no new features and makes no changes to stored data",
+    "The APK is rebuilt with version name `1.0.0` and a higher Android version code, not just renamed",
+    "It keeps package `app.stride.running` and the original signing certificate, so it can upgrade existing stable and rc.3 installations",
+    "Back up important history before upgrading",
+    "Install over the existing app; do not uninstall to work around an upgrade error, because uninstalling removes local history",
+    "No new database reset, storage migration or Garmin credential change relative to rc.3",
+    "Saved data stays local; Garmin sync needs network access; selecting Street map reveals the viewed area to the tile provider",
+    "Stable publication does not establish physical-phone acceptance, and the unverified-on-physical-devices list (upgrade/startup on the affected phone, background sync, locking, map gestures, document-provider delivery, cross-phone recovery)",
+    "History import is bounded and resumable; its 365-day target is not proof that every requested record has arrived",
+    "Missing wellness observations remain missing; no new readiness score or matched-effort fitness claim is introduced",
+    "This release is the Android APK with the existing local desktop host; it does not publish an installable PWA or deploy a hosted connector"
+  ],
+  "moveToDetail": [
+    "The full screen-by-screen feature inventory (Today, Runs, run detail, Body, Progress, Compare, Plan, Settings; linked dates and history windows; monthly run calendar; inclusive stored history filters; selected-period totals; paired run comparisons; local FIT route outlines, pace/heart-rate exploration, splits and elevation; bounded resumable Garmin activity and wellness history import; the legacy numeric activity-cursor compatibility fix; explicit missing-data states; native passphrase-encrypted portable recovery backups; separate readable exports; local encrypted storage) \u2014 compress to the few the reader recognises and keep the rest in this one section, worded as what the app does",
+    "The v0.11.0 migration notes describing the one-time importer for older tables and its limits, labelled as the notes for importing older tables",
+    "The rc.1, rc.2 and rc.3 release notes, labelled as the earlier release notes for the development history",
+    "The 52-second desktop demo and screenshots, labelled as the demo and screenshots, with the note that they use entirely invented HR, HRV, sleep and GPS observations",
+    "The OpenStreetMap tile attribution and the fact that outlines remain available offline without tile requests \u2014 keep one line of it on the main text because it is a privacy fact, and let the rest sit with the feature list"
+  ],
+  "lengthBudgetWords": 330,
+  "doNotLose": [
+    "Version name `1.0.0` and a higher Android version code; the APK is rebuilt, not just renamed",
+    "Package `app.stride.running` and the original signing certificate; upgrades existing stable and rc.3 installations",
+    "Published as v0.12.0-rc.3; starts the v1.0 release line; no new features; no changes to stored data",
+    "Back up important history before upgrading; install over the existing app; do not uninstall to work around an upgrade error, because uninstalling removes local history",
+    "https://github.com/caprion/stride/blob/v1.0.0/docs/release-notes-v0.11.0.md \u2014 the one-time importer for older tables and its limits",
+    "https://github.com/caprion/stride/blob/v1.0.0/docs/release-notes-v0.12.0-rc.1.md",
+    "https://github.com/caprion/stride/blob/v1.0.0/docs/release-notes-v0.12.0-rc.2.md",
+    "https://github.com/caprion/stride/blob/v1.0.0/docs/release-notes-v0.12.0-rc.3.md",
+    "https://github.com/caprion/stride/blob/v1.0.0/docs/media/README.md \u2014 the 52-second desktop demo and screenshots, using entirely invented HR, HRV, sleep and GPS observations",
+    "The screen list: Today, Runs, run detail, Body, Progress, Compare, Plan, Settings; the compact Azure/amber interface shared by Android and desktop",
+    "Linked dates and history windows, monthly run calendar, inclusive stored history filters, selected-period totals, paired run comparisons",
+    "Local FIT route outlines, pace/heart-rate exploration, splits and elevation",
+    "The explicit Street map option loads OpenStreetMap tiles with attribution; outlines remain available offline without tile requests",
+    "Bounded, resumable Garmin activity and wellness history import; the legacy numeric activity-cursor compatibility fix; explicit missing-data states",
+    "Native passphrase-encrypted portable recovery backups, separate readable exports, local encrypted storage",
+    "No new database reset, storage migration or Garmin credential change relative to rc.3",
+    "Saved data stays local; Garmin sync needs network access; selecting Street map reveals the viewed area to the tile provider",
+    "Stable publication does not establish physical-phone acceptance",
+    "Unverified on physical devices: upgrade/startup on the affected phone, background sync, locking, map gestures, document-provider delivery, cross-phone recovery; back up before installing",
+    "History import is bounded and resumable; the 365-day target is not proof that every requested record has arrived",
+    "Missing wellness observations remain missing; no new readiness score or matched-effort fitness claim is introduced",
+    "The release is the Android APK with the existing local desktop host; it does not publish an installable PWA or deploy a hosted connector"
+  ]
+}

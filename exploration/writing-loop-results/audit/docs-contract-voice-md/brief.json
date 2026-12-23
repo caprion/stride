@@ -1,0 +1,87 @@
+{
+  "reader": "A contributor or agent opening docs/contract/voice.md to check what the frozen voice contract requires before they touch a user-facing string, the catalogue, or the lint. They have the repository but have not read PLAN.md or docs/plan.html, and they skim headings, the type table and the first words of bullets.",
+  "task": "Audit the current text against this reader's questions and report findings: what a first screen cannot answer, which sentences run past 30 words, and where detail sits in the wrong place. The file is FROZEN (contract freeze, Slice 0) and docs/writing.md says frozen contracts are audited, never rewritten, so the skeleton below is the shape a reference reader needs, and any change travels with PLAN.md and docs/plan.html. Stage any working text under /tmp/stride-writing-loop/ and do not edit the tracked file.",
+  "posture": "reference \u2014 frozen contract, audit only",
+  "questions": [
+    "Is this contract still in force, and what do I have to do if I need to change a rule or a string?",
+    "What are the seven string types, and where is each one typed and linted?",
+    "Which words and constructions fail the build, and is there any exemption?",
+    "What does the lint enforce for each type \u2014 the direction set, the sample size, the statement hole, the option that must never name a vital?",
+    "What extra rules apply to the run update, the one place where a model writes the words?",
+    "Which old product lines does this replace, and what happens to words like \"easy\"?"
+  ],
+  "outline": [
+    {
+      "heading": "This contract is frozen \u2014 what a change has to travel with",
+      "purpose": "First screen: the FROZEN status, the Slice 0 freeze, that this is the machine-checkable half of the voice model in PLAN.md \u00a70 and docs/plan.html \u00a75.9, and that every user-facing string is typed in crates/stride-core/strings.json or frontend/src/i18n/catalogue.ts and linted by CI."
+    },
+    {
+      "heading": "The rule in one line: facts first, no judgements at all",
+      "purpose": "State the rule and the three things the app never does (never tells the athlete what to do, never scores them, never links an option to a vital), then the fixed order on Today ending in \"nothing draws a conclusion\"."
+    },
+    {
+      "heading": "The seven string types and where each one lives",
+      "purpose": "Keep the table as the reader's lookup: type, what it is with its example string, and the screens it appears on. Name the four registers and the three supporting types, and say that instruction is the run update's prompt and the one kind the app never shows."
+    },
+    {
+      "heading": "The closed direction set and the words the lint fails on",
+      "purpose": "Put the three direction words, the ban-list block and the Rest exemption on one screen, because both decide whether a string passes the build; leave the reason for each banned word behind a labelled section."
+    },
+    {
+      "heading": "What the lint enforces for each type",
+      "purpose": "One rule per type, each leading with the check: direction must contain a closed-set word, pattern must carry its sample size n, a rendered statement may not carry a hole, an option must never reference a vital, and no conclusions, commands, verdicts or shame."
+    },
+    {
+      "heading": "The run update: where a model writes the words",
+      "purpose": "The update's own five direction words, the fixed signs table the model may only repeat, laps that are not kilometres, and the payload that carries no title \u2014 each with the defect it exists to catch."
+    }
+  ],
+  "keepInMain": [
+    "The contract is FROZEN and part of the contract freeze (Slice 0); it is the machine-checkable half of the voice model in PLAN.md \u00a70 and docs/plan.html \u00a75.9, and a change travels with those files.",
+    "Every user-facing string is typed in the core or frontend catalogue, and CI lints both: crates/stride-core/strings.json and frontend/src/i18n/catalogue.ts.",
+    "The rule in one line: facts first, no judgements at all \u2014 the vitals, the direction each moved, and the plan's options.",
+    "The three things the app never does: it never tells the athlete what to do, never scores them, and never links an option to a vital.",
+    "The seven type names: vital, direction, option, pattern, statement, status, instruction.",
+    "The closed direction set \u2014 better than usual \u00b7 about usual \u00b7 could be better \u2014 and that it may not be extended.",
+    "The lint fails the build on the ban list, so a banned word is a build failure, not a style preference."
+  ],
+  "moveToDetail": [
+    "Why each banned word is on the list (good, red, readiness score, not recovered / you are ready) and the note that rest is banned as a command only, never as the noun.",
+    "The band a direction word is measured against, and where it is defined: core-contract.md \u00a74, median of the last 30 nights, band = median \u00b1 1.5 \u00d7 MAD.",
+    "The Rest summary line's exemption and why it is a pure function of the three vitals' counts.",
+    "The full per-type lint rules with their example strings and rationale (the arithmetic and travel tails, the sample size and the three comparable days, the statement hole, the option that may not name a vital).",
+    "The run update's own register in full: its five direction words and the catalogue key, the four signs with what each one means, laps versus kilometres, and the missing title.",
+    "The fixed order of sections on Today.",
+    "The old-product-to-v2 replacement table, and the note that \"easy\" and \"very easy\" survive as the plan's vocabulary."
+  ],
+  "lengthBudgetWords": 750,
+  "doNotLose": [
+    "FROZEN; part of the contract freeze (Slice 0); the machine-checkable half of the voice model in PLAN.md \u00a70 and docs/plan.html \u00a75.9.",
+    "Every user-facing string is typed in the core or frontend catalogue; the core exports strings and shared rules as crates/stride-core/strings.json; the frontend catalogue is frontend/src/i18n/catalogue.ts; CI lints both.",
+    "The rule in one line: facts first, no judgements at all \u2014 the vitals, the direction each moved, and the plan's options. The app never tells the athlete what to do, never scores them, and never links an option to a vital.",
+    "Seven string types: the four registers vital, direction, option, pattern, plus the three supporting types statement, status, instruction. instruction is the product's instruction to a model \u2014 the run update's prompt, and nothing else.",
+    "Type table rows and their example strings and screens: vital \u2014 label \u00b7 value \u00b7 unit, \"Sleep \u2014 6 h 10 m\", Today and Body; direction \u2014 a word from the closed set beside muted arithmetic and travel, \"could be better \u00b7 1 h 10 m less than your usual \u00b7 3rd night down\", Today and Body; option \u2014 a session or alternative from the plan, listed unranked, never conditioned on the vitals, Today; statement \u2014 \"2.4 km more than the 10 km target\", \"fitter than 8 weeks ago\", \"Same distance, 3 weeks apart\", Today, Progress, Compare; pattern \u2014 what usually happened, always with its sample size, Body only (never Today, never next to a suggestion); status \u2014 \"last synced 2 days ago\", \"not enough data for a comparison yet\", anywhere; instruction \u2014 the run update.",
+    "The instruction strings are the one kind the app never shows: they are sent to a model, they are the product's words, and like every other kind they are checked for the banned words, because a prompt that names a banned word would teach the model to use one.",
+    "Order on Today is fixed: vitals (with the Rest summary) \u2192 the plan's sessions \u2192 the other options \u2192 the last run. Nothing draws a conclusion.",
+    "The closed direction set: better than usual \u00b7 about usual \u00b7 could be better. A direction string must come from this set and may not be extended.",
+    "The band is defined in core-contract.md \u00a74: median of the last 30 nights, band = median \u00b1 1.5 \u00d7 MAD.",
+    "The Rest summary line on Today: \"Rest \u2014 could be better \u00b7 2 of 3 signals below your usual\" \u2014 a count + direction, a pure function of the three vitals' counts, never an editorial judgement.",
+    "The ban list, word for word: should, must, take the day, rest day, rest up, rest today, go easy, missed, bad, poor, fail, behind, good, keep it easy, ready to, recommended, better to, need to, red, readiness score, not recovered, you are ready, you are not ready.",
+    "The reasons: good because the plan lists it as a verdict (\"no good/bad\"); red because nothing may be coloured as a problem; readiness score because there is no score; not recovered / you are ready because they are conclusions the app does not draw.",
+    "rest is banned as a command (rest day, rest up, rest today), never as the noun; the Rest summary label on Today is the name of the row, not an instruction, and is exempt.",
+    "direction rule: must contain a word from the closed set and nothing else in its place; the arithmetic (\"14 below your usual\") and travel (\"3rd night down\", \"steady\") are descriptive tails, never verdicts.",
+    "pattern rule: must carry its sample size n (\"the 5 other times \u2026\"); never emitted from fewer than three comparable days (two is \"twice so far\", not a pattern).",
+    "statement rule: a factual sentence about a comparison; the ban list applies like to every other kind; it must not be a directive; a rendered statement may not carry a hole because the values it compares are already in the sentence and a template hole is where a second implementation grows back; unlike an option, a statement may name a vital, because a choice is not a fact and this is a fact.",
+    "option rule: must never reference a vital; \"because your sleep was low\" is the banned link; options are unranked, with no \"recommended\" chip and no highlighted choice.",
+    "no conclusions: the app never combines the vitals into a verdict (\"you are not recovered\", \"you are ready\"); it reports each vital's direction and the athlete reads the combination.",
+    "no commands, no verdicts, no shame: no imperative addressed to the athlete, no \"good/bad\", no red, no \"should have\".",
+    "The run update's direction words are a different set from the closed one, because the closed set is a vital's vocabulary and a run update is about a run: faster, slower, higher, lower, held. They are the app's words (update.direction.* in the catalogue) and may not be extended.",
+    "The signs are the app's and are fixed; the model may only repeat them: pace drift \u2014 second half minus first half, negative is a faster second half; heart rate drift \u2014 second half minus first half, in beats per minute; cadence drift \u2014 the change in the mean cadence, in percent; aerobic decoupling \u2014 the heart rate's rise against the pace's, a rise is a decoupling. A model that reverses a sign is the defect this register exists to catch.",
+    "A lap is not a kilometre: the payload's laps are numbered from one and count the laps the watch recorded, not a distance marker; the payload says \"lap 4\", never a bare \"4\"; a fragment (a lap under three hundred metres) is left out of the payload altogether, because a model that is shown one narrates it.",
+    "The payload carries no title: the run's title is the athlete's own words, and a title like \"Easy Run\" is a word the ban list does not want in the model's prose, so a model cannot quote what it was never given.",
+    "The replacement table: \"Take the day, or make it very easy.\" \u2192 \"Rest \u2014 could be better \u00b7 2 of 3 signals below your usual\" and the plan's options, unlinked; \"Keep it easy today.\" \u2192 \"Sleep \u2014 6 h 10 m \u00b7 could be better \u00b7 1 h 10 m less than your usual\"; \"You missed Tuesday's 10 km.\" \u2192 \"Tuesday \u2014 10 km planned \u00b7 not done\"; Readiness 63/100 \u2192 no score exists.",
+    "\"easy\" and \"very easy\" survive as the plan's vocabulary (session types), never as commands and never linked to the vitals.",
+    "User-visible behaviour a reader must not lose: no score exists anywhere in the app; nothing on screen tells the athlete what to do; options are listed unranked with no chip; the app reports each vital's direction and never combines them.",
+    "The audit findings the mechanical check already reports on this file, to be confirmed rather than silently fixed: one 45-word sentence, two uses of \"the athlete\", nine uses of \"own\" (python3 scripts/check_prose.py --strict --audience user docs/contract/voice.md)."
+  ]
+}

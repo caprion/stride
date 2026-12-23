@@ -8,6 +8,29 @@ Verified against the tree at `5475642` (branch `feat/strava-connector`).
 Every claim about what the rig holds today was read out of the code or the
 schema, not assumed.
 
+## Read this first: what is built and what is proposed
+
+The page is a proposal, and four of its parts have already landed. The split
+is this:
+
+| Part | State | Where |
+|---|---|---|
+| The classifier vocabulary (four roles, eight rules, what a decision carries) | **Written and working in the lab**; the port into the rig is **not built** | `stride-mvp/src/core/classify.ts`; contract `stride-mvp/docs/classifier-semantics.md`; golden cases `stride-mvp/test/semantics.test.ts`; port target `crates/stride-core/src/classify.rs` |
+| The measure engine and the steady rule | **Built (2026-12-16)** | `crates/stride-core/src/measure.rs`, `crates/stride-core/src/steady.rs`, route `/measures/{measure}` |
+| The compression reading | **Built (2026-12-16)** — a **statement**, not a measure | `crates/stride-core/src/compression.rs`, route `/insights/compression` |
+| The plan week reading the kind of run that happened against the kind prescribed | **Built** — a statement, not a mark | `plan_week.rs` reads the kind at the time of the question |
+| Third-party plan import: column names matched by shape, kind read from prose by a stated rule, distance from the file's own column, the week's long run found, the block shifted onto the athlete's calendar | **Partly done (2026-12-16)** | the importer |
+| Third-party plan import: the rep shape and strength slots as data, the anchor resolved for the athlete | **Built (2026-12-16)** | `plan::SessionShape`, `plan::StrengthSlot`; store **schema version 9** is this shape |
+| The per-run facts cache | **Not built** — the real cost of this layer, and the thing that blocks every long-range measure | see "What has to be built" |
+| `classify.rs`, the quarter split, the measure component and its surfaces, the measures table below | **Proposed** | see "The order" |
+
+Two things follow. The vocabulary you would build on is not a sketch: it is a
+working classifier in the lab with a written contract and one synthetic run
+per rule, and the promotion rule is that a rule that stops moving is **ported,
+not copied**. And the measure engine already answers one measure — the steady
+one — so what remains is the vocabulary port, the facts cache, the route's
+measures, and the surfaces.
+
 ## Why this document exists
 
 A set of reference products — RunStrong's training analytics, a race-debrief
@@ -31,54 +54,13 @@ them, each one is a new core module, a new route, a new page and a new set
 of typed strings — which is why the rig has thirty surfaces and not a
 generalisation.
 
-## What the rig holds today
-
-Measured, not assumed. The `activities` row carries: `source`, `external_id`,
-`name`, `sport_type`, `start_time`, `local_date`, `distance_m`,
-`moving_time_s`, `elapsed_time_s`, `elevation_gain_m`, `avg_hr`, `max_hr`,
-`fit_blob` (the source of truth, byte for byte) and `fit_sha256`.
-
-Per run, **inside the FIT** and readable on demand: laps (index, distance,
-duration, average and maximum speed, average and maximum heart rate, average
-and maximum cadence, elevation gain and loss), samples (index, elapsed
-seconds, **kind** — run, walk or stand — cumulative distance, speed, stored
-and corrected cadence, heart rate, altitude), session-level `avg_cadence`,
-`max_cadence`, `calories` and `avg_speed`.
-
-Beside the runs: `wellness_daily` (sleep and its stages, `hrv_ms`,
-`resting_hr`, `stress_avg`) and `wellness_observations` (one row per day,
-source, field and item, with the day it was read and the day it was about).
-`activity_observations` holds the source's own facts about a run — the watch's
-zone minutes among them — one row per activity, source, field and item.
-Typed races live in `race_observations` with the athlete's race settings.
-The plan has its own vocabulary already: `plan_sessions.session_type` is
-`easy | tempo | long | interval | race | rest | strength | unclassified`,
-with a target distance and a pace band.
-
-Two costs shape everything below:
-
-- **The derived series are recomputed on read, never stored.** That is a
-  stated architectural rule, and `activity_samples` is the sanctioned
-  exception: a *cache* of what the FIT derives, prunable at any time, with
-  the file always able to re-derive it.
-- **The decode cache holds 64 runs** (`decode_cache_capacity`). A twelve-week
-  window is about sixty runs, so the existing windows fit. A ten-year chart
-  over two thousand runs does not: it would decode every file on every read
-  and the cache would never help.
-
-## The classifier vocabulary
+## What the classifier decides, and what a decision carries
 
 Every classifier is a pure function of **one run plus a context** — the window
 it is being judged in. That is not a detail; it is what makes "a faster run"
 and "a long run" mean anything.
 
-### The vocabulary is already written, in the lab
-
-The reference products use a kind vocabulary ("easy", "long run", "a faster
-run", "a race"), and the plan written earlier in this document proposed
-writing one. **It does not need writing: it exists**, in the lab
-(`stride-mvp`), as a working classifier — `src/core/classify.ts` — and it is
-the reference implementation of the vocabulary the product will read.
+### Four roles, eight rules, first match wins
 
 It has **four roles** — `easy`, `long`, `quality`, `race` — and **eight
 rules** tried in order, the first that matches deciding:
@@ -112,15 +94,10 @@ already:
   the measurement, the citation is the source of the band. A reader who
   disagrees with a role can see exactly which number produced it.
 
-The written contract is `stride-mvp/docs/classifier-semantics.md`, and its
-executable half is `stride-mvp/test/semantics.test.ts` — **one synthetic run
-per rule**, asserting the rule, the role and the evidence. Those cases are
-the fixtures the port is written against.
+### Two decisions the athlete has made
 
-### What the reference has that the vocabulary did not — and what the athlete decided
-
-Two decisions the athlete has made, carried into the lab first and then
-ported here. They are recorded here because the measure engine reads them.
+Both were carried into the lab first and then ported here, and the measure
+engine reads them.
 
 #### 1. A faster run — a reading, not a fifth role
 
@@ -211,7 +188,67 @@ already owns, applied to a division the athlete did not choose.
 Nothing to build; it is a per-run fact that the measure engine can aggregate
 over a window.
 
-## The measure engine
+### The kinds a measure groups by
+
+"Cadence by year, split by kind" needs a **kind**, and the kinds are
+**exclusive**: a run is one kind, and the order they are decided in is
+written down where the measure engine reads it —
+`stride_core::classify::KIND_ORDER`:
+
+> **race → long run → quality → faster run → easy**
+
+- a **race** is a race, whatever else it is;
+- a **long run** is a long run — a long run that is also faster than the
+  usual steady pace is a long run, and it still carries the reading;
+- a **quality** session is the hard work: it is neither an easy run nor a
+  faster easy run;
+- a **faster run** is an easy run that carried the reading;
+- the **rest are easy**.
+
+The rig's own `quality` role sits between the long run and the faster run
+because a hard session must not be counted as an easy run; the reference's
+kinds are exclusive too, and it has no quality role of its own. The kinds
+are computed at read time with the role, from the same decision — never
+stored.
+
+## Where the vocabulary lives, and how it gets into the rig
+
+The classifier is **not** written here first. It is written in the lab
+(`~/stride-mvp`, a small TypeScript app that holds the athlete's history and
+answers questions about it), and it is ported here when a rule stops moving.
+
+| | |
+|---|---|
+| the lab | `~/stride-mvp` — the reference implementation, on version control, with CI |
+| the contract | `stride-mvp/docs/classifier-semantics.md` — the rules in words, and the promotion rule |
+| the golden cases | `stride-mvp/test/semantics.test.ts` — one synthetic run per rule |
+| the product | `crates/stride-core/src/classify.rs` — the port, with those cases as its fixtures |
+
+The promotion rule: **a rule that stops moving is ported, not copied.** The
+port carries the golden cases, and the lab's copy is then frozen — it may
+still show the number, but it does not re-derive the rule.
+
+The lab earns this because a rule can be tried against a real history in an
+afternoon there, while a change here costs a day: the gate, the frozen
+contract, the voice lint and the corpus all run on every change.
+
+**And the product needs the vocabulary for a reason the lab cannot serve.**
+`plan_week.rs` marks a session **done if any run happened on that day** — the
+kind is never consulted. Prescribe a long run, run an easy five kilometres,
+and the rig says done. With the roles it can say what kind of run actually
+happened against what was prescribed, which is the rig's own Progress
+surface and the one place where the vocabulary pays for itself immediately.
+
+**That is built.** The plan's week reads the kind of the run that happened
+on each of its days and sets it against the kind the plan prescribed: the
+comparison sits beside the distance comparison, it is a **statement and not
+a mark** — the adherence stays a count — and the kind is read at the time of
+the question and never stored, because a role is a function of the run and
+of the week it sits in.
+
+## What a measure answers, and what it may not say
+
+### The engine
 
 **Built (2026-12-16).** `crates/stride-core/src/measure.rs` is the engine and
 `crates/stride-core/src/steady.rs` is the steady rule — the lab's own, ported.
@@ -238,7 +275,7 @@ the rig's `pattern` string type exists to state what usually happened *with
 its sample size*, and a mean over two runs and a mean over ninety are not the
 same fact.
 
-### The comparison, and the answer the lab already gives
+### The default comparison, and why
 
 The reference compares "these dates" against the previous equal span — the
 grey bars behind the coloured ones. The rig has the other comparison
@@ -283,30 +320,7 @@ already machine-checked:
   not a run with a heart rate of zero; it is a run that does not count
   towards that measure, and the answer says how many runs that was.
 
-### The kinds a measure groups by
-
-"Cadence by year, split by kind" needs a **kind**, and the kinds are
-**exclusive**: a run is one kind, and the order they are decided in is
-written down where the measure engine reads it —
-`stride_core::classify::KIND_ORDER`:
-
-> **race → long run → quality → faster run → easy**
-
-- a **race** is a race, whatever else it is;
-- a **long run** is a long run — a long run that is also faster than the
-  usual steady pace is a long run, and it still carries the reading;
-- a **quality** session is the hard work: it is neither an easy run nor a
-  faster easy run;
-- a **faster run** is an easy run that carried the reading;
-- the **rest are easy**.
-
-The rig's own `quality` role sits between the long run and the faster run
-because a hard session must not be counted as an easy run; the reference's
-kinds are exclusive too, and it has no quality role of its own. The kinds
-are computed at read time with the role, from the same decision — never
-stored.
-
-## The measures worth building, and what each needs
+### The measures worth building, and what each needs
 
 Every entry below is an instance of the engine, not a new module. The
 "needs" column is the honest part: what has to exist before the measure can
@@ -322,6 +336,41 @@ answer.
 | **Pace at your usual heart rate** | pace · runs whose average HR is within a tolerance of the window's median HR at that pace · mean | the (HR, pace) pairs per run — **the rig never converts pace↔HR today**, so this needs an explicit decision | open question |
 | **Race debrief** | finish, pace, evenness, quarters, HR, elevation · one run · — | assembling from the fingerprint, the pacing curve and the row | mostly ready; no score |
 | **The compression reading** | the VDOT drop and the per-race cost · typed races · — | `vo2.rs` and `training_paces.rs`, already the engine the sub-thread verified | **built** (2026-12-16) — `/insights/compression`: a **statement**, not a measure |
+
+## What the rig holds today
+
+Measured, not assumed. The `activities` row carries: `source`, `external_id`,
+`name`, `sport_type`, `start_time`, `local_date`, `distance_m`,
+`moving_time_s`, `elapsed_time_s`, `elevation_gain_m`, `avg_hr`, `max_hr`,
+`fit_blob` (the source of truth, byte for byte) and `fit_sha256`.
+
+Per run, **inside the FIT** and readable on demand: laps (index, distance,
+duration, average and maximum speed, average and maximum heart rate, average
+and maximum cadence, elevation gain and loss), samples (index, elapsed
+seconds, **kind** — run, walk or stand — cumulative distance, speed, stored
+and corrected cadence, heart rate, altitude), session-level `avg_cadence`,
+`max_cadence`, `calories` and `avg_speed`.
+
+Beside the runs: `wellness_daily` (sleep and its stages, `hrv_ms`,
+`resting_hr`, `stress_avg`) and `wellness_observations` (one row per day,
+source, field and item, with the day it was read and the day it was about).
+`activity_observations` holds the source's own facts about a run — the watch's
+zone minutes among them — one row per activity, source, field and item.
+Typed races live in `race_observations` with the athlete's race settings.
+The plan has its own vocabulary already: `plan_sessions.session_type` is
+`easy | tempo | long | interval | race | rest | strength | unclassified`,
+with a target distance and a pace band.
+
+Two costs shape everything below:
+
+- **The derived series are recomputed on read, never stored.** That is a
+  stated architectural rule, and `activity_samples` is the sanctioned
+  exception: a *cache* of what the FIT derives, prunable at any time, with
+  the file always able to re-derive it.
+- **The decode cache holds 64 runs** (`decode_cache_capacity`). A twelve-week
+  window is about sixty runs, so the existing windows fit. A ten-year chart
+  over two thousand runs does not: it would decode every file on every read
+  and the cache would never help.
 
 ## The surfaces
 
@@ -506,41 +555,6 @@ third-party plan gets the same treatment: the rig states what the plan asks
 for, and the athlete's own weeks beside it, and stops there. Whether a plan
 fits is the athlete's call — the rig does not score the fit, and a plan the
 athlete chose is not a prescription the rig invented.
-
-## Where the classifier lives
-
-The classifier is **not** written here first. It is written in the lab
-(`~/stride-mvp`, a small TypeScript app that holds the athlete's history and
-answers questions about it), and it is ported here when a rule stops moving.
-
-| | |
-|---|---|
-| the lab | `~/stride-mvp` — the reference implementation, on version control, with CI |
-| the contract | `stride-mvp/docs/classifier-semantics.md` — the rules in words, and the promotion rule |
-| the golden cases | `stride-mvp/test/semantics.test.ts` — one synthetic run per rule |
-| the product | `crates/stride-core/src/classify.rs` — the port, with those cases as its fixtures |
-
-The promotion rule: **a rule that stops moving is ported, not copied.** The
-port carries the golden cases, and the lab's copy is then frozen — it may
-still show the number, but it does not re-derive the rule.
-
-The lab earns this because a rule can be tried against a real history in an
-afternoon there, while a change here costs a day: the gate, the frozen
-contract, the voice lint and the corpus all run on every change.
-
-**And the product needs the vocabulary for a reason the lab cannot serve.**
-`plan_week.rs` marks a session **done if any run happened on that day** — the
-kind is never consulted. Prescribe a long run, run an easy five kilometres,
-and the rig says done. With the roles it can say what kind of run actually
-happened against what was prescribed, which is the rig's own Progress
-surface and the one place where the vocabulary pays for itself immediately.
-
-**That is built.** The plan's week reads the kind of the run that happened
-on each of its days and sets it against the kind the plan prescribed: the
-comparison sits beside the distance comparison, it is a **statement and not
-a mark** — the adherence stays a count — and the kind is read at the time of
-the question and never stored, because a role is a function of the run and
-of the week it sits in.
 
 ## What has to be built
 

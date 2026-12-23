@@ -1,0 +1,58 @@
+{
+  "doc": "CONTRIBUTING.md",
+  "reviews": [
+    {
+      "stage": "review",
+      "result": {
+        "verdict": "pass",
+        "readerAnswers": [
+          {
+            "question": "What can I contribute here, and what do I have to read before I start?",
+            "answer": "Yes, on the first screen: 'Issues are welcome; features are the maintainer's call (see SUPPORT.md)', then 'What you can contribute, and what to read first' lists PLAN.md (plan of record: scope, architecture, the ten slices, design rules), that its approved amendments supersede docs/plan.html, the current screenshot gallery at docs/media/README.md, and that a new screen or capability needs an explicit plan change. It also gives the two non-negotiable rules (one information architecture, and the voice) with the link to the voice rules."
+          },
+          {
+            "question": "How do I build this and run it on my machine?",
+            "answer": "Yes: 'Build it and run it' on the first screen gives one target directory per worktree and the commands cargo build --release, cargo run -p stride-desktop (serves the app on loopback), cargo test --workspace, with the phone and frontend build steps (sdkmanager, rustup target add, npm ci/build, gradlew assembleDebug) and the Android prerequisites (compatible JDK, cargo-ndk) one step away under 'Building the phone app', plus the shared-target failure explained under 'Why a shared target directory breaks your build'."
+          },
+          {
+            "question": "What will the checks run on my pull request, and what do I do when one fails?",
+            "answer": "Yes: 'What the checks run on your pull request' says bash scripts/gate.sh is the authoritative gate list locally and in CI and should be run before opening the pull request; that a pull request turning a gate off will not be merged; and 'If a gate is wrong, fix it with the code.' The gate table (cargo test + clippy, corpus integrity, secret scan, privacy scan) plus golden parity, the six-width responsive matrix, frontend types, voice, tests, scanner self-tests, repository history, and the CI cancellation/diff-scanner/signed-release rules are one labelled step away."
+          },
+          {
+            "question": "What am I never allowed to put in the tree \u2014 keys, real data, fixtures?",
+            "answer": "Yes, on the first screen under 'What must never go into the tree': synthetic fixtures; a live provider check needs explicitly supplied credentials, never a key copied into source, .env, tests, shell commands, logs or an agent transcript; public screenshots, recordings and bug reports must use synthetic data including invented HR, HRV and routes; do not add real data (route, name, note, device name); do not edit an expectation to make a test pass; do not delete a fixture; the privacy scan fails the build on anything resembling real personal data."
+          },
+          {
+            "question": "What does my commit and pull request description have to say?",
+            "answer": "Yes: 'Open the pull request' on the first screen \u2014 one slice or one coherent change per pull request, do not mix a refactor with a behaviour change, say what changed and why and reference the slice or the screen spec, say so explicitly if it changes a number, a string, a route shape or the schema (the four frozen contracts), and keep the diff reviewable with no drive-by reformatting."
+          },
+          {
+            "question": "What style rules apply to my code and to any document I write?",
+            "answer": "Partly on the first screen, fully one step away: the first screen links 'Code: Code style' and 'Documents: Writing docs that people read'. The detail sections give cargo fmt, the workspace clippy denial of unwrap/expect/panic with CI -D warnings enforcing it, the workspace lint table may not be overridden, the single sanctioned module-level allow for test code, unsafe forbidden outside the FFI crate, stride-core pure (no I/O, clock, randomness; time injected), parameterised queries with no string-built SQL, comments explain why; and for documents the docs/writing.md rules, the writing loop (.bb/workflows/writing-loop.js: brief, draft, cut, cross-family review), the staging path, and check_prose.py --strict --audience user for small edits."
+          }
+        ],
+        "blocking": [],
+        "nonBlocking": [
+          {
+            "quote": "If a gate is wrong, fix it with the code.",
+            "issue": "The original says 'If a gate is wrong, fix the gate and the code together.' The rewrite is slightly ambiguous about whether the gate itself may also need changing; consider 'fix the gate and the code together'."
+          },
+          {
+            "quote": "Use synthetic fixtures.",
+            "issue": "The original scoped this to 'Use synthetic fixtures for normal development', which leaves room for a live provider check with supplied credentials. The rewrite states it unconditionally; the following sentence about live provider checks still makes the intent clear, so this is a nuance rather than a lost rule."
+          },
+          {
+            "quote": "- Say so explicitly if it changes a number, a string, a route shape or the schema. Those are the four frozen contracts.",
+            "issue": "Bullet runs 22 words here and the file's longest bullet is 36 words ('Every gate, and what it protects' rows aside); docs/writing.md asks for bullets that fit two phone lines, so a few bullets could be split. Not a fact loss."
+          },
+          {
+            "quote": "## What the checks run on your pull request",
+            "issue": "The reader question asks what to do when a check fails, but the rewrite (like the original) never states plainly that a failing gate means fixing the code and re-running scripts/gate.sh; adding one clause would close the gap. Suggestion only \u2014 the original did not say it."
+          }
+        ],
+        "factIssues": [],
+        "lostContent": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "doc": "docs/checkpoint.md",
+  "reviews": [
+    {
+      "stage": "review",
+      "result": {
+        "blocking": [
+          {
+            "issue": "The reference table is a full duplicate of the main-text list, so the same content appears twice in the note. Every row restates a bullet or a \"what the answer does carry\" line, with the same example strings ('3 of 5 sessions done, so 60 %', 'so hold the volume and drop one repetition', '38.4 km against the plan's 42 km', 'the easy days ran 6 s/km faster than the fortnight before', 'all green: progress as written') appearing in both places, and the 'why' column repeats the bullet wording verbatim ('a verdict: the voice contract bans `good` and every other verdict'). The same 'which branch' claim is also stated twice: 'The app never says which branch of the rule the week falls in.' and, under 'The absences:', 'the rig does not say which branch they select.' Rule 15 and the checklist ask for a 30% cut, and duplication across two sections is a hard failure here. Fix: keep one of the two (the main-text bullets, which answer the reader's first question in the first screen) and either drop the table or reduce it to the rows the bullets do not cover, and delete the second statement of the branch claim.",
+            "quote": "- **No verdict.** The voice contract bans `good` and every other verdict.\n...\n| \"the week was a good week\" | **never** | a verdict: the voice contract bans `good` and every other verdict |\n| \"3 of 5 sessions done, so 60 %\" | **never** | a score: the counts are `done`, `planned` and `not_done`, and no percentage |\n| \"you missed Thursday\" | **never** | `missed` is banned, and the status is `not_done` \u2014 a fact |\n| \"so hold the volume and drop one repetition\" | **never** | the app does not draw the conclusion: the athlete maps the facts onto the rule |"
+          }
+        ],
+        "factIssues": [
+          "\"The checkpoint carries five readings: `week`, `steady`, `load`, `vitals` and `stimulus`\" \u2014 the count is right for the route (crates/stride-api/src/routes/checkpoint.rs emits lenses week, steady, load, vitals, stimulus) but crates/stride-core/src/checkpoint.rs documents the Evidence lens as \"`week`, `steady`, `stimulus`, `load`, `vitals` or `judgement`\". The original never stated a count, so the new claim is slightly narrower than the model; worth noting that `judgement` is a lens the model allows but the route does not emit."
+        ],
+        "lostContent": [
+          "The original named the second week-role rule by its name: 'the recovery week (which of the plan's weeks is a recovery week) and the taper (which of them it comes down in)'. The cut keeps 'taper' in the rules list but replaces the second name in the week-role sentence with 'which one the plan comes down in'. The meaning survives, but a reader searching for 'taper' finds it once, not twice.",
+          "The original's \u00a76 bullet '**No invented input.** Soreness, sleep quality and motivation are the athlete's own words in their own decision.' was folded into \u00a72; the named bullet is gone, though the content ('The athlete's answers to the checklist (soreness, sleep quality, motivation) are not a new input') survives.",
+          "The original's framing line 'This document is written for the rig' is replaced by 'Every claim below is a claim about what the code does'. Deliberate reorientation to the new reader, not a fact loss."
+        ],
+        "nonBlocking": [
+          {
+            "issue": "'the athlete' appears 9 times, so `check_prose.py --strict --audience user` fails on this draft. writing.md allows internal vocabulary in an internal design note, and the original used it 11 times, so this is not a regression; it only matters if the note is ever read as user-facing text.",
+            "quote": "The rig states the facts, the plan states its rule, and the athlete decides."
+          },
+          {
+            "issue": "The reader's question names 'POST /checkpoint/amendment', but neither the original nor the cut names the HTTP method; the doc says only '/checkpoint/amendment' and 'the two routes'. Naming GET /checkpoint and POST /checkpoint/amendment (both confirmed in crates/stride-api/src/router.rs) would remove the guesswork for an implementer.",
+            "quote": "`/checkpoint` reads the week that ended against the plan. `/checkpoint/amendment` changes the future sessions of the active block."
+          },
+          {
+            "issue": "The files table maps topic to file, but the reader's question is 'which files do I touch to change any of this'. A short action-to-file line (route change \u2192 crates/stride-api/src/routes/checkpoint.rs; rule check \u2192 crates/stride-core/src/amendment.rs) would answer it directly; the table is one step away but reads as a glossary.",
+            "quote": "| `crates/stride-api/src/routes/checkpoint.rs` | the two routes |"
+          },
+          {
+            "issue": "Carried over from the original, but the checklist discourages a 'not X' opener. The sentence works as a contrast, so this is a style note only.",
+            "quote": "It is not a report card, and the difference is not a matter of tone:"
+          }
+        ],
+        "readerAnswers": [
+          {
+            "answer": "The checkpoint answers one question: how the week that ended sits against the plan \u2014 the week's sessions and what happened on them, the readings the week carries, the plan's rule, and the athlete's decision. It must never state a verdict (the voice contract bans `good` and every other verdict), a score or percentage (the counts are `done`, `planned`, `not_done`), the word `missed` (the status is `not_done`, a fact), or advice ('so hold the volume and drop one repetition'). It also never says which branch of the rule the week falls in. What it does carry: totals like for like ('38.4 km against the plan's 42 km'), readings with their sample size ('the easy days ran 6 s/km faster than the fortnight before'), and the plan's notes quoted line by line ('all green: progress as written').",
+            "question": "What does /checkpoint answer, and what must it never say (verdict, score, percentage, `missed`, advice)?"
+          },
+          {
+            "answer": "The rule lives in the plan's notes, not in code: 'The decision rule is the athlete's, not the app's'. It is not in the string catalogue and not in a rule engine \u2014 the rig quotes the plan's own words (all green \u2192 progress; one amber \u2192 hold the volume and drop a repetition; two ambers or any red \u2192 swap the next hard session and cut the following week by 20\u201325 %; illness or sharp pain \u2192 stop). The notes are the same words that carry the weekly checklist; the athlete's answers (soreness, sleep quality, motivation) are not a new input and no schema is stored for them. If the plan carries no notes there is no rule to quote: the answer says so in `missing` and does not fall back on a rule of the app's.",
+            "question": "Where does the decision rule live - in code, or in the plan's notes - and what happens when the plan carries no notes?"
+          },
+          {
+            "answer": "Five readings, each a number with its sample: `week` (the week's distance against the plan's; sample = the week's sessions), `steady` (median easy pace and heart rate over the fortnight up to the day, against the fortnight before; sample = the comparable days it was read from, plus the measure's reason when it has one), `load` (the week's training load; sample = the days it was read from), `vitals` (the week's sleep, HRV and resting heart rate; sample = the nights they were read from), `stimulus` (the watch's minutes in each of its five zones; sample = the runs they came from). When a reading cannot be computed the rig names it in `missing` with its reason and never approximates it: the first repetition against the last is the watch's own, it comes from the workout steps in the run's file, and no file the rig holds carries them; it becomes computable when the watch records structured workouts.",
+            "question": "What readings does a checkpoint carry, what sample does each one name, and what does the answer say when a reading cannot be computed?"
+          },
+          {
+            "answer": "It writes the future sessions of the active block in place \u2014 their kind, their words, their target and their shape \u2014 held against the book's rules. It refuses two things: a change to a day that has passed ('the day is a fact, and the plan does not rewrite facts') and a session moving to another day ('a session that moves is a different session, and the rig does not invent one'). The alternative still works: a re-import of a regenerated file archives the block it replaces, while the in-place write does not archive.",
+            "question": "What does POST /checkpoint/amendment write, what does it refuse, and what is the alternative path (re-import) that still works?"
+          },
+          {
+            "answer": "The rules come from `crates/stride-core/src/method_rules.json` (the recovery week, the progression, the taper, the VO\u2082max workout and the quality budget); the plan maker reads the same file, so plan and app cannot disagree about the book. The check is a difference of two readings of the block \u2014 before the change and after it \u2014 compared week by week: a rule broken where it was not broken before is the amendment's doing and stops the write; a rule the block already broke is the block's own and is reported beside them. The week after matters too: cutting a week can leave the following week growing by more than the book allows, and that finding is the amendment's, because the change made it.",
+            "question": "How is an amendment held to the method's rules - what is compared with what, and what stops the write?"
+          },
+          {
+            "answer": "A rule that cannot be read is named in `unread` rather than guessed. Two of the book's rules are about the plan's weeks \u2014 which one is a recovery week, and which one the plan comes down in \u2014 and the plan file carries that as the week's role (a `Week phase` column, or a session's `week_phase`), with the schema moving to version 10 to hold it; a block that carries no roles says so in `unread`. The files to touch: `crates/stride-core/src/checkpoint.rs` (state, week, rule, evidence, decision, missing), `crates/stride-core/src/amendment.rs` (the change, the block's weeks, the rule check, the refusals), `crates/stride-api/src/routes/checkpoint.rs` (the two routes), `crates/stride-core/src/plan_week.rs` (`totals_of_block`), `crates/stride-store/src/schema.rs` (version 10: `plan_sessions.week_phase`), `crates/stride-store/src/repos/notes.rs` (the `amendment` kind), `crates/stride-store/src/repos/plan.rs` (`amend_plan_session`), `crates/stride-api/src/planfile.rs` (the plan file's notes and week roles) and `crates/stride-api/src/routes/plan.rs` (the import writes them).",
+            "question": "What happens when one of the book's rules cannot be read from the block, and which files do I touch to change any of this?"
+          }
+        ],
+        "verdict": "revise"
+      }
+    },
+    {
+      "stage": "re-review",
+      "result": {
+        "blocking": [],
+        "factIssues": [],
+        "lostContent": [],
+        "nonBlocking": [
+          {
+            "issue": "This sentence from the original is dropped: \"The rig is the athlete's own: the decision is the athlete's words, and the note is their own record of it.\" Its meaning survives in the draft's \"the rig has one writer, the athlete. No model writes any of it.\", so nothing the reader needs is lost.",
+            "quote": "The rig is the athlete's own: the decision is the athlete's words, and the note is their own record of it."
+          },
+          {
+            "issue": "The original's closing list (\"What is not here\": no score/grade/verdict, no advice, no conclusion from the readings, no invented input) is merged into the first section rather than kept as its own section. Every item survives in the draft's bullets and in \"The absences:\", but a reader skimming for prohibitions now has to read the bullets rather than one compact list.",
+            "quote": "What is not here"
+          },
+          {
+            "issue": "\"The absences:\" is a dangling bold lead followed by prose rather than a bullet, and it partly restates the two bullets immediately above it (\"No score, no percentage.\" and \"No advice.\"). Folding it into the bullet list would remove the echo.",
+            "quote": "The absences: no grade \u2014 a check says where a number sits, and the checkpoint says what is there. The steady reading and the load sit beside the rule."
+          },
+          {
+            "issue": "check_prose.py reports eight hits for \"the athlete\". For this design note the reader is an engineer or agent with the repo, so internal vocabulary is allowed and the original used it more heavily (eleven hits, plus 25 \"own\" hits); the draft is already cleaner than the original on both counts. Worth keeping in mind only if this note is ever shown to an end user.",
+            "quote": "the athlete"
+          },
+          {
+            "issue": "The full route-to-file map (nine files, including `crates/stride-store/src/schema.rs` version 10, `crates/stride-store/src/repos/notes.rs` and `crates/stride-store/src/repos/plan.rs`) sits in the reference section at the bottom, reachable through the \"The file map is in *The files*, below.\" pointer. The reader question \"which files do I touch\" is answerable, but only after the labelled step.",
+            "quote": "The file map is in *The files*, below."
+          }
+        ],
+        "readerAnswers": [
+          {
+            "answer": "It holds the week's sessions and what happened on them, the readings the week carries, the plan's rule, and the athlete's decision. It never says: a verdict (the voice contract bans `good` and every other verdict); a score or percentage (the counts are `done`, `planned`, `not_done`); `missed` (the status is `not_done`, a fact); or advice (\"So hold the volume and drop one repetition\" never appears). It also never says which branch of the rule the week falls in. What it does carry: like-for-like totals (\"38.4 km against the plan's 42 km\", the days that have passed on both sides), readings with their sample size (\"the easy days ran 6 s/km faster than the fortnight before\"), and the plan's notes quoted line by line (\"all green: progress as written\").",
+            "question": "What does /checkpoint answer, and what must it never say (verdict, score, percentage, `missed`, advice)?"
+          },
+          {
+            "answer": "The rule lives in the plan's notes \u2014 the words the athlete wrote with the plan \u2014 and the checkpoint quotes them; it is not in the string catalogue and not in a rule engine. The rule itself: all green \u2192 progress; one amber \u2192 hold the volume and drop a repetition; two ambers or any red \u2192 swap the next hard session and cut the following week by 20\u201325 %; illness or sharp pain \u2192 stop. The notes are the same words that carry the weekly checklist; the athlete's answers to it (soreness, sleep quality, motivation) are not a new input and no schema is stored for them. A plan that carries no notes has no rule to quote: the answer says so in `missing` and does not fall back on a rule of the app's.",
+            "question": "Where does the decision rule live - in code, or in the plan's notes - and what happens when the plan carries no notes?"
+          },
+          {
+            "answer": "Five: `week` (the week's distance against the plan's; sample = the week's sessions), `steady` (the median easy pace and heart rate over the fortnight up to the day, against the fortnight before; sample = the comparable days it was read from, plus the measure's reason when it has one), `load` (the week's training load; sample = the days the load was read from), `vitals` (the week's sleep, HRV and resting heart rate; sample = the nights they were read from), `stimulus` (the watch's minutes in each of its five zones; sample = the runs they came from). When a reading cannot be computed it is named in `missing` with its reason, never approximated: the repetition decay (first repetition against the last) comes from the workout steps in the run's file, which no file the rig holds carries, and becomes computable only when the watch records structured workouts.",
+            "question": "What readings does a checkpoint carry, what sample does each one name, and what does the answer say when a reading cannot be computed?"
+          },
+          {
+            "answer": "POST /checkpoint/amendment writes the future sessions of the active block in place \u2014 their kind, their words, their target and their shape. It refuses a change to a day that has passed (the day is a fact; the plan does not rewrite facts) and a session moving to another day (a session that moves is a different session; the rig does not invent one). The alternative still works: a re-import of a regenerated file archives the block it replaces; the in-place write does not archive.",
+            "question": "What does POST /checkpoint/amendment write, what does it refuse, and what is the alternative path (re-import) that still works?"
+          },
+          {
+            "answer": "The rules come from `crates/stride-core/src/method_rules.json` (recovery week, progression, taper, VO\u2082max workout, quality budget); the plan maker reads the same file, so the plan and the app cannot disagree about what the book says. The check is a difference of two readings of the block \u2014 before the change and after it \u2014 compared week by week: a rule broken where it was not broken before is the amendment's doing and stops the write; a rule the block already broke is reported beside it as the block's. The week after matters too, because cutting a week can leave the following week growing by more than the book allows \u2014 that finding also belongs to the amendment. A rule that cannot be read from the block is named in `unread` rather than guessed (see below).",
+            "question": "How is an amendment held to the method's rules - what is compared with what, and what stops the write?"
+          },
+          {
+            "answer": "Two of the book's rules depend on the plan's weeks: which week is a recovery week and which week the plan comes down in (the taper). The plan file carries that as the week's role \u2014 a `Week phase` column, or a session's `week_phase` \u2014 and the schema moves to version 10 to hold it. A block that carries no roles is a block that does not say: the rule is named in `unread`, not guessed, and such a block is read by the cut instead (a week whose volume fell by more than the book's growth threshold); the progression's base is otherwise the last week before it that was neither a recovery week nor a taper week. Files to touch: `crates/stride-core/src/checkpoint.rs` (the checkpoint's model: state, week, rule, evidence, decision, missing), `crates/stride-core/src/amendment.rs` (the change, the block's weeks, the rule check, the refusals), `crates/stride-core/src/plan_week.rs` (`totals_of_block`), `crates/stride-store/src/schema.rs` (version 10, `plan_sessions.week_phase`), `crates/stride-store/src/repos/notes.rs` (the `amendment` kind), `crates/stride-store/src/repos/plan.rs` (`amend_plan_session`), `crates/stride-api/src/routes/checkpoint.rs` (the two routes), `crates/stride-api/src/planfile.rs` (the plan file's notes and week roles), `crates/stride-api/src/routes/plan.rs` (the import writes them).",
+            "question": "What happens when one of the book's rules cannot be read from the block, and which files do I touch to change any of this?"
+          }
+        ],
+        "verdict": "pass"
+      }
+    }
+  ]
+}

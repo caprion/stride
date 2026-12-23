@@ -1,0 +1,87 @@
+{
+  "reader": "An agent or maintainer opening PLAN.md before changing this repository: someone who has the repo but has not read the plan, and who needs to know which statements are in force, what a change must carry, and what they are not allowed to do. Internal vocabulary is allowed (plan of record, amendments, notes, the core, the rig, the contract).",
+  "task": "Rewrite PLAN.md (41,123 words, 71 dated `###` sections plus \u00a70\u2013\u00a711) as a plan of record this reader can use in thirty seconds: what the file is, what is in force today, what a change to a frozen contract file must carry, which rules a change may not break, and what is still open \u2014 with the dated amendment record kept, indexed and recoverable rather than deleted.",
+  "posture": "plan of record",
+  "questions": [
+    "What is this file, and which parts of it are in force right now \u2014 approved amendments and notes, or proposals that were never approved?",
+    "What is the current state of the product: what version ships, what is implemented, and what acceptance is still open?",
+    "If I change a frozen contract file (docs/contract/*), what does this plan require me to do in the same change?",
+    "Which rules constrain the change I am about to make \u2014 the voice, the dated facts, one plan and one threshold in force, what is typed and never synced, absence never a zero?",
+    "Where do I find the current route table, the schema version and the screen list \u2014 and what has been retired or superseded?",
+    "What am I explicitly not permitted to do on the strength of this document (publish, install, migrate, sync production data)?"
+  ],
+  "outline": [
+    {
+      "heading": "What this file is, and what is in force today",
+      "purpose": "First 50 words: the plan of record for Stride v2; the approved amendments govern current behaviour; proposals are not approved; the status line (v1.0.0 promoted from signed v0.12.0-rc.3 on 2026-11-05 with no feature changes) and the two acceptance gaps. Tells the reader how to read the three kinds of section (approved amendment, dated note travelling with a contract change, proposal) before they read anything else."
+    },
+    {
+      "heading": "Before you change a frozen contract file",
+      "purpose": "The rule the reader will hit first: a frozen file under docs/contract/ changes only with a plan note in the same change; the phone's bridge carries a copy of the route table and a route missing from it is a 404 on the phone; scripts/check-contract-greps.sh compares router and bridge; scripts/check-desktop-bundle.sh holds desktop/assets to the build of frontend/. Gives the reader the checklist, not the history."
+    },
+    {
+      "heading": "The rules a change may not break",
+      "purpose": "The short list a maintainer must hold: no verdict, score, grade or ranking and no 'missed'; a direction word from the closed set; a pattern always with its sample size; absence drawn, never a zero; one plan and one threshold and one heart-rate declaration in force at a time; the athlete's own facts typed and never synced; paces worked out once at adoption from a dated copy; the cache holds the decode and nothing derived; every refusal carries the core's own reason."
+    },
+    {
+      "heading": "The product: five destinations, one core, two hosts",
+      "purpose": "\u00a71\u2013\u00a77 condensed to what a maintainer needs: Today \u00b7 Runs \u00b7 Progress \u00b7 Body \u00b7 Profile at every width with Compare and Plan week contextual; the crate graph and the engine contract; scope in and out; security and trust (Keystore, SQLCipher, loopback plus STRIDE_TRUSTED_NETWORKS); AGPL-3.0 and the CI gates in scripts/gate.sh."
+    },
+    {
+      "heading": "What changed, by date",
+      "purpose": "One clearly labelled section holding the dated notes and amendments, each keeping its title, its date, the frozen file it travels with, the routes or schema version it moved, and the files it touches \u2014 searchable by date and by title, and standing on its own without 'as described above'."
+    },
+    {
+      "heading": "What is still open, and what approval does not cover",
+      "purpose": "The honest boundary: physical-phone acceptance and complete provider history are open; no standalone PWA; the ledger's repeated-work row is a no value with the core's reason; the 80/20 base is a spec, not a second base; the block's phase is null for every plan file the rig reads; and approval is not permission to ship, publish, install, migrate or sync production data."
+    }
+  ],
+  "keepInMain": [
+    "The file is the plan of record; the approved amendments govern current behaviour, and everything marked 'Proposal, not approved' is the user's to give, not permission to ship, publish, install, migrate or sync production data.",
+    "Status (2026-11-05): v1.0.0 promotes the signed v0.12.0-rc.3 application to stable without feature changes; both hosts, Garmin sync, local history exploration, responsive screens and native recovery workflows are implemented; the vertical line and slice lists below are historical delivery records, not work still waiting to be wired.",
+    "Physical-phone acceptance and complete provider history remain open, and no standalone PWA is delivered by this release.",
+    "The contract freeze: a frozen file under docs/contract/ changes only with a plan note in the same change.",
+    "The phone's bridge carries a copy of the frozen route table, and a route the router serves that the copy does not name is a 404 on the phone; scripts/check-contract-greps.sh compares the two out of the code.",
+    "scripts/check-desktop-bundle.sh holds desktop/assets to the build of frontend/, so a rig can never carry an app one commit behind the source.",
+    "The voice rule: vitals, a direction word from a closed set, options unranked \u2014 no verdict, no score, no grade, no ranking, and the word 'missed' is not in the app; absence is drawn, never a zero.",
+    "The athlete's own facts (races, threshold, heart rates) are typed into the app and never synced; one plan, one threshold and one declaration are in force at a time.",
+    "How to read the file's three kinds of section and where the current route table, schema version and screen list live."
+  ],
+  "moveToDetail": [
+    "The dated notes and amendments in full \u2014 each keeps its title, date, the frozen file it travels with and the files it touches \u2014 under one labelled section, 'What changed, by date'.",
+    "The original wireframes preserved at docs/plan.html, and the current screenshots and demo at docs/media/README.md.",
+    "The original delivery slice tables in \u00a78 and the post-v0.9 slice table in \u00a711, kept as history with the statement that they are not the current backlog.",
+    "The full banned-word list, the closed direction set, the four registers and three supporting string types, and the worked Today example in \u00a70.",
+    "The per-route and per-table detail: what each /insights/*, /plan/*, /athlete/* and /measures/* answer carries, and each amendment's list of files it touches.",
+    "The full text of the approval \u2014 sixteen amendments, three corrections, the rules and refusals, the two open items and the marked retirements.",
+    "The exploration copies that the core's data files are verified against (exploration/pfitzinger-spine.md against crates/stride-core/src/method_rules.json) and the full classifier design in docs/classifiers-and-measures.md.",
+    "The per-amendment reasoning for why a rule exists (for example why the plan's sessions are stored and not derived), kept with the amendment rather than in the main text."
+  ],
+  "lengthBudgetWords": 3000,
+  "doNotLose": [
+    "Status line and dates: 'Status (2026-11-05): v1.0.0 promotes the signed v0.12.0-rc.3 application to stable without feature changes'; the product-reset amendments of 2026-11-04; the runner-first interaction refinement of 2026-11-05; and every dated heading in the file (2026-11-15 through 2026-12-21).",
+    "The approval boundary: approving the set approves the rules and the refusals, not a release \u2014 not permission to ship, publish, install, migrate or sync production data; 'Proposal, not approved' stays on every proposal; 'No publish, install or production-data pull is part of verification.'",
+    "The contract-freeze sentence: 'a frozen file changes only with a plan note in the same change', and the files it names \u2014 docs/contract/api-paths.md, docs/contract/schema.sql, docs/contract/voice.md, docs/contract/core-contract.md.",
+    "Every route named: /insights/rolling, /insights/paces, /insights/pacing-curve, /insights/threshold, /insights/stimulus, /plan/adopt (POST and GET), /plan/week, /plan/bases, /plan/import, /plan/block, /athlete/races, /athlete/threshold, /activities/{id}/fit, /activities/{id}/classification, /measures/{measure}, /fitness/zones, /fitness/trends, /health/daily, the five /auth/* routes, /rig, /rig/tools, and Garmin's /biometric-service/heartRateZones/v2.",
+    "The routes the app does not read, corrected: the app reads /plan/import and four of the five /auth/* routes, and reads neither /fitness/trends nor /health/daily; /athlete/races stays unread by the app because the race is typed on the rig's own page.",
+    "Every schema version move and table: 5 to 6 (race_observations, threshold_observations, activity_observations), 6 to 7 (adopted_plans, adopted_sessions), 7 to 8 (the declared heart rates), 8 to 9 (five shape columns on plan_sessions), 10 to 11 (the training_block column), and hr_zone_models; each bump in one transaction, and a database that already ran the version changes nothing.",
+    "Every file path named: crates/stride-core/src/{plan.rs, plan_week.rs, plan_block.rs, method_rules.rs, method_rules.json, training.rs, training.json, classify.rs, measure.rs, amendment.rs, norwegian.rs, strings.rs, strings.json}; crates/stride-api/src/{router.rs, dto.rs, zonemodel.rs, classify.rs, planfile.rs, routes/series.rs, routes/plan.rs, routes/classification.rs}; crates/stride-store/src/{schema.rs, model.rs, repos/plan.rs}; frontend/src/lib/types.ts, frontend/src/pages/PlanBlockPage.tsx, frontend/src/components/TrainingBlock.tsx, frontend/src/i18n/catalogue.ts; android/.../PhoneRoutes.kt; desktop/assets.",
+    "Every script and command: scripts/gate.sh, scripts/check-contract-greps.sh, scripts/check-desktop-bundle.sh, scripts/sync-desktop-bundle.sh, scripts/check_prose.py, STRIDE_TRUSTED_NETWORKS.",
+    "The history-import numbers: a 365-day lookback inclusive of today, extendable to 3650 days without resetting completed history; a foreground pull checks the latest 14 activity dates and up to 3 wellness dates; per-attempt bounds of 20 FIT download attempts, 14 historical wellness dates, 80 actual HTTP attempts, 32 MiB response-body bytes and 45 seconds; byte and elapsed-time limits stop the next request while a bounded in-flight response may exceed them; they are not wire-byte measurements.",
+    "The decode cache: routes/series.rs::decoded and decoded_uncached, keyed by the run's id and the file's SHA-256, decode_cache_capacity sixty-four by default, oldest thrown away when full, a re-imported file has a new digest, only the decode is cached and every derived series is recomputed on read; the ledger reads every run the window holds and more_runs means the store holds runs in the window the answer does not cover.",
+    "The day's four parts and their hours: morning 04:00, afternoon 12:00, evening 17:00, night 21:00 (was 06:00, 12:00, 17:00, 23:00); night wraps 21:00 to 04:00; the label carries the window rendered from the cut points; the calendar day does not move; the hours are read in the machine's own zone and the athlete may state their own offset in Settings \u203a Training.",
+    "The threshold band correction: the book states 10 to 15 seconds per mile slower than 10K race pace; the engine multiplied by the metres in a mile instead of dividing, so 10 s/mi became 16.1 s/km; the app printed 5:49\u20135:57 /km where the book's rule gives 5:39\u20135:42 /km; the capture now says 4:16\u20134:19 for the canonical athlete; the band's edges are 3.11 s/km apart and the shortest-distance branch is 6.21 s/km wide.",
+    "The declared heart rates: Garmin's published five-zone ladder of 50 %, 60 %, 70 %, 80 %, 90 %; both numbers gives resting + p \u00d7 (maximum \u2212 resting); a maximum alone gives p \u00d7 maximum; a resting rate alone gives no bands at all; each floor rounded to the nearest beat per minute, halves up; the bands are never stored; the citation is the Forerunner 245 Owner's Manual, 'About Heart Rate Zones' \u2192 'Heart Rate Zone Calculations'; the watch's zones and the declared bands are two dated facts, never mixed in one answer.",
+    "The closed lists: race labels 5K, 10K, 15K, 10-mile, half marathon, marathon; threshold sources the watch's zone model, a race, a field test, typed; heart-rate sources from my watch, from a test, from a doctor or a lab, from my training partner's watch, typed.",
+    "The voice contract: the four registers vital, direction, option, pattern and the three supporting types statement, status, instruction \u2014 seven in all, with docs/contract/voice.md the authority; the twenty-three banned words in crates/stride-core/src/strings.rs (BANNED_PHRASES) word for word, including good, keep it easy, red, readiness score, not recovered, you are ready, you are not ready; the closed direction set better than usual, about usual, could be better; a pattern string always carries its sample size; 'usual' is the median of the last 30 nights with band median \u00b1 1.5 \u00d7 MAD.",
+    "The corrections: five destinations, not four (Today \u00b7 Runs \u00b7 Progress \u00b7 Body \u00b7 Profile); seven string types, not five; the contract's twenty-three banned words, not sixteen; \u00a72's scope corrected in both directions.",
+    "The engine contract table and the architecture statements: core \u2190 ingest, core \u2190 store, api \u2192 {core, ingest, store}, a DAG with no cycles; one core, two hosts; FIT is the source of truth; views computed on read; the old Rust core is the oracle and Python is retired.",
+    "The responsive system: bands compact <600, medium 600\u20131023 (column capped 680 px), wide \u22651024 (content capped at 1240 px); container width, not viewport; tap targets \u226544 px; dvh not vh; the viewport matrix gate at 360\u00d7640, 390\u00d7844, 430\u00d7932, 768\u00d71024, 1024\u00d7768, 1280\u00d7800 on every PR.",
+    "Security and trust: the Garmin key in a non-exportable Keystore key in noBackupFilesDir, never in the WebView, the database or a log; the 24 h token is disposable and a 401 triggers exactly one re-exchange and one retry; SQLCipher with the key from the caller; desktop loopback always allowed, STRIDE_TRUSTED_NETWORKS for explicitly trusted CIDRs, everything else refused with a message naming the variable; no pairing codes, no QR, no device tokens.",
+    "Open-source posture: AGPL-3.0, public from day one, SECURITY.md, CONTRIBUTING.md, CODE_OF_CONDUCT.md, SUPPORT.md ('issues welcome, features are mine'); CI gates of cargo test and clippy (deny unwrap/expect/panic), corpus integrity by FIT SHA-256, secret scan, privacy scan; contents: read globally with secrets only in the release job.",
+    "User-visible behaviours that must survive: the distance comparison appears only when the gap exceeds 10%; Today leads with recorded weekly activity and only an imported or typed plan supplies sessions; a baseline is never a prescription and never yields 'not done'; an unrecognised session is unclassified; the mileage row is absent when the athlete ran in none of the last four weeks; an empty overlap is a no value with a reason in overlap_missing; the pace page's route is retired; a run with no heart rate carries no measurement.",
+    "The open items as stated: physical-phone acceptance and complete provider history; no standalone PWA; the ledger's repeated-work row needs a real workout file and the ingest does not yet decode the step-name field; the 80/20 base is a spec, not a second base (its cells are minutes, its threshold candidate is an LTHR); the block's phase is null for every plan file the rig reads today.",
+    "The ledger evidence: 105 runs from 25 November 2025 to 25 November 2026, of which the ledger answered for 64; the window example of 23 February to 13 May 2026 (eighty days) compared against 16 February to 6 May; the rolling window is the last N calendar weeks through today with the current week partial, compared against the same span seven days earlier, and window.days says how many days it holds.",
+    "The approval's own counts: sixteen amendments and three corrections, the retirements marked and not deleted, and the statement that everything above stays proposal, not approved, until the user says so."
+  ]
+}

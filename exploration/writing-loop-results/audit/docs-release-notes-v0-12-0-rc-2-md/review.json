@@ -1,0 +1,99 @@
+{
+  "doc": "docs/release-notes-v0.12.0-rc.2.md",
+  "review": {
+    "verdict": "revise",
+    "readerAnswers": [
+      {
+        "question": "What is this build, and does it replace the version I already run?",
+        "answer": "Partly, and only by inference. The first paragraph says it is a signed Android testing pre-release, that it 'can upgrade the previous installation', and that 'Stable remains v0.11.0'; the explicit 'does not replace the stable release' sentence sits in the last section, not the first fifty words. A reader can work out that stable is untouched and that installing this changes the app on their phone, but the note never says it in one plain sentence. The reader-facing identity is also abstract ('the existing app identity'); the repo's package is app.stride.running, and the debug variant carries a different application id, so 'the existing app identity' is not literally true for a debug install."
+      },
+      {
+        "question": "What do I have to do before I install it, and what must I not do?",
+        "answer": "Answered well, in the first paragraph: 'Back up important history before testing; do not uninstall the existing app to resolve an upgrade error, because uninstalling removes its local data.' That is the required action, the forbidden action, and the reason, and it lands inside the first fifty words. This is the strongest part of the note."
+      },
+      {
+        "question": "What will look different when I open the app?",
+        "answer": "Answered, but not where or how a reader expects. The only sentence that says what changes is 'The shared phone and desktop UI adopts a compact Azure/amber layout informed by the Stitch concepts, using recorded observations rather than the prototype's invented readings or capability claims.' \u2014 design-studio vocabulary a reader cannot decode. The substance is in 'What changed', where seven bullets cover Body, Runs, run detail and the map, Progress, Data & connection, error and retry states, and the sync cursor. Each bullet carries four to seven separate facts in one run-on paragraph, so the per-screen changes are not in scannable cards and the caveats are mixed in with the features."
+      },
+      {
+        "question": "Does anything change about where my data lives or who can see it?",
+        "answer": "Answered, in 'What remains unchanged': 'Storage, Garmin credentials and the Rust core stay on the phone. No cloud fitness-data store, PWA migration, new scoring model or Garmin future-workout access is introduced. Existing encrypted history and portable backup formats remain in place; no database reset or migration is required by these changes.' The one 'who can see it' fact \u2014 'Opening Street map reveals the viewed area to the tile provider' \u2014 is buried mid-bullet in the Runs section instead of sitting with the data-locality facts, and 'the Rust core' is banned internal vocabulary for a user-facing reader."
+      },
+      {
+        "question": "Which of the new numbers should I not read as more than they are?",
+        "answer": "Every relevant caveat is present, but scattered one per bullet across three sections: the stage bar 'is not a chronological sleep timeline, a quality score or a clinical assessment'; weekly pace/heart-rate medians 'do not establish a matched-effort fitness trend'; the sessions-per-week figure 'is rendered and explicitly scoped to weeks containing recorded sessions'; 'Elevation remains distance-based and separate'; 'No route-to-chart position matching is claimed'; 'an unavailable status check is not reported as disconnected'; 'Missing stages stay missing'; 'Historical coverage is not guaranteed complete'. A reader hunting for 'what should I not over-read?' has to read the whole note to assemble the list, and two of them are phrased as implementation facts ('is rendered and explicitly scoped to') rather than as reader warnings."
+      },
+      {
+        "question": "What has not been checked yet, and what does this build not promise?",
+        "answer": "Answered clearly in 'Phone checks still required': physical-phone startup after upgrade, background sync, map gestures, locking, document-provider delivery and cross-phone recovery 'require device acceptance'; 'The release checks do not substitute for those checks'; 'This build remains a pre-release and does not replace the stable release.' The non-promises (no cloud store, no PWA, no new scoring model, no Garmin future-workout access, no database reset) are in 'What remains unchanged'. One honest limit is misplaced inside a feature bullet \u2014 'This fixes a reproduced desktop startup/status failure, not a verified diagnosis of every phone startup issue.' \u2014 where a reader looking for limits will not find it."
+      }
+    ],
+    "blocking": [
+      {
+        "quote": "The shared phone and desktop UI adopts a compact Azure/amber layout informed by the Stitch concepts, using recorded observations rather than the prototype's invented readings or capability claims.",
+        "issue": "Internal jargon in a user-facing release note, and the sentence that is supposed to answer 'what will look different'. 'Stitch concepts' and 'the prototype's invented readings or capability claims' are design-studio vocabulary the reader has never met; writing.md bans internal vocabulary in release notes. The reader-facing fact behind it (the app uses real recorded values, and the layout is the compact Azure style) is stated in our language, not theirs."
+      },
+      {
+        "quote": "Storage, Garmin credentials and the Rust core stay on the phone.",
+        "issue": "'the Rust core' is a banned internal term for a user-facing reader (writing.md: '*the athlete*, *the core*, *the store*, *the surface*, *shape* and *lens* do not appear'). The reader's fact \u2014 your data stays on the phone \u2014 survives, but the wording breaks a hard rule."
+      },
+      {
+        "quote": "This signed Android testing pre-release keeps the existing app identity and signing certificate. It can upgrade the previous installation. Back up important history before testing; do not uninstall the existing app to resolve an upgrade error, because uninstalling removes its local data. Stable remains v0.11.0.",
+        "issue": "The first fifty words answer what this is and what the reader must do, but never say what changes for the reader; the only 'what changes' sentence starts at word 46 and is the Stitch sentence above. writing.md rule 2 requires the first 50 words to say what this is, what changes for me, and what do I do, and the reader's third question (what will look different) is not answered on the first screen."
+      },
+      {
+        "quote": "- Runs supports search, date filters and explicit two-run selection for Compare. Filters apply to loaded pages, with Load more for older saved activities. Detail keeps splits, zones, notes and export, with a shared elapsed-time cursor for pace and heart rate. Elevation remains distance-based and separate.",
+        "issue": "One idea per bullet (writing.md rule 4) is broken throughout 'What changed': each bullet carries four to seven separate facts and runs far past two lines of a phone screen. This is also exactly what the reader asked to change \u2014 the per-screen changes must sit in short scannable cards, not in run-on inventory bullets. The Body, Progress and Data & connection bullets have the same shape."
+      }
+    ],
+    "nonBlocking": [
+      {
+        "quote": "Today and run detail reuse the sleep breakdown; a run uses its own date.",
+        "issue": "'own' is banned by writing.md rule 14 and is flagged by scripts/check_prose.py (term_hits: {'own': 1}). Drop it: 'a run uses the date of that run'."
+      },
+      {
+        "quote": "Refresh uses the existing host sync path.",
+        "issue": "'host sync path' is internal vocabulary. The reader's version: Refresh uses the same sync path the desktop uses."
+      },
+      {
+        "quote": "No cloud fitness-data store, PWA migration, new scoring model or Garmin future-workout access is introduced.",
+        "issue": "'PWA migration' is a term the reader of an Android note will not decode; say plainly that nothing is published as a web app."
+      },
+      {
+        "quote": "Old numeric activity-sync cursors are accepted without losing their identity; malformed cursors remain explicit errors.",
+        "issue": "Internal implementation detail in a user-facing note; a reader never sees a cursor. Move it to a detail section one labelled step away, or restate it as the user-visible effect."
+      },
+      {
+        "quote": "The sessions-per-week figure is rendered and explicitly scoped to weeks containing recorded sessions.",
+        "issue": "'is rendered and explicitly scoped to' describes the implementation, not what the reader sees. Say: the count only includes weeks that have a saved run."
+      },
+      {
+        "quote": "## What changed ... ## What remains unchanged ... ## Phone checks still required",
+        "issue": "Generic headings (writing.md rule 10). Name the screens or the decision in each heading so the reader can skim to their screen."
+      },
+      {
+        "quote": "Opening Street map reveals the viewed area to the tile provider.",
+        "issue": "The only 'who can see your data' fact is buried mid-bullet in the Runs section. writing.md rule 12 says data-safety facts stay on the main text next to the other data facts; surface it with 'What remains unchanged'."
+      },
+      {
+        "quote": "This fixes a reproduced desktop startup/status failure, not a verified diagnosis of every phone startup issue.",
+        "issue": "An honest limit sits inside a feature bullet about cursors. Move it to the acceptance/limits section where the reader looks for what is not promised."
+      },
+      {
+        "quote": "python3 scripts/check_prose.py --json docs/release-notes-v0.12.0-rc.2.md -> {\"words\": 543, \"sentences\": 46, \"mean_sentence_words\": 11.8, \"p90_sentence_words\": 17, \"max_sentence_words\": 29, \"sentences_over_25\": 1, \"bullets\": 7, \"max_bullet_words\": 13, \"headings\": 4, \"term_hits\": {\"own\": 1}}",
+        "issue": "Mechanical check is otherwise clean: no sentence over 30 words (longest is 29), median 11.8 words, no 'the athlete'. The only mechanical hit is the 'own' above. Note that check_prose measures bullets per source line, so it under-reports the real bullet length \u2014 the run-on bullets are the substantive problem, not a length limit."
+      },
+      {
+        "quote": "Comparison result: docs/release-notes-v0.12.0-rc.2.md is unmodified from commit 54471ea (\"Refine responsive runner experience for 0.12.0-rc.2\"), so the reviewed text and the original are the same file; there is no draft-to-original difference, and no fact, route, command, number, link or frozen statement is lost or changed. The rewrite must carry, unchanged: v0.12.0-rc.2 and v0.11.0; same app identity and signing certificate; back up before testing; do not uninstall (uninstalling removes local data); compact Azure/amber layout; Body deep/REM/light/awake inline, dated axes, recorded-value tooltips, date selection, missing stages stay missing, stage bar is not a timeline/score/clinical assessment; Runs search, date filters, two-run selection for Compare, filters apply to loaded pages, Load more, detail keeps splits/zones/notes/export, shared elapsed-time cursor for pace and heart rate, elevation distance-based and separate; full GPS geometry from stored FIT files (not only first and last three positions), optional OpenStreetMap street map with pan and zoom, viewed area revealed to the tile provider, default local GPS outline makes no tile requests and survives tile failure, no route-to-chart position matching claimed; Progress saved activity history, unfinished current week, gaps retained, weekly pace/HR medians are not a matched-effort trend, sessions-per-week scoped to weeks with recorded sessions; Data & connection local storage and Garmin's real connection state, Connect to Garmin when disconnected, unavailable check is not disconnection, Refresh uses the existing sync path, Android requests background work not an immediate sync, passphrase backup/restore/readable export remain; visible retry states, failed settings saves keep changes and never announce success, no empty inferred plan with zero-of-zero adherence; old numeric activity-sync cursors accepted, malformed cursors explicit errors, reproduced desktop startup/status failure only; storage, Garmin credentials and the core stay on the phone; no cloud fitness-data store, PWA, new scoring model or Garmin future-workout access; encrypted history and portable backup formats unchanged, no database reset or migration; twelve-month history import bounded and resumable, coverage not guaranteed complete, a pending checkpoint does not mean work is running, Android continuation depends on network/auto-sync/battery/unlock; device acceptance still required (startup after upgrade, background sync, map gestures, locking, document-provider delivery, cross-phone recovery), release checks do not substitute, still a pre-release and does not replace the stable release.",
+        "issue": "Non-blocking note on method and the must-keep inventory for the rewrite; nothing is lost to report."
+      }
+    ],
+    "factIssues": [
+      "'Stable remains v0.11.0.' \u2014 PLAN.md records 'The user initially authorized a signed GitHub pre-release for physical-phone testing, then explicitly authorized stable promotion as v1.0.0 on 2026-11-05', and docs/release-notes-v1.0.0.md exists. The sibling note rc.3 says the same thing, so the line is consistent across the repo, but the published record should be checked against the stable the reader actually has before it is reprinted.",
+      "'a compact Azure/amber layout' \u2014 PLAN.md says the accepted reference is 'Stitch's compact Azure style'; amber is the app's zone-band colour (frontend/src/lib/zones.ts: azure to amber). If the layout colour is Azure alone, the 'Azure/amber layout' phrasing overstates the design fact; confirm before restating it.",
+      "'It can upgrade the previous installation.' \u2014 true because android/app/build.gradle.kts keeps applicationId 'app.stride.running' and the release signing config, and versionCode increases. But the debug variant applies applicationIdSuffix '.debug', so a reader on the debug build cannot upgrade in place. The sentence is true for release builds only.",
+      "'Full GPS geometry is recovered from stored FIT files, rather than only the first and last three positions.' \u2014 consistent with PLAN.md ('Run-detail routes are decoded from every valid position in the stored FIT ... with endpoints retained') and with the rc.3 note ('at most 64 points decoded locally from saved FIT files'); no contradiction found."
+    ],
+    "lostContent": []
+  }
+}

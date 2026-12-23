@@ -1,0 +1,134 @@
+{
+  "doc": "docs/release-notes-v0.11.0.md",
+  "review": {
+    "factIssues": [
+      "The claims about the previous release's review \u2014 \"the review's verdict was hold\", \"the bar is 0.8's depth in 0.9's voice\", \"the six findings that review raised\", and \"the two that needed a decision rather than a patch\" \u2014 cannot be checked against this tree: no review of v0.10.0 is tracked in the repository, so the count, the verdict and the quoted phrase are unverifiable here. (Non-blocking as a fact claim, but the lead's dependence on it is a blocking reader problem.)",
+      "\"The Android floor is 15\" checks out: android/variables.gradle sets minSdkVersion = 35 and explains the setUnlockedDeviceRequired(true) reason. \"the six-width viewport matrix\" checks out (frontend/package.json test:viewport, scripts/gate.sh line 66). The frozen statement \"symmetric for over and under\" checks out (crates/stride-core/src/statement.rs:256, crates/stride-core/src/plan.rs:1000).",
+      "No fact, route, command, number, link or schema name is lost or changed: the reviewed text is the original text, so the comparison against the original yields no differences. Nothing in the note appears to be invented relative to it."
+    ],
+    "lostContent": [],
+    "nonBlocking": [
+      {
+        "quote": "own",
+        "issue": "Five instances of \"own\" (\"the run's own maximum heart rate\", \"the core's own rendering\", \"the run's own points\", \"your own coordinates\", \"the app's own gates\"). Rule 14 says drop \"own\" unless ownership is the point; the mechanical check flags it."
+      },
+      {
+        "quote": "## The gates",
+        "issue": "The heading is repo vocabulary, not a reader's word. The reader's question is \"How do I know these changes were checked before release?\" \u2014 a heading like \"What was checked before release\" would be recognised by that reader."
+      },
+      {
+        "quote": "the Rust tests, `fmt` and `clippy` (with `unwrap`, `expect` and `panic` denied in library code)",
+        "issue": "The gate list is accurate but written in the team's vocabulary (Rust, fmt, clippy, unwrap/expect/panic, contract greps, string-built SQL, `unsafe`, the seam). The names may stay, but a plain lead-in (\"the checks that run on every change\") would let the reader answer their own question without knowing the toolchain."
+      },
+      {
+        "quote": "The pull is a delta now.",
+        "issue": "The \"What changed\" section mixes what the reader sees in the app with how the sync works internally, so the visible changes are interleaved with machinery. A short visible-first list, with the sync mechanics moved below a labelled line, would answer Q2 faster without losing anything."
+      },
+      {
+        "quote": "\"10.2 km, 3.2 km more than your usual Wednesday\", \"the last 1 km was the slowest of the run\", \"6.4 km in 41 m, at an average of 162 bpm\"",
+        "issue": "Three quoted example sentences inside one 42-word sentence. It is a list, so it is not a hard-rule breach, but splitting the examples out reads better on a phone."
+      },
+      {
+        "quote": "There is now a **story engine** in the core: it describes what a run *was*, from the same numbers the charts read, in one sentence, and it never evaluates.",
+        "issue": "Exactly 30 words and carries several facts at once (the engine exists, it reads the same numbers as the charts, one sentence, it never evaluates). Splitting it would also help the \"the core\" jargon go away."
+      },
+      {
+        "quote": "the key's whole life was proven by sweep and by test, not by a live pull on a device",
+        "issue": "\"the key's whole life\", \"sweep\" and \"fake transport\" are opaque to a reader who has only installed the app; the sentence should say what this means for them."
+      },
+      {
+        "quote": "your key stays where it was",
+        "issue": "Which key is never stated (the Garmin pairing key in the Keystore). The reader asked \"does it keep my key\", so naming it once would close the question."
+      },
+      {
+        "quote": "The container survives an upgrade: the same package, the same certificate, a higher version code",
+        "issue": "\"container\", \"package\" and \"version code\" are Android-internal words; the plain meaning (it installs over the app you have, no uninstall) is already in the same sentence, so the technical frame could be trimmed."
+      },
+      {
+        "quote": "the old version kept none ... these are all derived from the FIT, and the FIT is the source of truth",
+        "issue": "The FIT-is-the-source-of-truth reason is stated twice in the table (the activity row and the derived-rows row). Mild repetition, not a duplicated section."
+      },
+      {
+        "quote": "no tile server, no map library, nothing in the phone's WebView that could phone home",
+        "issue": "\"tile server\", \"map library\" and \"WebView\" are developer terms in a user-facing note; the fact (nothing about your location leaves the phone) survives without them."
+      }
+    ],
+    "readerAnswers": [
+      {
+        "answer": "Mostly, but not on the first screen. The note says the upgrade installs over the app you already have \u2014 \"The container survives an upgrade: the same package, the same certificate, a higher version code \u2014 so v0.11.0 installs **over** the app you already have, without an uninstall, and your key stays where it was.\" The opening blockquote adds \"The upgrade keeps your app, its key and its database file \u2014 and it now carries your history across.\" The history is carried by the migration, not by the install alone (\"Your history was not carried across by the install alone.\"). Gap: the lead paragraph says nothing about installing; it talks about the v0.10.0 review's verdict of \"hold\" and the phrase \"the bar is 0.8's depth in 0.9's voice\" \u2014 a review the reader is told they have not read. The note also never says outright that the reader should install.",
+        "question": "Should I install 0.11.0 \u2014 does it go over the app I already have, and does it keep my key and my database file?"
+      },
+      {
+        "answer": "Answerable, but the visible changes are interleaved with sync machinery. Visible: Compare asks the API for the runs, opens a picker, and the swap turns the pair round; the charts are labelled (\"148 bpm\", \"5:24 /km\", \"38.6 km\") where the pace axis used to be raw seconds; the card headed \"Rest\" is now headed \"Last night\"; the About card shows the right version; every run gets a one-sentence description (\"10.2 km, 3.2 km more than your usual Wednesday\"), with the feed showing the sentence and the detail page showing the sentence and the why; the route is drawn as a line over the run's own points with start and end markers; an under-run beyond ten per cent is now reported too. Much of the first section (delta pull, re-parsing, budget, resuming, the \"ask the store before it downloads\" mechanic) is not something the reader sees and could sit behind a labelled section.",
+        "question": "What will I actually see change when I open the app after updating?"
+      },
+      {
+        "answer": "Well covered by the table in \"Upgrading from v0.8.0: what is carried across\". Carried: the run row (source, Garmin id, title, sport, start, date, distance, moving and elapsed times, elevation, average and maximum heart rate), the description note, the daily wellness row (date, sleep and stages, awake time, HRV, resting heart rate, average stress, source), the plan block, and the plan session (block, date, kind, title, details, target distance, pace band) \u2014 with a session that has no block left behind and the old `recovery` kind becoming **unclassified**. The FIT file itself is fetched by the first pull because the old version kept none. The synthetic demo rows seeded by the previous version are left behind, not carried.",
+        "question": "I am still on v0.8.0 \u2014 what happens to the history I already have?"
+      },
+      {
+        "answer": "Answered. Not carried: `activity_stream`, `activity_lap`, `hr_zone`, `run_fingerprint`, `activity_fact` (re-derived from the FIT), `gear`, `readiness`, `daily_metric`, `athlete`, `plan_phase`, `plan_week`, `plan_result`, `sync_run` (no gear ledger, device score or stored verdict in this version), and the old run's remaining columns (calories, cadence, speed, running and walking time, device, gear, perceived exertion, route, raw record, day of week). \"Nothing is moved and nothing is deleted\" \u2014 the old tables are read, never written, and stay in the file with their rows. To start clean: uninstall first, which gives an empty history and a fresh pull, but \"Garmin's Personal API window is a bounded one: a re-sync restores the recent runs and the recent wellness days it holds, and not the years before that.\"",
+        "question": "What is not carried across, and can I start clean instead if I would rather?"
+      },
+      {
+        "answer": "Answered under \"Known limits, stated plainly\". The rig and the phone have not been run against a live Garmin account from this release \u2014 the sync was proven against a fake transport and the key's whole life was proven by sweep and by test, not by a live pull on a device. The Android floor is 15, because the Keystore's `setUnlockedDeviceRequired` wants it. The zones' band names are \"Z1\"\u2026\"Z5\"; a stored maximum heart rate or threshold is not used \u2014 the maximum is derived from the run's samples. The reader-facing gap is that \"the rig\" is never explained, so the reader cannot tell whether that limit touches them.",
+        "question": "What has this release not been proven against, and what are its limits?"
+      },
+      {
+        "answer": "Answered under \"The gates\": every pull request runs, off-device \u2014 the Rust tests, `fmt` and `clippy` (with `unwrap`, `expect` and `panic` denied in library code); the app's own gates (voice lint, type check, unit tests, six-width viewport matrix); the corpus's integrity (every FIT file's SHA-256) and the privacy gate (every FIT file's positions, decoded); the contract greps (no pairing route, no string-built SQL, no `unsafe` outside the seam); the secret and privacy scans, the pull-request scanner, and the history scan over every commit on every ref and every added line; and the APK checks (the Rust core is inside it, it points at nothing, it is signed with the published certificate). Gap: the section is in the team's vocabulary, and \"The gates\" is not a heading the reader would recognise.",
+        "question": "How do I know these changes were checked before release?"
+      }
+    ],
+    "blocking": [
+      {
+        "issue": "First screen does not answer a reader question. The opening 50 words are about the v0.10.0 review's verdict and a quoted phrase from it \u2014 the reader has explicitly not read that review, so the lead gives them nothing to act on. Rule 2 requires the first 50 words to say what this is, what changes for them, and what they must do. The install/keeps-your-data answer sits below in a blockquote and again mid-document, and the note never states plainly that the reader should install.",
+        "quote": "This is the release after the independent review of v0.10.0. The review's verdict was **hold**, with the phrase *\"the bar is 0.8's depth in 0.9's voice\"*. This release is the answer to the six findings that review raised, and it is honest about the two that needed a decision rather than a patch."
+      },
+      {
+        "issue": "Sentence of 51 words \u2014 hard rule broken (no sentence over 30 words). It also stacks six separate sync behaviours into one sentence, so the reader cannot hold it.",
+        "quote": "It re-parses a run whose numbers changed, continues from where it stopped, spends its budget on the runs it has not pulled yet (a long history fills over successive pulls rather than never), resumes after an interruption, and marks a run Garmin no longer lists instead of bringing it back."
+      },
+      {
+        "issue": "Sentence of 35 words \u2014 hard rule broken. This is the note's answer to \"does it go over the app I already have and does it keep my key\", so it must read cleanly.",
+        "quote": "The container survives an upgrade: the same package, the same certificate, a higher version code \u2014 so v0.11.0 installs **over** the app you already have, without an uninstall, and your key stays where it was."
+      },
+      {
+        "issue": "Sentence of 47 words \u2014 hard rule broken. This carries the answer to \"what is not carried across / can I start clean\", so it cannot be one long sentence.",
+        "quote": "If you would rather start clean, uninstalling first gives you an empty history and a fresh pull \u2014 and Garmin's Personal API window is a bounded one: a re-sync restores the recent runs and the recent wellness days it holds, and not the years before that."
+      },
+      {
+        "issue": "Sentence of 36 words \u2014 hard rule broken.",
+        "quote": "Each is offered only where the host can deliver it \u2014 a control that promises a thing and does nothing is worse than no control at all, and there is now a test that holds that."
+      },
+      {
+        "issue": "Sentence of 33 words \u2014 hard rule broken.",
+        "quote": "It is now a line over the run's own points, with a start and an end marker \u2014 no tile server, no map library, nothing in the phone's WebView that could phone home."
+      },
+      {
+        "issue": "Bullet of 46 words \u2014 hard rule broken, and this is the note's own \"stated plainly\" limits list, the answer to \"what has this release not been proven against\".",
+        "quote": "**The rig and the phone have not been run against a live Garmin account from this release** \u2014 the sync was proven against a fake transport and the key's whole life was proven by sweep and by test, not by a live pull on a device."
+      },
+      {
+        "issue": "Internal jargon for a user-facing reader \u2014 hard rule broken. \"the store\" is banned vocabulary for user-facing docs and is never defined for this reader (they have the app on their phone, not a store).",
+        "quote": "It walks Garmin's pages, asks the store before it downloads anything, and skips a run it already holds \u2014 so a known run is never fetched twice."
+      },
+      {
+        "issue": "Internal jargon for a user-facing reader \u2014 hard rule broken. \"the core\" is banned vocabulary for user-facing docs (docs/writing.md, Terms by audience) and means nothing to a reader with the app installed.",
+        "quote": "**The charts are labelled** with the core's own rendering (\"148 bpm\", \"5:24 /km\", \"38.6 km\")."
+      },
+      {
+        "issue": "Internal jargon for a user-facing reader \u2014 hard rule broken.",
+        "quote": "There is now a **story engine** in the core: it describes what a run *was*, from the same numbers the charts read, in one sentence, and it never evaluates."
+      },
+      {
+        "issue": "Internal jargon for a user-facing reader \u2014 hard rule broken.",
+        "quote": "the APK checks: the Rust core is inside it, it points at nothing, and it is signed with the published certificate."
+      },
+      {
+        "issue": "Internal jargon for a user-facing reader \u2014 hard rule broken. \"the rig\" is this project's name for the desktop service; the reader, who has the app on a phone, cannot tell what it means or whether the limit concerns them.",
+        "quote": "**The rig and the phone have not been run against a live Garmin account from this release** \u2014 the sync was proven against a fake transport and the key's whole life was proven by sweep and by test, not by a live pull on a device."
+      }
+    ],
+    "verdict": "revise"
+  }
+}

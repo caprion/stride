@@ -1,0 +1,100 @@
+{
+  "1-README-md": {
+    "doc": "README.md",
+    "A": "loop",
+    "B": "original",
+    "words_original": 922,
+    "words_loop": 959
+  },
+  "10-desktop-README-md": {
+    "doc": "desktop/README.md",
+    "A": "loop",
+    "B": "original",
+    "words_original": 1329,
+    "words_loop": 1227
+  },
+  "11-desktop-ASSET-BUNDLE-md": {
+    "doc": "desktop/ASSET-BUNDLE.md",
+    "A": "original",
+    "B": "loop",
+    "words_original": 131,
+    "words_loop": 113
+  },
+  "12-frontend-README-md": {
+    "doc": "frontend/README.md",
+    "A": "loop",
+    "B": "original",
+    "words_original": 2983,
+    "words_loop": 2868
+  },
+  "13-fixtures-README-md": {
+    "doc": "fixtures/README.md",
+    "A": "loop",
+    "B": "original",
+    "words_original": 738,
+    "words_loop": 663
+  },
+  "14-android-app-src-main-rust-stride-ffi-README-md": {
+    "doc": "android/app/src/main/rust/stride-ffi/README.md",
+    "A": "loop",
+    "B": "original",
+    "words_original": 633,
+    "words_loop": 646
+  },
+  "2-SUPPORT-md": {
+    "doc": "SUPPORT.md",
+    "A": "loop",
+    "B": "original",
+    "words_original": 458,
+    "words_loop": 416
+  },
+  "3-SECURITY-md": {
+    "doc": "SECURITY.md",
+    "A": "original",
+    "B": "loop",
+    "words_original": 434,
+    "words_loop": 682
+  },
+  "4-CONTRIBUTING-md": {
+    "doc": "CONTRIBUTING.md",
+    "A": "original",
+    "B": "loop",
+    "words_original": 813,
+    "words_loop": 975
+  },
+  "5-docs-media-README-md": {
+    "doc": "docs/media/README.md",
+    "A": "loop",
+    "B": "original",
+    "words_original": 316,
+    "words_loop": 298
+  },
+  "6-docs-merge-gate-md": {
+    "doc": "docs/merge-gate.md",
+    "A": "loop",
+    "B": "original",
+    "words_original": 402,
+    "words_loop": 428
+  },
+  "7-docs-release-notes-v2-0-0-md": {
+    "doc": "docs/release-notes-v2.0.0.md",
+    "A": "loop",
+    "B": "original",
+    "words_original": 1132,
+    "words_loop": 1052
+  },
+  "8-docs-checkpoint-md": {
+    "doc": "docs/checkpoint.md",
+    "A": "original",
+    "B": "loop",
+    "words_original": 934,
+    "words_loop": 966
+  },
+  "9-android-README-md": {
+    "doc": "android/README.md",
+    "A": "original",
+    "B": "loop",
+    "words_original": 2050,
+    "words_loop": 1939
+  }
+}

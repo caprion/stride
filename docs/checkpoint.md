@@ -5,8 +5,19 @@
 
 This document is written for the rig: every claim below is a claim about
 what the code does, and the code is in `crates/stride-core/src/checkpoint.rs`,
-`crates/stride-core/src/amendment.rs` and
-`crates/stride-api/src/routes/checkpoint.rs`.
+`crates/stride-core/src/amendment.rs` and `crates/stride-api/src/routes/checkpoint.rs`.
+
+---
+
+## What you need to know first
+
+**`/checkpoint` answers one question: what was the week that ended, against the plan.** It returns the week's sessions and what happened on them, the readings the week carries, the plan's own rule quoted from the plan's notes, and room for the athlete's own decision.
+
+**It never says what the week means.** The rig states the facts, the plan states its rule, and the athlete decides. The app never says which branch of the rule the week falls in — that is the whole point of the shape.
+
+**`POST /checkpoint/amendment` writes the future sessions of the active block**, checked against the method's own rules. A change to a day that has passed is refused.
+
+**The decision rule is not in code.** It lives in the plan's own notes; the checkpoint quotes it. A plan with no notes has no rule to quote, and the answer says so in `missing`.
 
 ---
 
@@ -63,11 +74,7 @@ Each reading is **a number with its sample size**:
 | `vitals` | the week's sleep, HRV and resting heart rate | the nights they were read from |
 | `stimulus` | the **watch's own** minutes in each of its five zones | the runs they came from |
 
-**The repetition decay is named, not approximated.** The first repetition
-against the last is the watch's own: it comes from the workout steps in the
-run's own file, and no file the rig holds carries them. It is in `missing`
-with the reason, and the rig never approximates it. It becomes computable
-when the watch records structured workouts.
+**When a reading cannot be computed, it is named with its reason in `missing`.** The repetition decay is named, not approximated: the first repetition against the last is the watch's own, it comes from the workout steps in the run's own file, and no file the rig holds carries them. It is in `missing` with the reason, and the rig never approximates it. It becomes computable when the watch records structured workouts.
 
 ## 4. The amendment
 
@@ -147,3 +154,14 @@ note is their own record of it. No model writes any of it.
 | `crates/stride-api/src/routes/checkpoint.rs` | the two routes |
 | `crates/stride-api/src/planfile.rs` | the plan file's own notes and its own week roles |
 | `crates/stride-api/src/routes/plan.rs` | the import writes them |
+
+## 8. Where to change what
+
+- **What the answer may and may not say** (verdict, score, percentage, `missed`, advice): the checkpoint's model and the voice contract — `crates/stride-core/src/checkpoint.rs`.
+- **The rule being quoted rather than computed**: the plan's notes are read in `crates/stride-api/src/planfile.rs` and written by the import in `crates/stride-api/src/routes/plan.rs`; the checkpoint's `missing` for a plan without notes is in `crates/stride-core/src/checkpoint.rs`.
+- **A reading, its sample, or its `missing` reason**: `crates/stride-core/src/checkpoint.rs`, with the like-for-like week totals in `crates/stride-core/src/plan_week.rs`.
+- **What an amendment may write, and what it refuses**: `crates/stride-core/src/amendment.rs`; the in-place write itself is `amend_plan_session` in `crates/stride-store/src/repos/plan.rs`.
+- **The book's rules the amendment is held to**: `crates/stride-core/src/method_rules.json`, which the plan maker also reads.
+- **A rule the block cannot be read for** (`unread`, and the cut fallback for the progression's base): the week's own role — `Week phase` in the plan file, `week_phase` on a session, held by schema version 10 in `crates/stride-store/src/schema.rs`.
+- **The record of the decision**: the `amendment` kind in `crates/stride-store/src/repos/notes.rs`.
+- **The two routes themselves**: `crates/stride-api/src/routes/checkpoint.rs`.

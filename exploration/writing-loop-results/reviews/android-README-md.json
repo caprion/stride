@@ -1,0 +1,66 @@
+{
+  "doc": "android/README.md",
+  "reviews": [
+    {
+      "stage": "review",
+      "result": {
+        "verdict": "pass",
+        "readerAnswers": [
+          {
+            "question": "What is this directory, and what has to be on disk before Gradle will build anything?",
+            "answer": "The opening says it is the Android phone shell: a Capacitor 8 WebView hosting the web app, with Kotlin holding the credential, the database, the Garmin pull and the background work, and gives the first command (`./fetch-capacitor.sh && ./sync-web.sh ../frontend/dist && ./gradlew assembleDebug`) from `android/`. The 'Build it' section then states the disk precondition explicitly: the Capacitor Android library is an npm package, not a Maven artefact, so it must be fetched into `android/.capacitor` by `./fetch-capacitor.sh` before Gradle can see it, and the frontend's build output must be copied into the APK's assets by `./sync-web.sh ../frontend/dist`. All three scripts exist and are executable in the tree."
+          },
+          {
+            "question": "How do I build a debug APK and run the tests, and where does the build write?",
+            "answer": "'Build it' step 3 gives `./gradlew assembleDebug` and `./gradlew testDebugUnitTest` from `android/`. It says `assembleDebug` also cross-compiles the Rust core for `arm64-v8a` with `cargo-ndk` into **this checkout's** `target/` (cargo's own default), that one target directory per checkout is the point because a shared one produces artefacts written by two owners and failures that look like a broken crate, and that `-PstrideTargetDir=\u2026` or `STRIDE_CARGO_TARGET_DIR=\u2026` moves it. It also explains that `gradlew` here is a shell script with no `gradle-wrapper.jar`, because the pull-request scanner fails a change that adds a binary file outside the corpus, with the detail one link away in 'Reference: the wrapper and the pipeline's self-test'. The unit tests are plain JVM tests and need no phone. Note: neither the original nor the cut names the APK's output path, so the reader is not told where the APK itself lands."
+          },
+          {
+            "question": "How do I sign a release, and what will stop it being published?",
+            "answer": "'Sign and publish a release' says a `v*` tag publishes a signed release APK as a release asset, the key lives in the repository's secrets and never in the tree, and on your machine you sign with the git-ignored, never-scanned `android/keystore.properties` (storePath, storePassword, keyAlias, keyPassword shown). In CI the job writes the keystore to the runner's temporary directory, hands the values to the build in the environment and writes no properties file. What stops publication: the committed fingerprint in `assetlinks.json` must match the key that signed the build, and the build refuses to sign with anything else; three checks in `scripts/check_apk.py` run in the release job and again in the publishing job on the artefact being published \u2014 the staged core must be cargo's, the APK must carry the staged core (`libuniffi_stride.so` against the staged copy), and the signing block must match the published certificate; and a release must carry the real Rust core, checked from the seam's backend marker, with the one exception (`-PstrideAllowStubCore=true`) still refused by the checker as suspiciously small."
+          },
+          {
+            "question": "Will a new build install over the app already on the phone, and what happens to the data?",
+            "answer": "Yes: 'Install over an existing app, or restore a phone' states that the published certificate is the same key that signed v0.8.0, so a v2 build installs over a v1 install instead of asking you to uninstall and lose your data, and that the stable v1.0.0 release promotes the rc.3 application with a new version name and a higher Android version code while keeping the same package and signing identity. What stays on the phone is stated in 'Forget the key' and the restore rules: the runs, health history, plans and local database stay on the phone; the database has its own Keystore-wrapped key and is never derived from the Garmin key; restore does not replace the phone's database key and does not transfer the Garmin credential, and matching records may be updated while unmatched records remain."
+          },
+          {
+            "question": "How do I back up a phone and restore it - what do I need, and what can go wrong?",
+            "answer": "Settings opens 'Backup, restore and export' on a native screen; you need a screen lock and the Stride gate open. An encrypted backup holds `stride-api`'s SQLCipher export and manifest plus versioned recovery metadata, keyed by PBKDF2-HMAC-SHA256 with a fresh 32-byte salt, 210,000 iterations and a 256-bit result; you supply and confirm a passphrase of at least 12 characters; the Android document picker chooses the destination outside the sandbox. Losing the passphrase makes the backup unrecoverable and the original phone's Keystore cannot recover it. Restoring validates the archive's fixed entry names, size limits, manifest, digest and schema before merging through the existing core importer; restore and Garmin sync cannot hold the Rust core at the same time, and failed or cancelled file operations never report success. Mid-transfer: pending encrypted backups can resume through activity recreation using only a confined staging-directory identifier; restore passphrases and readable contents are not persisted, so an interrupted operation asks you to start again; preparation interrupted by process death can leave encrypted staging behind, and orphaned staging older than one day is removed when you open the screen, while active stages and the saved pending archive are excluded. Dated CSV and JSON exports are unencrypted readable files, not recovery backups, and exclude names, coordinates, notes and credentials."
+          },
+          {
+            "question": "What has not been checked on a real phone yet, so I do not claim acceptance I have not got?",
+            "answer": "'What is not verified yet' states that the archive tests and the isolated cross-key restore tests are automated, and that document-provider permissions, cancellation, process death, locking during transfer, and restoration on a second physical phone still require device acceptance. It adds that publishing v1.0.0 does not establish that those checks have passed, that the original rc.3 pre-release is retained, that debug and unsigned release assembly are not production-signature acceptance, and that compact browser captures do not establish physical-phone acceptance either."
+          }
+        ],
+        "blocking": [],
+        "nonBlocking": [
+          {
+            "quote": "`gradlew` is a shell script, and there is no `gradle-wrapper.jar`, because the repository's pull-request scanner fails a change that adds a binary file outside the corpus. See [Reference: the wrapper and the pipeline's self-test](#reference-the-wrapper-and-the-pipelines-self-test). ... **Why there is no `gradle-wrapper.jar`.** The wrapper is normally a script plus a small binary jar. The repository's pull-request scanner (`scripts/scan-pr.sh`) fails a change that adds a binary file outside the corpus, so `gradlew` here is a shell script",
+            "issue": "The reason for the missing wrapper jar is stated in the main text and then restated almost verbatim in the reference section. The reference does add the mechanism (reads `gradle/wrapper/gradle-wrapper.properties`, finds the distribution in the Gradle cache, downloads it if absent, runs it), so this reads as the prescribed 'one labelled step away' pattern rather than a duplication, but the summary sentence could be reduced to a pointer."
+          },
+          {
+            "quote": "./gradlew testDebugUnitTest ... ## Reference: what the tests cover ... ./gradlew testDebugUnitTest",
+            "issue": "The test command appears in 'Build it' and again at the head of the test reference. The original repeated it the same way, so this is not a new defect; a one-line pointer would avoid the repeat."
+          },
+          {
+            "quote": "your first command ... `./gradlew assembleDebug` ... where does the build write?",
+            "issue": "The APK's output path is never stated, in the original or the cut. Suggesting it is not a loss, so it is non-blocking, but a reader looking for the built APK has to search for it."
+          },
+          {
+            "quote": "a stub can refuse, but it cannot be wrong / so the two hosts cannot be told apart by the app",
+            "issue": "Two explanatory clauses from the original are dropped: the stub's 'can refuse but cannot be wrong' remark, and the note that the two hosts cannot be told apart by the app. The reader-facing meaning (stub answers every route with a sentence saying so; the response body is the same bytes on both hosts) is preserved, so these are flavour losses rather than fact losses."
+          },
+          {
+            "quote": "into **this checkout's** `target/` ... One directory per checkout is the point.",
+            "issue": "The original's clarifying phrase 'cargo's own default' is dropped, so the reader is not told where cargo would put the directory by itself. The operative fact (this checkout's own `target/`, one directory per checkout) survives."
+          },
+          {
+            "quote": "The **Kotlin** here holds the credential, the database, the Garmin pull and the background work.",
+            "issue": "The original's framing 'the Kotlin that owns everything the page must not touch' is restated as an item list. The list is the more concrete form and the meaning survives."
+          }
+        ],
+        "factIssues": [],
+        "lostContent": []
+      }
+    }
+  ]
+}

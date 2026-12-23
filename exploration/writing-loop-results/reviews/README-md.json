@@ -1,0 +1,65 @@
+{
+  "doc": "README.md",
+  "reviews": [
+    {
+      "stage": "review",
+      "result": {
+        "blocking": [],
+        "factIssues": [],
+        "lostContent": [
+          "Original: \"See [the desktop guide](desktop/README.md) for the exact first-run steps, the network command, what an export contains, and what the import refuses.\" \u2014 the enumeration of what the desktop guide covers (first-run steps, network command, export contents, what the import refuses) is lost; the cut keeps only \"The full command is in the [desktop guide](desktop/README.md).\"",
+          "Original building section opener: \"The core is Rust; the UI is React; the phone shell is Kotlin + Capacitor.\" \u2014 dropped as a standalone sentence. The same facts survive elsewhere in the cut (\"A shared Rust core powers the same responsive React UI on both hosts: Kotlin and Capacitor on Android\"), so nothing is contradicted, but the stack summary is no longer stated as a summary."
+        ],
+        "nonBlocking": [
+          {
+            "issue": "Internal jargon retained for a user-facing reader: \"rig\" is the repository's internal name for the desktop host, and the section heading mixes a reader action with two different tasks (\"Run it on your desktop, build it, or help\"). The prose itself already says \"the desktop host\" and \"the desktop app\", so a reader-facing label such as \"the desktop app\" would be clearer in the heading and in the build comment.",
+            "quote": "# the desktop rig (one binary, serves the app on loopback)"
+          },
+          {
+            "issue": "\"Rust core\" is internal vocabulary for a user-facing README (the same ban applies to \"the core\"). The task guidance says not to block when the reader-facing meaning survives, and here it does \u2014 but \"the shared Rust code that runs on both devices\" would read more plainly without touching any fact.",
+            "quote": "A shared Rust core powers the same responsive React UI on both hosts: Kotlin and Capacitor on Android, a local HTTP server on desktop."
+          },
+          {
+            "issue": "\"host-owned\" is internal vocabulary in a table row shown to a reader; the original had the same phrase, so this is carried over rather than introduced.",
+            "quote": "| Plan and Settings | Plan week, local storage, Garmin connection, training preferences and host-owned file workflows |"
+          },
+          {
+            "issue": "Mild restatement inside one section: \"never a verdict\" now appears both as the closing bullet's idea and again as a summary sentence two lines later. Cutting the summary sentence (or the bullet's tail) would lose nothing.",
+            "quote": "The app shows you measurements, directions, plan options and patterns \u2014 never a verdict."
+          },
+          {
+            "issue": "Suggestion only (the original did not have it): the desktop step could name the screen the reader clicks, as the phone section does (\"the one native screen that asks for it\"), so the reader knows where to look.",
+            "quote": "Data & connection links to `/rig` for desktop export and merge import."
+          }
+        ],
+        "readerAnswers": [
+          {
+            "answer": "Yes. The first section says: \"Your history stays on the machine you run Stride on. There is no Stride account and no hosted Stride data store: your history lives in a local SQLCipher database.\" Data arrives either by connecting the Garmin Personal API or by importing FIT files, and only the optional Street map view reaches outside your machine (OpenStreetMap tiles, and the viewed area is revealed to that provider).",
+            "question": "What is Stride, and where does my running data actually live \u2014 is there an account or a server holding it?"
+          },
+          {
+            "answer": "Yes, before anything is installed: an image and a short desktop demo video are linked from the release assets, plus a desktop and compact screenshot gallery. The draft is explicit that the imagery is not personal data: \"The screenshots show the real rc.3 UI with 23 invented runs and 39 invented nights. HR, HRV, sleep and GPS are fabricated, not anonymized personal observations. The street map uses an illustrative public-park loop, not an actual recorded run.\"",
+            "question": "Can I see it working before I install anything, and is what I am looking at real data?"
+          },
+          {
+            "answer": "A table names all seven: Today (weekly distance, linked run dates, latest run, plan, body observations), Runs (monthly calendar, inclusive date filters, FIT import, two-run selection), Run detail (route, optional street map, pace/HR exploration, splits, elevation, notes, that night's sleep), Body (selected dates, inline sleep stages, HRV, resting HR, explicit missing observations), Progress (period totals, weekly history, links back to runs), Compare (aligned metric differences, HR or pace traces, paired desktop charts, compact A/B controls) and Plan and Settings. It also says Today, Runs, Progress and Body are the four destinations at every width, with Compare and Plan contextual, in a compact Azure/amber style.",
+            "question": "What can I do in the app once it is installed \u2014 which screens exist and what does each one show?"
+          },
+          {
+            "answer": "A dedicated section lists the refusals: no imperatives, verdicts, readiness score or traffic light; it does not judge training (an unrun session is \"not done\", not \"missed\"; a run 2% over target is not news); and it never ranks you against other people \u2014 every comparison is against your own history. The rationale is stated as a product choice, and the licence section repeats that local-first storage is this project's product choice.",
+            "question": "What does Stride refuse to do, and why should that change my decision?"
+          },
+          {
+            "answer": "The draft gives the exact download (`gh release download v1.0.0 --repo caprion/stride --pattern '*.apk' -D .`), the stable release being v1.0.0, the package `app.stride.running` and the signing certificate fingerprint, and says to install the APK allowing installs from that source. You need a Garmin Personal API key, pasted into the one native screen that asks for it; it is wrapped by a non-exportable Keystore key and never enters the WebView. What could go wrong is covered: back up before upgrading, do not uninstall to work around an upgrade error, a fresh Garmin pull is not a substitute for a backup, and the v0.11.0 migration notes describe the one-time importer and its limits. The \"What is still unproven\" paragraph says browser checks and a signed APK do not establish physical-phone acceptance (upgrade/startup, background work, locking, map gestures, cross-phone recovery still need device checks), that the 365-day import target is not a guarantee that every record arrived, and that this release is not a standalone installable PWA.",
+            "question": "How do I get it on my phone: what do I download, what do I need to have ready, and what could go wrong?"
+          },
+          {
+            "answer": "Yes: clone the repository and run `cargo run -p stride-desktop` \u2014 one command, no Python, Node, npm or second server, and the app bundle is already in the repository and compiled into the binary. You need Rust and the required native build dependencies; the first-run Connect page takes your Garmin consumer key and keeps it in a private file (`0600` on POSIX). The trust model is spelled out (loopback always answered, an address inside a CIDR in `STRIDE_TRUSTED_NETWORKS` answered, everything else refused with a message naming that variable), and Data & connection links to `/rig` for desktop export and merge import, with export-only keys that must stay private and are not interchangeable with the Android passphrase-recovery archive. To help: read CONTRIBUTING.md and PLAN.md, note that features are the maintainer's call (SUPPORT.md), keep the gates green and the voice intact, and use the issue templates (bug / feedback / request) with redaction \u2014 it is a public tracker. Android builds need the NDK and the Android SDK.",
+            "question": "How do I run it on my own machine, and what do I need installed \u2014 and if I want to help, where do I start?"
+          }
+        ],
+        "verdict": "pass"
+      }
+    }
+  ]
+}

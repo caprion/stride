@@ -1,0 +1,74 @@
+{
+  "doc": "docs/media/README.md",
+  "reviews": [
+    {
+      "stage": "review",
+      "result": {
+        "blocking": [],
+        "factIssues": [
+          "The cut says \"The same UI ships as stable in v1.0.0 without feature changes\" while the tree's newest release notes (docs/release-notes-v1.1.0.md and docs/release-notes-v2.0.0.md, the latter committed 2026-12-22) describe later versions that add features (classifier, workout steps, plan file, checkpoint). The statement is true of v1.0.0 and matches the original, but a reader asking \"is this the app as it ships today?\" gets v1.0.0 as the answer, which is no longer the latest version in the tree.",
+          "The heading \"Every number and name on screen is invented\" is broader than the original's list (\"Distances, times, names, notes, plan, HR, HRV, resting HR and sleep observations were generated from scratch\"). Real names do appear on screen (the OpenStreetMap attribution, Garmin in Settings, the Street map style), so the heading overstates the original's claim; the body text is accurate and narrows it."
+        ],
+        "lostContent": [
+          "Original: \"These assets document that version\" (in the \"Media is hosted as assets\" paragraph) has no counterpart in the cut. The nearby \"the media keeps its rc.3 capture provenance and asset URLs\" covers the same fact in the reader's language, so this is a restatement rather than a deletion \u2014 but it is the sentence that most directly answers the \"does an older capture date mean stale media?\" question, so restoring it would serve that reader question.",
+          "Original: \"52-second screen-focused MP4\" \u2014 the descriptor \"screen-focused\" is dropped; the 52-second length survives in the new heading \"Watch the 52-second demo\".",
+          "Original heading \"Data provenance and map privacy\" \u2014 the word \"privacy\" is dropped; the privacy facts themselves (no personal data supplied, no Garmin credential, tile requests to OpenStreetMap versus an offline local outline) are all preserved in the body.",
+          "Original: \"It is not a recorded person's route or a claim that the displayed sessions occurred there\" \u2014 restated as \"It is not a recorded person's route, and no session happened there.\" Same claim, reader's words."
+        ],
+        "nonBlocking": [
+          {
+            "issue": "Heading overclaims relative to the original's narrower \"generated from scratch\" list: real names appear on screen (OpenStreetMap attribution, Garmin in Settings, the Street map style). The body text is accurate and narrows it; suggesting \"Every run, night and plan number is invented\" would match the original's scope.",
+            "quote": "## Every number and name on screen is invented"
+          },
+          {
+            "issue": "The original sentence \"These assets document that version\" is dropped. The reader question \"does an older capture date mean stale media?\" is answered less directly than in the original, though \"the media keeps its rc.3 capture provenance and asset URLs\" in the intro carries the same fact.",
+            "quote": "Media lives as assets on the [rc.3 GitHub release](https://github.com/caprion/stride/releases/tag/v0.12.0-rc.3), not as large binary blobs in Git. A media refresh does not rebuild or replace its signed APK."
+          },
+          {
+            "issue": "Pre-existing staleness, not introduced by the cut: the tree's newest release notes are docs/release-notes-v2.0.0.md (with v1.1.0 also present), and v1.0.0 is described in README.md as the stable release, so a reader asking \"does this ship today?\" is pointed at a version that later releases moved past. The cut's \"ships as stable\" is a tense change from the original's \"is promoted to stable\"; the claim itself is unchanged.",
+            "quote": "The same UI ships as stable in **v1.0.0** without feature changes, and the media keeps its rc.3 capture provenance and asset URLs."
+          },
+          {
+            "issue": "\"isolated demo store\" is repo-internal vocabulary in a user-facing document (writing.md bans \"the store\"), but it is the original's own wording and the sentence is self-explanatory to a gallery browser; check_prose.py does not flag it. Left as-is rather than treated as blocking.",
+            "quote": "The isolated demo store contains **23 runs and 39 nights**"
+          },
+          {
+            "issue": "\"synthetic anchor\" and \"frozen test corpus\" are internal terms in a user-facing gallery page, inherited verbatim from the original. Non-blocking because the fact is preserved exactly and the reader's decision (is this real data?) does not depend on it.",
+            "quote": "It does not change the synthetic anchor or accepted expectations in the frozen test corpus."
+          },
+          {
+            "issue": "The original's \"screen-focused\" descriptor for the MP4 is dropped; the length (52 seconds) survives in the heading. Cosmetic only.",
+            "quote": "[Watch or download the MP4](https://github.com/caprion/stride/releases/download/v0.12.0-rc.3/stride-desktop-demo.mp4)"
+          }
+        ],
+        "readerAnswers": [
+          {
+            "answer": "They are real captures of the actual v0.12.0-rc.3 desktop application, compact layout included, explicitly not Stitch renders and not screenshots of personal history. The same UI was promoted to stable in v1.0.0 without feature changes, and the media deliberately keeps its rc.3 capture provenance and asset URLs \u2014 so they are genuine builds, pinned to the rc.3 capture rather than re-shot.",
+            "question": "Are these screenshots the app as it ships now, or an old build or a mock-up?"
+          },
+          {
+            "answer": "No. Every number and name on screen is invented: an isolated demo store with 23 runs and 39 nights on an invented calendar from 2026-09-28 through 2026-11-05 spanning six calendar weeks, with distances, times, names, notes, plan, HR, HRV, resting HR and sleep observations all generated from scratch. No personal database, FIT file, Garmin credential or browser profile supplied the dataset, and no Garmin account was connected. The map route is an illustrative, mathematically generated loop around a public London park, not a recorded person's route and not a claim that any session happened there.",
+            "question": "Is any of the data on screen real \u2014 someone's runs, someone's sleep, my own history?"
+          },
+          {
+            "answer": "The MP4 is linked as a release asset (stride-desktop-demo.mp4 on the v0.12.0-rc.3 release) and is 52 seconds long, with no spoken audio and no long title sequence. It covers Today, the run calendar, run detail with a loaded OpenStreetMap view, HR/pace and splits, Body, Progress, Compare, Plan, Settings and a compact layout. A companion demo-info.json records the capture period, duration and synthetic-data boundaries.",
+            "question": "Where is the demo video, how long is it, and what does it actually show?"
+          },
+          {
+            "answer": "No. Android uses the same frontend, but browser captures do not establish physical-phone acceptance \u2014 the compact-width image is a browser capture of the Today screen at a narrow width, not proof of an accepted phone build.",
+            "question": "Do the compact captures mean the Android app has been accepted on a real phone?"
+          },
+          {
+            "answer": "The route is a GPS loop generated mathematically around a public London park, replacing the earlier ocean-only demo geometry to give the street map geographic context, and it does not change the synthetic anchor or accepted expectations in the frozen test corpus. The recording explicitly selects Street map, so its tile requests reach OpenStreetMap; the normal local outline makes no tile requests and stays available offline. Map imagery is credited to OpenStreetMap contributors, with attribution retained in the screenshot and recording.",
+            "question": "Where does the route on the map come from, and does looking at it send anything to a server?"
+          },
+          {
+            "answer": "They live as assets on the rc.3 GitHub release, not as large binary blobs in Git, and the media keeps its rc.3 capture provenance and asset URLs because the same UI shipped as stable v1.0.0 without feature changes. A media refresh does not rebuild or replace the signed APK. The original wireframes are kept separately, labelled as historical design material at ../plan.html, so they are not confused with current screenshots.",
+            "question": "Where do these images and the video actually live, and does an older capture date mean stale media?"
+          }
+        ],
+        "verdict": "pass"
+      }
+    }
+  ]
+}
