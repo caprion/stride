@@ -1,0 +1,128 @@
+{
+  "reader": "An engineer or agent with the repository open, evaluating the classifier and measure proposal before deciding whether to build on it, port it, or wait. They have not read the lab, the design notes behind this one, or the last section.",
+  "task": "Decide what in this layer is already built versus still proposed, where the classifier vocabulary lives and how it is promoted into the rig, what a measure may and may not say, what is left to build and in what order, and which decisions are still the athlete's.",
+  "posture": "design note (internal reader; repository vocabulary allowed, but rules 1-8, 13 and 16 of docs/writing.md still apply)",
+  "questions": [
+    "What is this proposing, and what has already been built? The page opens as a proposal but several parts are marked built on 2026-12-16, so I need the split before I read anything else.",
+    "What does the classifier decide, and what does a decision carry? Which roles exist, what context a rule reads, and why a role is computed at read time rather than stored.",
+    "Where does the vocabulary live today, and how does it get into the rig? The lab, the written contract, the golden cases, and the promotion rule.",
+    "What does a measure answer, and what is it not allowed to say? The engine's shape, the answer it returns, the default comparison, and the voice contract's refusals.",
+    "What is left to build, in what order, and what blocks it? The per-run facts cache, the schema version, the route, the frontend component and the surfaces.",
+    "Which decisions are still open, and whose are they?"
+  ],
+  "outline": [
+    {
+      "heading": "What is proposed, and what already landed",
+      "purpose": "First screen. State that this is a proposal and not permission to ship, migrate or sync production data, name the tree and branch it was verified against, then list in two short groups what is built (measure engine, steady rule, compression statement, plan importer slices, plan-week kind comparison) and what is not (classify.rs port, per-run facts cache, measure component, surfaces). This is the fact that changes the reader's next action."
+    },
+    {
+      "heading": "What the classifier decides, and against what context",
+      "purpose": "The vocabulary in the reader's terms: four roles, eight rules tried in order with the first match deciding, the five things a decision carries, and the three things the context supplies (the week's facts, the declared race, the window's median steady pace). Close with the property that makes it usable: a role is a function of a run and its context, so it is computed at read time and never stored, and every decision says why."
+    },
+    {
+      "heading": "Where the vocabulary lives, and how a rule is promoted",
+      "purpose": "Say plainly that the vocabulary does not need writing: it exists in the lab, with its contract and its golden cases, and the rig's classify.rs is the port. Give the promotion rule (a rule that stops moving is ported, not copied; the lab copy is then frozen) and the reason the product needs the vocabulary anyway (plan_week.rs marks a session done if any run happened that day, and the kind is never consulted)."
+    },
+    {
+      "heading": "What a measure answers, and what it must refuse",
+      "purpose": "The engine's one shape and six parts, the answer (series, comparison series, sample size per bucket), the default comparison and why, and the refusals the voice contract already machine-checks: no scores, no verdicts, no zone claims, no physiological labels, and every missing value stays missing. A measure is a number with a sample size, and the direction word comes from the closed set or is absent."
+    },
+    {
+      "heading": "What is left to build, and in what order",
+      "purpose": "The build list as decisions, not inventory: the classify.rs port first because nothing else can be right until the vocabulary is, then the engine and one route, then the per-run facts cache (with the schema-version collision and the caveat that a cached steady verdict must not exist), then the measure component and its contextual entries, then the compression statement and the plan importer."
+    },
+    {
+      "heading": "Open decisions, and what is deliberately out of scope",
+      "purpose": "Two decisions left, both the athlete's: whether a measure over observed (HR, pace) pairs is a conversion the rig forbids, and whether the fuel log is in or out (recommendation: out). Then one short list of what this layer does not touch, so a reader does not go looking for it."
+    }
+  ],
+  "keepInMain": [
+    "Status: this is a proposal and not approved; nothing in it is permission to ship, migrate or sync production data. The open decisions belong to the athlete.",
+    "Verified against the tree at 5475642 on branch feat/strava-connector; every claim about what the rig holds today was read out of the code or the schema.",
+    "Built on 2026-12-16: crates/stride-core/src/measure.rs and crates/stride-core/src/steady.rs with the route /measures/{measure}; crates/stride-core/src/compression.rs with the route /insights/compression as a statement and not a measure; the plan importer's column-shape matching, kind from prose, distance from the file's own column, the week's long run, the block shift, and the rep shape as data (plan::SessionShape, plan::StrengthSlot); the plan week's kind comparison, which is a statement and not a mark while adherence stays a count.",
+    "Not built: the classify.rs port, the per-run facts cache, the measure component, and the contextual surfaces.",
+    "The vocabulary already exists in the lab (stride-mvp, src/core/classify.ts) and is the reference implementation; the rig's classify.rs is the port of it, written against the lab's contract and golden cases. The promotion rule is that a rule that stops moving is ported, not copied, and the lab's copy is then frozen.",
+    "A classifier is a pure function of one run plus a context (the week it is judged in, the declared race, the window's median steady pace). A role is therefore computed at read time and never stored, because a stored role would be a value as of one week.",
+    "A faster run is not a fifth role: it is a reading carried beside the role. A race is a race only when it was declared; an inferred race falls through and says so in its evidence.",
+    "The measure engine's answer is a series, a comparison series and a sample size for every bucket; the comparison is always named in the answer, and the previous equal span is the default.",
+    "The voice contract (docs/contract/voice.md) is the boundary and is already machine-checked: no scores, no verdicts about the athlete, no zone claims from a measure, no physiological labels, and every missing value stays missing with the answer saying how many runs that was.",
+    "The per-run facts cache is the real cost of this layer: today a long-range measure decodes every FIT file on every read and the 64-run decode cache never helps. Schema version 9 is already taken by the plan session's shape, so whoever lands second moves to version 10.",
+    "The two open decisions left are the athlete's: whether a measure over observed (HR, pace) pairs counts as the pace-to-heart-rate conversion the rig forbids, and whether the fuel log is in or out (the recommendation is out)."
+  ],
+  "moveToDetail": [
+    "The eight rules in order, with what each one decides, and the table of what a decision carries (role, sublabel, confidence, evidence, checks).",
+    "The full inventory of what the rig holds today: the activities row's columns, what is readable inside the FIT per run, wellness_daily, wellness_observations, activity_observations, race_observations, and plan_sessions.session_type with its eight values.",
+    "The steady rule's exact wording and its exclusions, and the reference product's headline sentence it produces.",
+    "The quarter split: how the run is cut at 25 %, 50 % and 75 % of its distance, what each quarter reports, and how evenness is the coefficient of variation of the quarter paces.",
+    "The table of the eight measures worth building, with each one's metric, filter and aggregate, what it needs, and its status.",
+    "The importer's history: the two real exports, the 140 sessions that were neither classified nor given a distance, the three causes, and the column-shape matching rule.",
+    "The date shift: how a block's race week lands on the athlete's declared race, and the two facts only the athlete can supply.",
+    "The strength block's slot shape and what the importer now stores for it.",
+    "The four-row table of where the classifier lives (lab, contract, golden cases, product) and why the lab earns it.",
+    "What is deliberately not in this layer: Strava, sleep and heart-rate variability and resting heart rate and stress, weather, and scores of any kind.",
+    "The full build specification per layer (core, store, API, frontend), including the typed-string catalogues and the frozen route contract."
+  ],
+  "lengthBudgetWords": 2800,
+  "doNotLose": [
+    "Status line: proposal, not approved; nothing here is permission to ship, migrate or sync production data; the decisions this document leaves open belong to the athlete.",
+    "Tree 5475642, branch feat/strava-connector; claims read out of the code or the schema, not assumed.",
+    "Route /measures/{measure} with the window and the comparison as parameters.",
+    "Route /insights/compression.",
+    "docs/contract/api-paths.md is frozen and route parity is enforced.",
+    "docs/contract/voice.md is the boundary and is already machine-checked.",
+    "crates/stride-core/src/classify.rs, measure.rs, steady.rs, compression.rs, fingerprint.rs, rolling.rs, year.rs, pacing_curve.rs, load.rs, norwegian.rs, challenges.rs, vo2.rs, training_paces.rs, zones.rs, plan_week.rs.",
+    "plan_bases::race_week_shift, PlanShift, plan::SessionShape, plan::StrengthSlot, stride_core::classify::KIND_ORDER.",
+    "~/stride-mvp, stride-mvp/src/core/classify.ts, stride-mvp/src/core/efficiency.ts, stride-mvp/docs/classifier-semantics.md, stride-mvp/test/semantics.test.ts.",
+    "crates/stride-core/strings.json and frontend/src/i18n/catalogue.ts, passing the voice lint.",
+    "Schema version 9 is the plan session's shape (the five columns plan_sessions gains: repetitions, length of each, recovery, anchor, strength slots); the per-run facts cache was going to be version 9 as well, and whoever lands second moves to version 10.",
+    "activity_samples is the sanctioned cache exception: prunable at any time, always re-derivable from the file, never a second source of truth. The derived series are recomputed on read, never stored.",
+    "decode_cache_capacity holds 64 runs; a twelve-week window is about sixty runs; a ten-year chart is over two thousand runs.",
+    "The activities row carries source, external_id, name, sport_type, start_time, local_date, distance_m, moving_time_s, elapsed_time_s, elevation_gain_m, avg_hr, max_hr, fit_blob (the source of truth, byte for byte) and fit_sha256.",
+    "Inside the FIT: laps (index, distance, duration, average and maximum speed, average and maximum heart rate, average and maximum cadence, elevation gain and loss), samples (index, elapsed seconds, kind - run, walk or stand - cumulative distance, speed, stored and corrected cadence, heart rate, altitude), session-level avg_cadence, max_cadence, calories and avg_speed.",
+    "wellness_daily (sleep and its stages, hrv_ms, resting_hr, stress_avg), wellness_observations, activity_observations (one row per activity, source, field and item), race_observations.",
+    "plan_sessions.session_type is easy | tempo | long | interval | race | rest | strength | unclassified, with a target distance and a pace band.",
+    "Four roles - easy, long, quality, race - and eight rules tried in order, the first that matches deciding: marked, race, workout-steps, vo2, lt, long, strides, easy.",
+    "A decision carries the role, the sublabel, the confidence, the evidence and the checks.",
+    "Evidence example: \"1:38:41 moving (>= 75 min); pace 7:33 /km; average HR 152 bpm (77% of max)\".",
+    "A faster run is at least 45 s/km quicker than the window's median steady pace; before the race rule changed that was three runs on the athlete's history, labelled easy or long run.",
+    "Faster-run evidence example: \"49 s/km quicker than the median steady pace 7:10 /km\". The reading is \"Faster than the usual steady pace\".",
+    "Only the runs the steady measure measures carry the reading: the steady measure leaves out races and quality sessions.",
+    "The race rule reads the athlete's declared race - its distance and its day - and a run is that race when it is the same distance, within three per cent, on the declared day.",
+    "An inferred race is not a race; it falls through and its evidence says so: \"looked like a 10K at 5:31 /km, and no race was declared for that day\".",
+    "On the athlete's own history the race rule used to decide six runs and one was the declaration: five looked like a race and were never declared. The blind spot rides on the decision so the app can say how many runs looked like a race and were never declared.",
+    "The steady rule: one continuous stretch of at least twelve minutes inside the easy heart-rate band, after the warm-up, using the longest such stretch. Excluded: races, quality sessions, long runs that carry a tempo or progression block, runs under twenty minutes, and runs with no heart rate.",
+    "The reference headline the steady measure produces: \"Last 4 weeks: median 7:10 /km at 150 bpm, 14 s/km faster vs. the 4 weeks before: 7:24 /km at 152 bpm\".",
+    "Steady is not a role and not a zone claim: the rig has no lactate, never converts pace to heart rate, and its bands are the athlete's own (zones.rs).",
+    "The quarter split cuts the run at 25 %, 50 % and 75 % of its distance and reports each quarter's distance, time, pace, elevation change and average heart rate; evenness is the coefficient of variation of the quarter paces. The reference's published splits: \"Q1 4:38, Q2 4:36, Q3 4:44 +6 s, Q4 4:35 -4 s\".",
+    "Measure shape: metric (avg HR, cadence, pace, split CV, load, distance, elevation), filter, aggregate (mean, median, p90, sum, count, max, min, trend), window, comparison, grouping (week, month, year, kind).",
+    "The answer is a series, a comparison series and a sample size for every bucket.",
+    "The two comparisons and the questions they answer: previous equal span (\"is this getting better lately?\") and same period last year (\"is this better than it was at this time of year?\"). The previous equal span is the default and the comparison is always named in the answer.",
+    "The direction words are a closed set: better than usual, about usual, could be better - or absent.",
+    "Refusals: no scores (\"Racecraft 94\", \"quality 54/100\", \"on track\"); no verdicts about the athlete (\"Your aerobic base is weak\"); no zone claims from a measure (a measure may count minutes in the athlete's own bands and may not infer a band); no physiological labels (\"Zone compression\", \"LT2\", \"vVO2max\"); ship the drop, not the band.",
+    "Every missing value stays missing: a run with no heart-rate reading does not count towards that measure, and the answer says how many runs that was.",
+    "Permitted measure arithmetic named in the doc: the seconds, the s/km, the percentage of maximum each race held, the VDOT drop - and the example sentence \"Median steady pace 5:12/km, 3 s/km quicker than the previous twelve months, over 41 runs\".",
+    "Kinds are exclusive and ordered race -> long run -> quality -> faster run -> easy, computed at read time with the role and never stored.",
+    "The measures table's eight rows and their statuses: HR at your usual pace (the flagship), Cadence by year split by kind (needs the per-run facts cache; per-run cadence comes from the FIT, not the activities row), Split evenness over time (needs the per-run facts cache), Long run progression (ready; challenges.rs already measures the week's longest run), Fitness and form (ready; load.rs, exponential, 42 d and 7 d), Pace at your usual heart rate (open question), Race debrief (mostly ready, no score), The compression reading (built 2026-12-16, a statement and not a measure).",
+    "The information architecture is fixed: Today, Runs, Progress, Body, at every width. A measure is a contextual surface reached from Progress, from a run or from the cockpit, and never a fifth tab.",
+    "The race calendar with a countdown and a tune-up tag is not rebuilt; a calendar of upcoming races with days remaining belongs on the cockpit or in the run's context.",
+    "The fuel log and its quality score are out of scope for this layer, and the decision to keep it out should be written down rather than left implied.",
+    "Column matching is by shape, not spelling: the name is lower-cased, underscores and hyphens become spaces, and a unit in brackets is taken out of the name and kept as the unit. So Distance (km) is a distance column in kilometres and Workout Type is a kind column. A column the file does not have stays absent.",
+    "Two real exports: a run block of 56 sessions and a strength block of 84 sessions; before the fix, not one of the 140 sessions was classified and not one carried its distance. The three causes: no kind column (kind written as prose, \"Run 5 km easy\"), the distance column named Distance (km) not matched exactly, and the strength block's kind column named Workout Type.",
+    "The distance comes from the file's own column and never from the number in the prose, because the prose rounds: \"Run 8 km\" is a session the file measures at 8.3 km.",
+    "The house rule stays: a workout the vocabulary does not know is unclassified. The fix is to grow the vocabulary deliberately and match column names by shape, not to guess.",
+    "The RunStrong block runs from 17 January 2027 to 13 March 2027, and its race is a 10K on 13 March; the eight weeks that lead to it move with the race week when the athlete declares that race. A block with no declared race, or with no race of its own, starts on the day it was imported.",
+    "The race has to be declared - the rig's race form asks for a distance, a time and the day it was run - and a run's pace is not a declaration.",
+    "The catalogue's kinds: ga, ga_speed, endurance, lt, vo2max, race_pace, goal_race, rest_cross, each with the method's own name and pace rule; a session carries a kind, a distance and a detail in prose (\"3 x 8 min, jog 3\").",
+    "The prose-kind rule: \"easy\" and \"very easy\" are easy; \"very easy with strides\" is an easy run with strides; a session with repetitions and a pace or a recovery is a quality session; \"race day\" is a race; \"strength\" is strength; \"rest\" is rest; anything the rules do not name stays unclassified and keeps the athlete's own words.",
+    "The rep shape read as data: \"2 x 10 min at subthreshold pace with 2 min recovery\" has repetitions, a duration, a recovery and an anchor; the anchor is read as a distance and resolved through the rig's own chain; the guide's own row sits beside what the session asked for.",
+    "The strength shape example: \"Primer (1 exercises), Main Hip Hinge (3 exercises), Upper Pull (1 exercises), Accessory (Quad) (1 exercises), Calf Isometrics (1 exercises)\". The athlete's own words stay as the file wrote them, and the guide's table says nothing about a strength session.",
+    "Fourteen kilometres is the rig's floor for a long run: the longest of the week's easy runs is read long, a week whose longest run reaches 14 km has that day read long, a block holding no run of 14 km is a short block whose weeks' longest days are its long days, a day the file called something else keeps what the file said, and a race is never a long run. One classifier, two consumers.",
+    "A programme's entry requirement is stated beside the athlete's own mileage and never compared (\"this level asks for 40.2 to 56.3 km a week\"); the rig does not score the fit.",
+    "The promotion rule: a rule that stops moving is ported, not copied; the port carries the golden cases and the lab's copy is then frozen. The lab is ~/stride-mvp, on version control, with CI.",
+    "plan_week.rs marks a session done if any run happened on that day and never consults the kind; the built comparison sets the kind of the run that happened against the kind the plan prescribed, beside the distance comparison, as a statement and not a mark, with adherence still a count.",
+    "The per-run facts cache would hold the run's average cadence, the coefficient of variation of its quarter paces, its quarter paces, its median steady pace, and whether it was steady under the tolerance in force - but a cached steady verdict depends on a tolerance and on the window, so the cache holds the facts and the classification is computed at read time from them.",
+    "The build order, with its statuses: 1 classify.rs (the port, with the lab's golden cases as fixtures; the rig adds the quarter split), 2 measure.rs and one route (HR at your usual pace over a twelve-week window), 3 the per-run facts cache, 4 the surfaces (the measure component and the contextual entries), 5 the compression reading (built 2026-12-16), 6 a third-party plan read (partly done 2026-12-16; it rides on STR-1 and STR-2 rather than replacing them).",
+    "Open decision 5: Pace at your usual heart rate needs the (HR, pace) pair per run, and the rig has a standing rule never to convert pace to heart rate; is a measure over observed pairs a conversion? Open decision 6: the fuel log, in or out, with the recommendation out. Decisions 1-4 are answered (comparison default, steady tolerance, the faster run, what counts as a race).",
+    "Out of scope: Strava (the Garmin path is complete; the connector on branch feat/strava-connector stays out of the store, out of the model path and out of this layer); sleep, HRV, resting heart rate and stress; weather (the race debrief shows a temperature and the rig has no weather source); scores of any kind, with the lint already banning the words."
+  ]
+}

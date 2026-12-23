@@ -1,0 +1,110 @@
+{
+  "doc": "docs/release-notes-v0.12.0-rc.1.md",
+  "review": {
+    "blocking": [
+      {
+        "quote": "This is a signed Android pre-release for phone testing, not a production-accepted release. It retains the existing app identity and signing certificate. Back up important history before testing an upgrade. Do not uninstall the existing app to work around an installation error: uninstalling removes its local data.",
+        "issue": "The opening 46 words answer \"what is this\" and \"what must I do\", but never say what changes on the phone. writing.md rule 2 requires the first 50 words to say what this is, what changes for the reader, and what they must do; the reader's third question (\"what will I actually see change when I open the app?\") is answered only ~90 words later, inside jargon, with no heading to jump to. A reader who skims for thirty seconds and wants to know whether to install never learns what they will see."
+      },
+      {
+        "quote": "## Phone checks still required",
+        "issue": "This is the only heading in the document. Five of the six reader questions \u2014 what changes on screen, what happens to your data (backup, restore, export, first history sync), what to test, what is retained \u2014 sit in unlabelled paragraphs that no heading names and no scan can reach. writing.md rules 10 and 12 are broken: headings must be things the reader recognises, and the facts that change the decision must be findable on the main text. The sister note for 2.0.0 answers the same reader with headings \"What changes on your phone\", \"What happens to your data when you open the app\", \"What the phone still cannot do\" and \"What has not been checked on a physical phone\"."
+      },
+      {
+        "quote": "Absent signals stay in collapsed disclosure, while available history, activity heart rate and routes remain visible.",
+        "issue": "Internal jargon in a user-facing release note: \"signals\" and \"collapsed disclosure\" are the repository's words, not words on the phone screen (writing.md, Terms by audience: internal vocabulary is banned unless it is on screen or defined). The reader cannot tell what they will see for a missing measurement."
+      },
+      {
+        "quote": "The native calendar follows the phone's current timezone offset.",
+        "issue": "Internal jargon: \"native calendar\" and \"timezone offset\" are implementation words, not screen words. writing.md rules 5 and 9 want the screen named and the actor named; the reader should be told the calendar shows their local time."
+      },
+      {
+        "quote": "Initial history targets approximately twelve months through bounded, resumable jobs. Activity and wellness checkpoints are independent.",
+        "issue": "Internal jargon, and a false-friend: \"bounded, resumable jobs\" is implementation vocabulary, and \"checkpoints\" here means dated markers inside the sync walk (android/app/src/main/java/app/stride/running/sync/PullWindow.kt, SyncRequest.kt), while the app has a user-facing Checkpoint feature (/checkpoint, the weekly review against the plan). A reader who knows the app reads a wrong statement about a screen that exists."
+      },
+      {
+        "quote": "Settings opens native encrypted backup, restore and readable-export controls.",
+        "issue": "Internal jargon: \"readable-export\" is a compound term the reader has never seen, and \"native\" is an implementation adjective. The reader needs the names of the buttons in Settings (\"backup\", \"restore\", \"export\"), not our adjective for them."
+      },
+      {
+        "quote": "Physical-device upgrade, document-provider delivery, restore on a second phone, locking during transfer and process-death behavior have not been accepted.",
+        "issue": "Internal jargon: \"document-provider\" and \"process-death behavior\" are Android-implementation words. This is the section the reader is asked to act on, and the items they are expected to test must be in plain words (for example: picking the save location through the phone's file picker, and the app being killed by the system mid-transfer)."
+      },
+      {
+        "quote": "Pending encrypted archives can resume through activity recreation. Orphaned encrypted staging older than one day is cleaned when the data screen opens; active and pending transfers are preserved.",
+        "issue": "Internal jargon: \"activity recreation\" and \"orphaned encrypted staging\" are implementation terms. The user-visible behaviour here (a backup that was interrupted resumes; a half-finished backup older than a day is cleared when you open the data screen) is stated in our words instead of the reader's, so the reader cannot tell whether their own backup will be deleted \u2014 the one thing the \"older than one day\" rule decides."
+      }
+    ],
+    "factIssues": [
+      "The file under review is byte-identical to the tracked original (git HEAD:docs/release-notes-v0.12.0-rc.1.md), so the rewrite stage produced nothing to compare: no fact, route, command, number, link or frozen statement was lost, changed or invented. Every blocking issue above is a writing-rule failure in the original text, not a loss introduced by a rewrite.",
+      "\"Activity and wellness checkpoints are independent\" uses the word \"checkpoints\" for dated markers inside the history import (PullWindow.kt, SyncRequest.kt) while the app also ships a user-facing Checkpoint feature (/checkpoint, the weekly review against the plan, per docs/release-notes-v2.0.0.md). As written the sentence reads as a statement about a screen the reader knows, and is wrong in their reading.",
+      "\"No live Garmin sync is performed as part of release verification.\" is true of the verification, not of the build, but a reader who relies on Garmin sync will read it as \"Garmin sync is not in this build\". The sentence must be scoped to the release verification; the fact itself (no live Garmin sync during verification) is preserved and correct against the source.",
+      "\"Azure light is the default across the app and native setup/data screens\" names a theme but never says what the reader will see, and \"native setup/data screens\" is not a screen name the reader recognises. The theme name could not be confirmed in frontend/src/i18n/catalogue.ts, so the on-screen spelling should be checked before the note goes out.",
+      "Facts verified against the source and correct as written: the twelve-month history default (android/.../sync/PullWindow.kt DEFAULT_DAYS = 365L, PullWindowTest \"the ordinary history target is about twelve months\"), the 52-week progress range (frontend/src/pages/progressRange.tsx RANGES = [4, 8, 12, 26, 52]), the encrypted-staging cleanup older than one day (android/.../data/BackupArchive.kt, YourDataActivity.kt \"Expired encrypted staging could not be cleaned\"), and the 7/28/90/365-day calendar windows. No number, link or frozen statement is wrong."
+    ],
+    "lostContent": [
+      "None. The file under review is byte-identical to the tracked original (diff against git HEAD:docs/release-notes-v0.12.0-rc.1.md is empty), so every fact, number, limit, frozen statement and screen name of the original survives: signed pre-release with the same app identity and signing certificate, back up before upgrading, do not uninstall, Azure light default, Today/Body/Progress screens, 7/28/90/365-day windows, 52-week window, absent signals collapsed, timezone handling, twelve-month history target, independent activity and wellness walks, partial failures visible, no deletion on incomplete scans, mobile data allowed, older history on request, Settings backup/restore/export, passphrase independent of the Keystore and not stored, Android document picker for destination, restore merge behaviour, Garmin credentials not transferred, CSV/JSON exports unencrypted with units and excluding names, coordinates and notes, run stories/split explanations/zones/Compare retained, no Garmin future-plan access, no live Garmin sync during verification, the five outstanding phone checks, restart on interrupted restore/export, resumable pending archives, one-day staging cleanup, pre-release track and previous stable release."
+    ],
+    "nonBlocking": [
+      {
+        "quote": "Existing run stories, split explanations, computed zones and Compare are retained.",
+        "issue": "Answers the reader's \"is anything I rely on gone\" question only for Compare and the stories; \"split explanations\" and \"computed zones\" are our words for what the reader sees on screen (for example the pace split and the heart-rate zones). Name the screen in the reader's words."
+      },
+      {
+        "quote": "No Garmin future-plan access is claimed; typed or imported plans remain separate.",
+        "issue": "Reassuring but vague for the reader who asks about \"my plan\". It does not say whether the plan they already have stays on the phone after the upgrade; state that plainly."
+      },
+      {
+        "quote": "Interruption and export restart behaviour: \"Interrupted restore/readable export asks for a restart rather than saving passphrases or plaintext contents.\"",
+        "issue": "Not a quote from the document, a suggestion: the sentence about interrupted restore and export asks for a restart instead of saving the passphrase or plaintext is good and should stay, but the phrase \"readable export\" should be the reader's word for the export the app offers."
+      },
+      {
+        "quote": "Keep this build on the pre-release track until those checks pass. The previous stable release remains available.",
+        "issue": "Good close, but the reader is not told where to get the previous stable release or that installing this over the current app keeps the same icon and the same history. Suggest one plain sentence: install over the app you have; if anything goes wrong, the stable release is still there."
+      },
+      {
+        "quote": "Physical-device upgrade, document-provider delivery, restore on a second phone, locking during transfer and process-death behavior have not been accepted.",
+        "issue": "The section lists what has not been accepted but never says what the reader is expected to test on their own phone. Suggest a plain lead-in naming the reader as the tester and the five checks as their tasks."
+      },
+      {
+        "quote": "Azure light is the default across the app and native setup/data screens.",
+        "issue": "Names a theme without saying what changes for the reader. Suggest saying the app now opens in the light theme and that the setting is in the native setup and data screens."
+      },
+      {
+        "quote": "Today shows recorded activity across the week. Body explores selected dates and 7/28/90/365-day calendar windows; charts keep gaps rather than joining missing measurements.",
+        "issue": "Not a quote from the document, a suggestion: the paragraph lists seven separate screen changes in one block; bullets with a bold lead each would let a 30-second skim pick the one screen they care about."
+      },
+      {
+        "quote": "check_prose.py --json docs/release-notes-v0.12.0-rc.1.md",
+        "issue": "Not a quote from the document: the mechanical check is clean \u2014 343 words, 31 sentences, mean 11.1 words, p90 17, max 20, no sentence over 25, no banned-term hits, no \"own\", no \"the athlete\". Every blocking issue above is invisible to the mechanical check, which is why writing.md calls it a smoke alarm and not a judge."
+      }
+    ],
+    "readerAnswers": [
+      {
+        "answer": "It is a signed Android pre-release for phone testing, not a production-accepted release. It keeps the existing app identity and the existing signing certificate, so it installs over the app you already have. It is not production-accepted, and it is not a finished release.",
+        "question": "What is this build, and is it safe to put on my phone?"
+      },
+      {
+        "answer": "Back up important history before you test the upgrade. Do not uninstall the existing app to work around an installation error \u2014 uninstalling removes its local data. The stable release stays available, and this build stays on the pre-release track until the phone checks pass.",
+        "question": "What do I have to do \u2014 and not do \u2014 before I install it?"
+      },
+      {
+        "answer": "Azure light is the default across the app and the native setup and data screens. Today shows recorded activity across the week. Body explores selected dates and 7/28/90/365-day calendar windows, and charts keep gaps rather than joining missing measurements. Absent signals stay in collapsed disclosure, while available history, activity heart rate and routes remain visible. Progress includes a 52-week window. The native calendar follows the phone's current timezone offset.",
+        "question": "What will I actually see change when I open the app?"
+      },
+      {
+        "answer": "Settings opens native encrypted backup, restore and readable-export controls. A backup uses a user-chosen passphrase independent of the original phone's Keystore; Stride does not save that passphrase and cannot recover a backup without it. The Android document picker chooses the destination. Restore merges: matching records can update, and unmatched records remain. Garmin credentials are not transferred. CSV/JSON exports are unencrypted numeric observations with explicit units, not recovery backups; they exclude names, coordinates and notes. The first history sync targets approximately twelve months through bounded, resumable jobs; activity and wellness checkpoints are independent; partial failures remain visible; incomplete scans do not authorize deletion; mobile data is allowed; older history can be requested without restarting completed work.",
+        "question": "What happens to my data: backup, restore, export, and the first history sync?"
+      },
+      {
+        "answer": "Not accepted yet: physical-device upgrade, document-provider delivery, restore on a second phone, locking during transfer, and process-death behavior. Behaviour that is specified but untested on a device: an interrupted restore or readable export asks for a restart rather than saving passphrases or plaintext contents; pending encrypted archives can resume through activity recreation; orphaned encrypted staging older than one day is cleaned when the data screen opens, while active and pending transfers are preserved.",
+        "question": "What has not been checked on a real phone yet, and what am I expected to test?"
+      },
+      {
+        "answer": "Existing run stories, split explanations, computed zones and Compare are retained. No Garmin future-plan access is claimed; typed or imported plans remain separate. No live Garmin sync is performed as part of release verification.",
+        "question": "Is anything I rely on gone \u2014 Garmin sync, my plan, Compare, my run stories?"
+      }
+    ],
+    "verdict": "revise"
+  }
+}

@@ -1,0 +1,208 @@
+{
+  "doc": "frontend/README.md",
+  "reviews": [
+    {
+      "stage": "review",
+      "result": {
+        "blocking": [
+          {
+            "quote": "All fifteen are in [The fixture variants](#the-fixture-variants).",
+            "issue": "Wrong number, and a completeness claim the original did not make. The fixture module's own table (`frontend/src/fixtures/index.ts`, lines 2497\u20132513) lists seventeen variants: `1`, `over`, `noclose`, `empty`, `nowellness`, `fresh`, `connected`, `route`, `stale`, `failed`, `baseline`, `noplan`, `notenough`, `paused`, `duplicate`, `uncalibrated` and `zones`. The cut's list of fifteen omits `uncalibrated` (\"no zone model has been read, so the bands have no value\") and `zones` (\"the run's heart-rate samples have been read, so the zone ribbon has its times\"), so a contributor told \"All fifteen\" would not look for those two states. The original did not claim completeness; it pointed at the source: \"The list is at the top of the fixture file.\" That pointer is dropped, so nothing corrects the count. Either drop the count, keep the pointer to the top of the fixture file, or add the two missing variants."
+          },
+          {
+            "quote": "Two more gates come from the token file, the one source of colour, size, radius and shadow. `npm --prefix frontend run tokens:check` compares the generated files with the tokens and scans the source for raw hex values, naming the component in the failure. Generated files are regenerated, never hand-edited: `src/tokens.css`, `android/app/src/main/res/values/colors.xml`, `crates/stride-core/strings.json` and the fixture JSON files. `npm --prefix frontend run tokens:generate` writes the token ones.  (repeated in the reference section as: \"npm --prefix frontend run tokens:generate   # write the generated files / npm --prefix frontend run tokens:check      # the gate's check: parity, and no raw colour\" and \"The generated files are compared with what the tokens say, and the app's source is scanned for raw hex values. A component that names a colour is named in the failure.\")",
+            "issue": "The same content is duplicated across two sections. \"Check your change\" and the reference section \"Palettes\" both carry the `tokens:check` command, the `tokens:generate` command, the list of generated files, and the same explanation of what the check does. The original kept all of it once, in the tokens section. Keep the command list in the main text and point to the reference section, or keep the detail in the reference section and leave the main text with the gate named once."
+          },
+          {
+            "quote": "## Every route and what its screen shows ... | `/rig` | the desktop opens it | ... | `/health` | the version About carries |",
+            "issue": "The route table is changed relative to the original and is now wrong as a route list. The original's \"The screens\" table listed the app's nine routes; the cut adds two rows, `/rig` and `/health`, and the heading now claims \"Every route\". Neither is a route of this app: `frontend/src/app/App.tsx` has no `<Route path=\"/rig\">` and no `<Route path=\"/health\">` \u2014 `/rig` is a desktop host path and `/health` is a backend API path (`src/lib/api.ts:183`), so a contributor hunting for the code behind a row of this table will find nothing. The cut also leaves out real routes the app serves (`/runs/:id/film`, `/progress/:panel`, `/profile`, `/plan/block`, `/plan/bases`, `/heatmap`, `/year`, `/pace`), which the original left out too, so the heading's \"Every\" overstates either way. Keep the table as the original's route list, and mention `/rig` and `/health` only where the original mentions them (Settings and About)."
+          }
+        ],
+        "factIssues": [
+          "\"All fifteen are in [The fixture variants]\" \u2014 the fixture module lists seventeen variants; `uncalibrated` and `zones` are missing from the cut's list, so the count and the completeness claim are wrong.",
+          "The route table gains `/rig` and `/health` rows; neither is a route of the frontend app (`frontend/src/app/App.tsx` has no such `<Route>`), and the heading \"Every route and what its screen shows\" claims completeness the list does not have.",
+          "The cut says \"the core is the code under `crates/stride-core/`\" but never defines \"the api\", although \"the api's\" is used throughout (Settings, charts' axes, tokens, fixtures) \u2014 undefined shorthand for the reader who has not read the contracts.",
+          "Checked and sound: `npm --prefix frontend ci|dev|build|typecheck|lint:voice|test:unit|test:viewport|test|tokens:check|tokens:generate|fixtures:export` all exist in `frontend/package.json`; `cargo test -p stride-api --test fixture_parity`, `cargo run -p stride-core --example export_catalogue`, `crates/stride-api/tests/frontend_shapes.rs`, `crates/stride-core/src/units.rs`, `crates/stride-core/strings.json`, `src/lib/{api,transport,connect,download,types,palette,format}.ts`, `src/i18n/catalogue.ts`, `tests/{ownership,catalogue,connect}.test.ts`, `scripts/voice-lint.mjs`, `scripts/viewport-matrix.mjs`, `scripts/shots.mjs`, `tokens.ts`, `docs/media/README.md`, `docs/plan.html`, `docs/contract/{core-contract,api-paths,voice}.md` all exist; `src/lib/units.ts` correctly does not exist; the six viewport widths and the 44px/680px/1240px/600px/1023px numbers match the original."
+        ],
+        "lostContent": [
+          "The Compare section drops the original's scope statement: \"The runs are the athlete's own: the screen asks the candidates route which runs there are\" \u2014 the cut keeps the mechanics (\"leaves out the one it is already on, and puts the nearest distances first\") but no longer says the candidates are your own runs.",
+          "The `over` variant loses the original's \"the only fixture where the distance comparison appears\"; the cut keeps only \"the last run beyond 10% of the plan's target\".",
+          "\"The list is at the top of the fixture file.\" \u2014 the original's pointer to the authoritative variant list is gone.",
+          "\"The app's charts keep their own scales (the x-axis is in minutes, the volume chart is in kilometres).\" \u2014 the specific scales are lost; the cut keeps only \"Elapsed-time scales and chart geometry remain frontend concerns.\"",
+          "\"the pace axis used to be raw seconds\" \u2014 the historical note explaining why a bare number on an axis is forbidden.",
+          "\"Nothing unwraps anything.\" \u2014 the one-line statement that no layer unwraps the response body.",
+          "\"The port of `units.rs` was exact, and it still drifted \u2014 because nothing failed when it did.\" \u2014 the reason `tests/ownership.test.ts` exists; the cut keeps only \"A convention is not a rule.\"",
+          "\"and a colour scheme is a property of this screen\" \u2014 the reason the palette is not part of the api's settings; the cut keeps only \"those are the runner's training \u2014 the goal and the pause\".",
+          "\"`src/fixtures/index.ts` is a synthetic, typed fixture set\" \u2014 the cut says \"The fixture set is synthetic: no real person, no real numbers, no real dates\", dropping that the fixture set is typed.",
+          "The original's `## The API client` section title and its \"The route contract and deliberate amendments live in [`api-paths.md`]\" link survive, but the cut's main text now calls the same table \"the frozen route table\", without the original's note that deliberate amendments live there."
+        ],
+        "nonBlocking": [
+          {
+            "quote": "The screen asks the **candidates route** which runs there are, leaves out the one it is already on, and puts the nearest distances first.",
+            "issue": "The original's scope sentence \"The runs are the athlete's own\" is gone. The rule forbids \"the athlete\" for a user-facing reader, so the fix is to keep the fact in the reader's words: \"the candidates are your own runs\"."
+          },
+          {
+            "quote": "?fixtures=over       the last run beyond 10% of the plan's target",
+            "issue": "The original's \"the only fixture where the distance comparison appears\" is lost for the `over` variant (the `noclose` row still says \"no comparison\", so the pair still reads)."
+          },
+          {
+            "quote": "Elapsed-time scales and chart geometry remain frontend concerns.",
+            "issue": "The original's concrete scales \u2014 \"the x-axis is in minutes, the volume chart is in kilometres\" \u2014 are lost; only the principle survives."
+          },
+          {
+            "quote": "A bare number on an axis is the app printing a domain number, which \u00a78 of the core contract forbids.",
+            "issue": "The original's \"the pace axis used to be raw seconds\" (why a bare number on an axis is forbidden) is lost."
+          },
+          {
+            "quote": "**No envelope.** The body is the body.",
+            "issue": "The original's \"Nothing unwraps anything.\" is lost; the meaning survives in \"The body is the body.\""
+          },
+          {
+            "quote": "A convention is not a rule. `tests/ownership.test.ts` scans the app's source for the shapes a second implementation of the domain would take.",
+            "issue": "The original's reason for the test \u2014 \"The port of `units.rs` was exact, and it still drifted \u2014 because nothing failed when it did\" \u2014 is lost, so the test's purpose is less clear."
+          },
+          {
+            "quote": "It is deliberately not part of the api's settings: those are the runner's training \u2014 the goal and the pause.",
+            "issue": "The original's \"and a colour scheme is a property of this screen\" is lost, and \"the runner's training\" is a third-person stand-in for \"your training\" \u2014 the reader is \"you\" here."
+          },
+          {
+            "quote": "The fixture set is synthetic: no real person, no real numbers, no real dates.",
+            "issue": "The original said the fixture set is \"synthetic, typed\"; \"typed\" is lost."
+          },
+          {
+            "quote": "## Find the screen you are changing",
+            "issue": "Suggestive but not delivered: the section gives the route and the screen name, never the file the screen's code lives in (the router is `src/app/App.tsx`, the screens are under `src/pages/`). The original never said this either, so it is a suggestion, not a loss."
+          },
+          {
+            "quote": "## Check your change",
+            "issue": "Suggestive: the reader is a contributor about to open a pull request, and the repository's single gate is `bash scripts/gate.sh` (per `CONTRIBUTING.md` and `scripts/gate.sh`), which the cut never names. The original never named it either."
+          },
+          {
+            "quote": "The core is the code under `crates/stride-core/`.",
+            "issue": "The cut defines \"the core\" for the reader but never \"the api\", although \"the api's\" and \"the api slice\" are used throughout (Settings, charts' axes, tokens, fixtures, types). One short definition would help."
+          }
+        ],
+        "readerAnswers": [
+          {
+            "answer": "The shared Android and desktop UI of Stride v2, written once for every width. Install and run it with three commands: `npm --prefix frontend ci`, then `npm --prefix frontend run dev` (serves http://localhost:5173), then `npm --prefix frontend run build` (writes the bundle into `frontend/dist`).",
+            "question": "What is this app, and what do I run to see it on my machine?"
+          },
+          {
+            "answer": "Four destinations are always present \u2014 Today (`/`), Runs (`/runs`), Progress (`/progress`), Body (`/body`) \u2014 and Compare (`/compare/:id`) and Plan week (`/plan`) are contextual, reached from a run or from Today. The route-to-screen table is in the reference section \"Every route and what its screen shows\" (which also lists `/rig` and `/health`, see blocking). The cut names the shared modules a change touches \u2014 `src/lib/api.ts`, `src/lib/types.ts`, `src/lib/transport.ts`, `src/lib/connect.ts`, `src/lib/download.ts`, `src/lib/palette.ts`, `src/lib/format.ts`, `src/i18n/catalogue.ts`, `src/fixtures/index.ts`, `tokens.ts` \u2014 but it never names the file behind a screen, so this question is only partly answered.",
+            "question": "Which route and which screen am I changing, and where does that screen's code live?"
+          },
+          {
+            "answer": "Three rules. (1) The core owns the domain's sentences and the domain's numbers (`docs/contract/core-contract.md` \u00a78): the direction word, the arithmetic, the direction of travel, the Rest line and the pattern sentences arrive already rendered; a domain number arrives as a `RenderedValue` `{ text, raw }`; there is no `format:` hint in the client's types; `src/lib/format.ts` is chrome only; there is no `src/lib/units.ts`; the app does no rounding. (2) Every string the app writes lives in `src/i18n/catalogue.ts`, typed and closed \u2014 a banned word written inline in a component fails the build, and `npm --prefix frontend run lint:voice` enforces the contract's word list (`docs/contract/voice.md`), the closed `direction` set, `pattern` sample sizes, whole `statement` sentences and options that never name a vital. (3) `tests/ownership.test.ts` scans the source for a second implementation of the domain (a formatter for a domain value, a rounding, a `format:` hint, a port of the core's units under another name); a chart's geometry is allowed, its words are not.",
+            "question": "What will fail the build if I get it wrong \u2014 what does this app render itself, and what must it take from the core?"
+          },
+          {
+            "answer": "Add `?fixtures=1` to the URL: the app answers from `src/fixtures/index.ts` instead of the network, so every screen can be rendered, reviewed and tested without a backend. The variants are the states (`empty`, `stale`, `failed`, `noplan`, `notenough`, `paused`, `duplicate`, `over`, `noclose`, `nowellness`, `fresh`, `connected`, `route`, `baseline`, and the default `1`), listed in \"The fixture variants\"; what each state says is in \"Every state a screen can be in\". The cut says there are fifteen of them \u2014 the fixture module itself lists seventeen.",
+            "question": "How do I look at a screen's states (empty, stale, failed, no plan) without a backend?"
+          },
+          {
+            "answer": "`npm --prefix frontend run typecheck`, `npm --prefix frontend run lint:voice`, `npm --prefix frontend run test:unit`, `npm --prefix frontend run test:viewport`, `npm --prefix frontend test` (all four in that order) and `npm --prefix frontend run build`; plus `npm --prefix frontend run tokens:check` as a gate on raw colours and generated-file parity. The viewport matrix needs a browser: `npx playwright install chromium`. `scripts/shots.mjs` is a development aid, not a gate (`node scripts/shots.mjs 390 empty`).",
+            "question": "What do I run to check my change before I open a pull request?"
+          },
+          {
+            "answer": "They live in `docs/contract/`: `core-contract.md` (\u00a78, who owns the sentences and the numbers), `api-paths.md` (the frozen route table, \"The shape of an answer\") and `voice.md` (the banned words). A route or DTO change travels with its contract, its tests and a matching plan amendment; the current response shapes are implemented in the backend, declared in `src/lib/types.ts` and checked by `crates/stride-api/tests/frontend_shapes.rs`. `src/lib/api.ts` is the one typed client over that route table; `src/lib/transport.ts` is the single transport (Capacitor bridge, or `fetch` over loopback) and keeps the no-envelope and typed-failure rules. The Settings and Connect routes are listed in \"Settings and Connect routes\".",
+            "question": "Where do the contracts live, and what do I have to do if my change touches a route or a response shape?"
+          }
+        ],
+        "verdict": "revise"
+      }
+    },
+    {
+      "stage": "re-review-followup",
+      "result": {
+        "blocking": [
+          {
+            "quote": "The band is decided by **container** width, in CSS (`@container shell`), not by the viewport.",
+            "issue": "This sentence appears verbatim in the main text (under \"Find the screen you are changing\") and again, word for word, as the opening line of the reference section \"How the layout picks an arrangement\" \u2014 which then adds the split-screen/foldable/resize detail the main text does not carry. The same content is duplicated across two sections; keep the main-text lead and drop the repeated sentence from the reference section (or vice versa)."
+          },
+          {
+            "quote": "Every string the app writes lives in `src/i18n/catalogue.ts`, typed and closed.",
+            "issue": "Repeated verbatim between the main-text bullet list under \"What the app renders, and what it is given\" and the opening line of the reference section \"The words the voice lint refuses\". The reference section should start with the new content (the banned-word list and the four rules), not with the sentence the main text already carries."
+          }
+        ],
+        "factIssues": [
+          "Lost fact (chart scales): the original stated twice that \"the x-axis is in minutes, the volume chart is in kilometres\" \u2014 once in \"The charts' axes\" and once in \"And the test that holds the line\" (\"A chart's own geometry is allowed \u2014 the x-axis is in minutes and the volume chart is in kilometres, because a chart's scale is the app's\"). The draft keeps only the abstraction \"Elapsed-time scales and chart geometry remain frontend concerns\" and replaces the ownership-test sentence with a cross-reference (\"see The charts' axes\") that now points at a section which no longer carries the concrete facts.",
+          "Lost clause: \"the pace axis used to be raw seconds\" \u2014 the original's example of why a bare number on an axis is forbidden.",
+          "Lost rationale: \"The port of `units.rs` was exact, and it still drifted \u2014 because nothing failed when it did.\"",
+          "Lost rationale: \"A second copy of that list is how the two drift, and they had.\" (about `rules.vital_words`).",
+          "Lost rationale: \"a number that is not on the rhythm is a number somebody chose at random\" (token file).",
+          "Lost clause: \"a colour scheme is a property of this screen\" (palette is not part of the api's settings).",
+          "Lost clause: \"`over` \u2026 the only fixture where the distance comparison appears\".",
+          "Lost clause: \"Settings groups data/connection, training preferences, import and About through its section query parameter\" \u2014 the four section names survive only in the screens table, not in the Settings section.",
+          "Lost sentence: \"Nothing unwraps anything.\" (in the no-envelope rule).",
+          "Added, not in the original but true in the repo (verified in frontend/src/fixtures/index.ts, variant table and the /fitness/zones branch): `?fixtures=uncalibrated` and `?fixtures=zones`.",
+          "Added, not in the original but true: \"The core is the code under `crates/stride-core/`\", the path \"crates/stride-core/src/units.rs\", and the \"Generated files are regenerated, never hand-edited\" list that aggregates src/tokens.css, colors.xml, strings.json and the fixture JSON files.",
+          "Restated in reader language and preserved: \"text is what the athlete reads\" \u2192 \"what the person reading the screen sees\"; \"no athlete\" \u2192 \"no real person\"; \"the core's own rounding\" \u2192 \"the core's rounding\"."
+        ],
+        "lostContent": [
+          "\"the x-axis is in minutes, the volume chart is in kilometres\" (stated twice in the original)",
+          "\"the pace axis used to be raw seconds\"",
+          "\"The port of `units.rs` was exact, and it still drifted \u2014 because nothing failed when it did.\"",
+          "\"A second copy of that list is how the two drift, and they had.\"",
+          "\"a number that is not on the rhythm is a number somebody chose at random\"",
+          "\"and a colour scheme is a property of this screen\"",
+          "\"the only fixture where the distance comparison appears\"",
+          "\"Settings groups data/connection, training preferences, import and About through its section query parameter\"",
+          "\"Nothing unwraps anything.\""
+        ],
+        "nonBlocking": [
+          {
+            "issue": "Reader question 2 is only half answered. The draft maps routes to screens (\"The screens\" table) but never says where a screen's code lives \u2014 nothing points at `src/pages/`, `src/app/App.tsx` (where the routes are declared) or `src/components/`. The original had no such mapping either, so this is a gap against the brief rather than a loss; a one-line pointer in \"Find the screen you are changing\" would close it.",
+            "quote": "The routes behind those screens, and what each screen shows, are in [The screens](#the-screens)."
+          },
+          {
+            "issue": "The mechanical check reports \"the core\" 17 times. It is defined once (\"The core is the code under `crates/stride-core/`\") and this reader is an internal developer with the repo, so it is allowed vocabulary; noting it because `--audience user` flags the term and a future reader-facing version of this file would need different words.",
+            "quote": "the core"
+          },
+          {
+            "issue": "\"two more gates\" is loose: `tokens:generate` writes files, it does not gate. The original said \"the gate's check: parity, and no raw colour\" for `tokens:check` alone.",
+            "quote": "Two more gates come from the token file, the one source of colour, size, radius and shadow."
+          },
+          {
+            "issue": "Both are preserved verbatim from the original, so not a defect introduced here, but they are wrong as commands: `npm ci` is the real command, and the gate this repository actually runs before a pull request is `bash scripts/gate.sh` (see CONTRIBUTING.md / .bb/AGENTS.md). The original said \"npm --prefix frontend ci\", so nothing was changed; worth a fix in the source document.",
+            "quote": "npm --prefix frontend ci"
+          },
+          {
+            "issue": "Reader question 3 asks what fails the build. The draft answers it, but the three rules are spread over two sections: core ownership and the catalogue rule in \"What the app renders, and what it is given\", and the token rule in \"Check your change\". Naming the three rules together in one place would answer the question in one screen.",
+            "quote": "This rule decides most review comments."
+          },
+          {
+            "issue": "The generated-file list is an aggregation the original did not have in one place (each generated file was named in its own section). True and useful, but it does add a fact the original never stated in that form.",
+            "quote": "Generated files are regenerated, never hand-edited: `src/tokens.css`, `android/app/src/main/res/values/colors.xml`, `crates/stride-core/strings.json` and the fixture JSON files."
+          }
+        ],
+        "readerAnswers": [
+          {
+            "answer": "A React UI (Vite + TypeScript) shared by the Android app and the desktop app, written once for every width, under `frontend/`. To see it: `npm --prefix frontend ci`, then `npm --prefix frontend run dev` (http://localhost:5173), and `npm --prefix frontend run build` for the bundle in `frontend/dist`. The draft's first screen says exactly this and adds that you can see every state of a screen without a backend.",
+            "question": "What is this app, and what do I run to see it on my machine?"
+          },
+          {
+            "answer": "The four destinations are always Today, Runs, Progress, Body; Compare and Plan week are contextual. The route-to-screen table gives every route (/, /runs, /runs/:id, /progress, /body, /plan, /compare/:id, /settings, /connect) and what each screen shows. The draft does not say which files implement a screen \u2014 nothing points at `src/pages/`, `src/app/App.tsx` or `src/components/` \u2014 so the \"where does the code live\" half of the question is unanswered. The original had no such mapping either.",
+            "question": "Which route and which screen am I changing, and where does that screen's code live?"
+          },
+          {
+            "answer": "The app renders app chrome only and does no rounding: the domain's sentences and numbers come from the core (`crates/stride-core/`, contract \u00a78) \u2014 sentences arrive pre-rendered, numbers arrive as `RenderedValue` `{ text, raw }`, there is no `format:` hint in the client's types, there is no `src/lib/units.ts`, and `src/lib/format.ts` is chrome only. Every string the app writes lives in `src/i18n/catalogue.ts`, typed and closed; a banned word written inline fails the build. The gates that fail it: `npm --prefix frontend run lint:voice` (banned words, direction set, pattern/statement/option rules), the ownership test (`tests/ownership.test.ts`, no second formatter/rounding/`format:` hint/ported units), and `npm --prefix frontend run tokens:check` (no raw hex, generated files match the tokens).",
+            "question": "What will fail the build if I get it wrong \u2014 what does this app render itself, and what must it take from the core?"
+          },
+          {
+            "answer": "`?fixtures=1` makes the app answer from `src/fixtures/index.ts` instead of the network, so every screen can be rendered, reviewed and tested with no backend. The variants are the states \u2014 `?fixtures=empty` (nothing at all), `?fixtures=stale` (sync three days old), `?fixtures=failed`, `?fixtures=noplan`, `?fixtures=notenough`, `?fixtures=paused`, `?fixtures=duplicate`, `?fixtures=route`, and the rest \u2014 and the table \"Every state a screen can be in\" gives each state's wording. The fixture set is synthetic and holds no key.",
+            "question": "How do I look at a screen's states (empty, stale, failed, no plan) without a backend?"
+          },
+          {
+            "answer": "`npm --prefix frontend run typecheck`, `npm --prefix frontend run lint:voice`, `npm --prefix frontend run test:unit`, `npm --prefix frontend run test:viewport` (needs `npx playwright install chromium`), or `npm --prefix frontend test` for all four in order, then `npm --prefix frontend run build`. The token gates (`tokens:check`, `tokens:generate`) are added, and `scripts/shots.mjs` is named as a development aid, not a gate.",
+            "question": "What do I run to check my change before I open a pull request?"
+          },
+          {
+            "answer": "The contracts are under `docs/contract/` \u2014 `core-contract.md` \u00a78 (who owns the sentences and the numbers), `api-paths.md` (the frozen route table, and \"The shape of an answer\"), `voice.md` (the ban list). `src/lib/api.ts` is one typed client over that frozen table; response shapes are implemented in the backend, declared in `src/lib/types.ts` and checked by `crates/stride-api/tests/frontend_shapes.rs`. If your change touches a route or a response shape, it travels with its contract, its tests and a matching plan amendment.",
+            "question": "Where do the contracts live, and what do I have to do if my change touches a route or a response shape?"
+          }
+        ],
+        "verdict": "revise"
+      }
+    }
+  ]
+}

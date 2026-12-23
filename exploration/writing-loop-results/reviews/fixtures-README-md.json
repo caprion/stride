@@ -1,0 +1,71 @@
+{
+  "doc": "fixtures/README.md",
+  "reviews": [
+    {
+      "stage": "review",
+      "result": {
+        "verdict": "pass",
+        "readerAnswers": [
+          {
+            "question": "What is this directory, and am I allowed to change anything in it?",
+            "answer": "Yes, with conditions. The first screen says: 'This directory is **frozen data**, not build output\u2026 Nothing here is generated at build time: ordinary builds and tests use the committed corpus. You may not overwrite an accepted golden to make a test pass\u2026 If you add or change a file here, two scanners must still pass: `scripts/scan-privacy.sh` and `scripts/scan-secrets.sh`.' So: add or change files only under the two scanners, and never overwrite an accepted golden to make a test pass."
+          },
+          {
+            "question": "If I add or change a file here, what will the build fail on \u2014 and what values are safe to write?",
+            "answer": "The section 'Before you change a file: the two scans and the anchor' answers it: `scripts/scan-privacy.sh` runs in CI on every push and PR and enforces 'no committed file may point at a real place, carry a real name, or carry a Garmin identifier'; `scripts/scan-secrets.sh` fails on private-key blocks, `GCDC_` Garmin keys, AWS key ids and authorization headers. Safe values: the synthetic anchor `-35.0, -140.0`, straying no more than 1.0\u00b0 from it; the plausible-real band the scan flags is lat `14\u201316 N`, lon `76\u201378 E`, canonical example `the example coordinate the privacy rule publishes`. The check command is given: `bash scripts/scan-secrets.sh && bash scripts/scan-privacy.sh`."
+          },
+          {
+            "question": "Which file do I need: what does each path hold and where did it come from?",
+            "answer": "The table in 'What lives where, and where each file came from' maps every path to its source in the previous implementation and what it is: `fit/*.fit` (16 synthetic FIT inputs), `golden/cases.json` (frozen index: sha256, size, sport, device, dates), `golden/scenarios/readiness.json` and `plan.json`, `golden/golden/*.json` (15 FIT cases + `plan` + `readiness`), `stride-api/api_golden.json` plus `sync.json`, `plan_import.json`, `openapi_paths.json`, `stride-core/plan_sources/inputs.json` and `expected.json`, `stride-garmin/*.json`, and `scan-tests/*` (new, not from the old repo)."
+          },
+          {
+            "question": "Which FIT case exercises the behaviour I am testing or fixing?",
+            "answer": "'The sixteen FIT cases and why each exists' gives a per-case rationale \u2014 e.g. `mixed_run` (walk warm-up + run + 20 s stand + run, stored cadence halved \u2014 the segmentation case), `treadmill` (no GPS), `no_cadence` (cadence must be `null`, never `0`), `short_effort` (thirds empty, drift metrics `null`, not invented), `cycling` (cadence not halved, 90 stays 90), `low_resolution` (five-second sampling), `gaps` (two 100-second holes), the `real_garmin_*` byte-format cases, the `vendor_*` cases, and `zz_compressed_timestamp` (v2 privacy regression)."
+          },
+          {
+            "question": "What exactly was sanitised, and by which rule, so I do not reintroduce a real datum?",
+            "answer": "'What was sanitised, and how' lists the four passes and the rules: coordinates (every position is the synthetic anchor `-35.0, -140.0`); dates (fixed synthetic calendar, a week in March 2026, with `stride-api/api_golden.json`'s `recorded_at`, `today` and 26 `updated_at` values moved from `2026-10-30` to `2026-03-15`); names and identifiers (`displayName`, `fullName`, `nickName`, `athlete_name` \u2192 `ATHLETE`, `userName` \u2192 `athlete`, `id`, `userProfileId` \u2192 `0`, in `stride-garmin/profile.json` and `stride-garmin/expected.json`); identifiers (FIT serials and device names synthetic, no tokens, keys, emails or credentials). The rule itself, the band it flags, and the reason the guard exists ('Why the guard exists') sit in the front section."
+          },
+          {
+            "question": "How is the corpus regenerated, and what do I do when a hash or an ordering assumption breaks?",
+            "answer": "'Re-extracting the corpus (maintainers only)' gives the byte-for-byte `cp`/`sed` procedure unchanged, the note that only a maintainer with the private parity oracle can repeat it and it is not a required developer setup, and that the old generator scripts were not copied. On a hash break: 'Its SHA-256 is frozen in `golden/cases.json`. Changing one byte requires regenerating that hash and reviewing this provenance note.' On ordering: '**Case order is load-bearing.** The three `vendor_*` ids sort after the other twelve on purpose\u2026 a case that sorted first would renumber every recorded activity. The `zz_` prefix gives the v2-only case the same ordering property.'"
+          }
+        ],
+        "blocking": [],
+        "nonBlocking": [
+          {
+            "quote": "- **The anchor** is the synthetic position `-35.0, -140.0` \u2026 / 1. **Coordinates.** Every position in every FIT file and every golden JSON is the synthetic anchor `-35.0, -140.0`. `scripts/scan-privacy.sh` fails on any coordinate that is not the anchor and falls in the plausible-real band.",
+            "issue": "The anchor value and the band rule appear in both the front section ('Before you change a file: the two scans and the anchor') and 'What was sanitised, and how'. The original carried the same arrangement, and each statement serves a different question (the rule versus the history), so this is not blocking \u2014 but one section could own the rule and the other point at it."
+          },
+          {
+            "quote": "bash scripts/scan-secrets.sh && bash scripts/scan-privacy.sh  /  Then verify: `bash scripts/scan-secrets.sh && bash scripts/scan-privacy.sh` must both pass.",
+            "issue": "The same verification command is printed twice, once as the pre-commit check and once after the re-extraction procedure. The second occurrence is implied by the first; keeping one would tighten the page."
+          },
+          {
+            "quote": "**Case order is load-bearing.** The three `vendor_*` ids sort after the other twelve on purpose.",
+            "issue": "Bold lead is a claim rather than a thing the reader recognises (docs/writing.md rule 10 and the checklist prefer concrete, scannable leads). 'Why the case order matters' would scan better. Content is intact."
+          },
+          {
+            "quote": "It is a fictional populated region standing in for \"somewhere real\". The canonical example coordinate is `the example coordinate the privacy rule publishes`.",
+            "issue": "Reader hazard: `the example coordinate the privacy rule publishes` sits inside the flagged band but is not marked as an example of a coordinate the scan fails on, so a contributor could read it as a safe value to write. The original had the same gap. One clause ('an example of a coordinate the scan fails on') would remove it."
+          },
+          {
+            "quote": "No real athlete dates were present, so no shift was needed.",
+            "issue": "Keeps 'athlete' phrasing in a contributor-facing page, where the rest of the draft deliberately says 'a real person'. The cut text is the original's wording, so no fact changes."
+          },
+          {
+            "quote": "- **The anchor** is the synthetic position `-35.0, -140.0` (the South Pacific, far from any coast and any real route). A position may stray no more than 1.0\u00b0 from it.",
+            "issue": "The front section states the anchor as a limit rather than as an instruction ('write the anchor position for any coordinate you add'). The safe value is implied, not stated as what to do."
+          }
+        ],
+        "factIssues": [],
+        "lostContent": [
+          "The compressed-timestamp fixture's explicit provenance: the original says `zz_compressed_timestamp.fit` 'was constructed byte-for-byte from synthetic values; it did not come from the old repository.' The cut keeps 'The file is new in v2, constructed byte-for-byte from synthetic values' but drops the clause 'it did not come from the old repository'. The fact survives in substance via 'new in v2' and via the provenance table row `fit/*.fit` \u2026 'plus one v2 synthetic regression'.",
+          "The original opening's rhetorical contrast 'so that the v2 Rust core can be *proved* equal to the old core instead of believed equal to it' is reduced to 'so the v2 Rust core can be *proved* equal to the old core'. Emphasis only; no fact lost.",
+          "The original's pointer sentence 'New scanner fixtures and the v2 synthetic regression fixture are identified below.' is not carried as a sentence, but both items are identified in the provenance table (`scan-tests/*` | new (not from the old repo) | \u2026, and `fit/*.fit` | \u2026 plus one v2 synthetic regression), so nothing is lost.",
+          "Checklist verification performed: all tables (layout/provenance, the sixteen FIT cases, the sanitised-field table) are byte-identical to the original; the re-extraction bash block is byte-identical to the original; `python3 scripts/check_prose.py --json` on the cut reports 663 words, 59 sentences, mean 11.2, p90 18, max 21, 0 sentences over 25 words, max bullet 15 words, no term hits; `python3 scripts/check_prose.py --strict --audience user` exits 0; the cut contains none of the banned internal terms ('own', 'the core', 'the store', 'the surface', 'the athlete', 'shape', 'lens') that the original carried in three places."
+        ]
+      }
+    }
+  ]
+}

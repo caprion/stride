@@ -1,0 +1,117 @@
+{
+  "doc": "docs/product-brief.md",
+  "review": {
+    "verdict": "revise",
+    "readerAnswers": [
+      {
+        "question": "What exactly am I being asked to build, and where does it live in this repository?",
+        "answer": "Partially, but not where the reader will look. The build target is the Beta: 'a separate, minimal application' with 'five screens, each one question, each one a picture with a caption', living at `desktop/pages/beta.html` and served by the rig at `/beta` by 'one line' in `desktop/src/server.rs` (\u00a76.1). But the title only promises 'the brief for the Beta' and the first screen is '# Part 1 \u2014 What this app is' \u2014 the whole product. The Beta first appears in \u00a76.1, roughly 60% into 791 lines, behind Parts 1\u20135 (objects, surfaces, inventories). The first screen therefore does not answer this question."
+      },
+      {
+        "question": "How does it get its data, and what am I not allowed to add (routes, crates, dependencies, sentences)?",
+        "answer": "Answered, but scattered. Data: 'through the existing API, read-only' \u2014 'The Beta calls the same `/api/v1/...` routes the app calls, over loopback, offline', and the contract's 'one owner for the sentences and the rounding' is the reason (\u00a76.1). Prohibitions: \u00a76.3 is a twelve-row table (no verdict, no advice, no ranking, no banned word, no red, no account/network of its own, no new dependency, no stored derived value, no implied absence, no route of its own, no written sentence of its own). The mechanical side is \u00a76.6: 'the workspace has exactly eight members', `scripts/check-deps.sh`, `scripts/approved-deps.txt`, the clippy denials, and the four frozen things. The answer exists; a reader must assemble it from three places 60% in."
+      },
+      {
+        "question": "What does each of the five screens show, and what does it show when the data is missing?",
+        "answer": "Answered well in \u00a76.2: Screens 1 (This week \u2014 the plan), 2 (Where the time went \u2014 the ledger), 3 (The paces \u2014 the ladder), 4 (The load), 5 (The runs), each with Question / Picture / Caption / States, plus a Prototype pointer for Screens 2 and 3. The missing-data states are explicit and specific: 'the empty ladder is drawn (rails, axis, no rungs, no anchor line)', 'zones unavailable \u2014 no zone model has been read', 'an empty slot on the scale, not a zero'. Screen 5 is explicitly foldable into Screen 2 ('This screen is the one that may be folded')."
+      },
+      {
+        "question": "What would make this fail \u2014 which rules does the build enforce?",
+        "answer": "Answered, and richly: \u00a76.5 gives fifteen acceptance criteria an agent can tick; \u00a76.6 gives 'The commit gates' \u2014 `bash scripts/gate.sh` plus the clippy lints, `scripts/check-deps.sh`, `scripts/check-corpus.sh`, `scripts/check-contract-greps.sh`, the secret/privacy/history scanners, `npm --prefix frontend run tokens:check`, `lint:voice`, `typecheck`, `test:unit`, `test:viewport` (six widths), `scripts/scan-pr-self-test.sh` \u2014 and `scripts/scan-pr.sh origin/master HEAD` on a pull request. The three rig-side changes (\u00a76.6) are spelled out as code. The answer is complete but buried, and the acceptance criteria are written as features rather than as gates that fail a build."
+      },
+      {
+        "question": "What exists today that I can build on, and what is missing or blocked?",
+        "answer": "Answered in \u00a75.1 (shipped), \u00a75.2 (in flight, with thread ids), \u00a75.3 (optional, each with the condition that unlocks it), \u00a76.4 (the data the Beta reads, item by item, with what does not exist yet) and \u00a77.2 (what is waiting on the user). But the answer is self-contradictory: \u00a76.1 says the two routes 'both have landed', \u00a76.4 says the ledger's route and module 'does not exist' and that for the ladder 'no route exists \u2014 `/insights/paces` is planned nowhere (\u00a76.1)', while \u00a74.1 and \u00a75.1 list both as shipped routes and \u00a75.2 lists both as in flight. The same state claims are also stale against the repository as it stands."
+      },
+      {
+        "question": "How do I know it is done, and which decisions are not mine to make?",
+        "answer": "Answered, but last. \u00a76.5 is the definition of done (fifteen criteria). \u00a77.2 lists what is waiting on the user \u2014 'the green light for the surface cut', 'W \u2014 the window migration', 'Z \u2014 the zone model's staged migration', 'a structured workout recorded on the watch', 'the plan programmes' start dates and levels'. \u00a77.3 lists what is deliberately open \u2014 which method base, the method lens's form, the zone lane, 'Riegel or Daniels below 15 km', 'how old is \"old\" for the race', the ledger's density on a narrow screen, the comparison's overlap \u2014 with one reversed here: 'Whether the Beta reads through the API or directly. **Decided here: through the existing API** (\u00a76.1)'. Both sit behind the eight-item reconciliation appendix, which restates \u00a77.1."
+      }
+    ],
+    "blocking": [
+      {
+        "quote": "# Part 1 \u2014 What this app is\n\nStride is a private, local-first running log for one athlete.",
+        "issue": "The first screen does not answer reader question 1. The title promises 'the brief for the Beta', but the opening is the whole product; the build target first appears in \u00a76.1 ('**Where it lives.** `desktop/pages/beta.html`'), about 60% into 791 lines. A builder who skims the first screen cannot say what they are asked to build or where it lives. Writing.md rule 2 (answer first) is broken."
+      },
+      {
+        "quote": "Two routes the Beta needed, and both have landed:  \u2026  | the ledger's rows | \u2014 | `crates/stride-core/src/stimulus.rs` does not exist, and neither does the route `/insights/stimulus` (cleanup step L1) |",
+        "issue": "Direct contradiction on a route's existence. \u00a76.1 says both Beta routes have landed; \u00a76.4 says the ledger's module and route do not exist. In the repository today both routes exist (crates/stride-api/src/router.rs:548 and :574; docs/contract/api-paths.md:39). \u00a74.1 and \u00a75.1 also list them as shipped, while \u00a75.2 lists them as in flight. A builder cannot tell whether the centrepieces are available."
+      },
+      {
+        "quote": "| the ladder's answer | \u2014 | **no route exists** \u2014 `/insights/paces` is planned nowhere (\u00a76.1) |",
+        "issue": "The clause cites \u00a76.1 for a claim \u00a76.1 contradicts ('both have landed'), and the route does exist in the router and the frozen route table. A wrong route statement is blocking, and the citation makes the error look verified."
+      },
+      {
+        "quote": "| **The training paces** | **planned**: `crates/stride-core/src/pace_engine.rs` (`exploration/pace-engine.md` \u00a710) \u2026 | the ladder | the training paces, each with the rule it comes from | `/insights/paces`; `crates/stride-core/src/training_paces.rs` | shipped |",
+        "issue": "Two different file paths and two different states for the same feature. \u00a73.2 and \u00a76.4 say the engine is planned at `crates/stride-core/src/pace_engine.rs` and 'does not exist'; \u00a75.1 says the ladder is shipped from `crates/stride-core/src/training_paces.rs`. One of these is wrong and the builder is told to work in the other."
+      },
+      {
+        "quote": "The answers are dates, counts and shares: \"the last run in Z4\u2013Z5 was on 20 Oct 2026 \u2014 35 days before the end of the window\", \"the longest run in the window was 20.4 km\", \"the plan had a threshold session on 14 October\".",
+        "issue": "Hard rule broken: sentences over 30 words. The document has 66 prose sentences over 30 words (check_prose reports p90 34 words, max 88). Other examples: 'It keeps that athlete's history \u2014 the runs, the sleep, the heart-rate observations \u2014 in an encrypted SQLite database on the athlete's own machine, and it reads the data back as facts with their sources attached.' (36) and 'There is no Stride account, no hosted store, no subscription and no service behind it: Garmin sync is a key the athlete pastes in themselves, and everything else is local bytes'. Writing.md rule 4 requires fixing anything over 25 words."
+      },
+      {
+        "quote": "**The commit gates.** `bash scripts/gate.sh` is the authoritative list, and it runs in CI and by hand: `cargo fmt --check` \u00b7 `cargo clippy --workspace --all-targets -- -D warnings` \u00b7 `cargo test --workspace` (which includes `route_parity`, `frontend_shapes`, `fixture_parity`, `purity`, and `schema_contract` once D10 lands) \u00b7 `scripts/check-deps.sh` \u00b7 \u2026 \u00b7 `scripts/scan-pr-self-test.sh` \u2014 and on a pull request, `scripts/scan-pr.sh origin/master HEAD`.",
+        "issue": "Same rule broken in the opposite direction: a 101-word sentence carrying thirteen separate gates and their qualifiers. Split it into a list; each gate is one item a reader can tick."
+      },
+      {
+        "quote": "**race time (typed, dated) \u2192 VDOT \u2192 the race-pace equivalents \u2192 LT pace \u2192 the rungs**",
+        "issue": "The same content is duplicated across sections. The pace chain appears verbatim in \u00a73.2, \u00a76.2 Screen 3, \u00a76.5 criterion 13, \u00a77.1 and reconciliation item 1. The same is true of '24 cards \u2192 11' (\u00a74.2, \u00a75.2, \u00a77.1), 'two sources, never merged' (\u00a75.3, \u00a76.2 Screen 2, \u00a77.1, reconciliation 3), the method-lens deferral (\u00a75.3, \u00a76.7, \u00a77.3, reconciliation 6), the 10K schedule caveat (\u00a76.2 Screen 1, \u00a76.4, \u00a76.5 #15, \u00a76.7, reconciliation 7) and 'exactly eight members' (\u00a76.1, \u00a76.5 #6, \u00a76.6). A rewrite must say each once on the main text and point to a labelled reference section."
+      },
+      {
+        "quote": "| **Race times** | the athlete's own typed result: distance, time, day of the race, the day it was entered and last changed | **does not exist yet.** `race_observations` is a sketch in `exploration/pace-engine.md` \u00a73.2 |  \u2026 | **Activity observations** | \u2026 | **does not exist yet.** `activity_observations` is proposed in `exploration/garmin-temperature-and-activity-fields.md` \u00a75.1(a); D10 |",
+        "issue": "Reader question 5 is answered wrongly. Both tables now exist in the schema \u2014 `race_observations` (crates/stride-store/src/schema.rs:295) and `activity_observations` (schema.rs:356) \u2014 and the brief still says they do not exist. Related stale claims: \u00a76.4 '**D3 stage 1** is not landed: the run detail still measures with the *current* model', while the core now names 'the zone model in force on the run's day' (crates/stride-core/src/judgement.rs:396) and the contract says `/fitness/zones` returns 'the one in force on the day of the run' (docs/contract/api-paths.md:25); and \u00a76.4 'nothing fills them', while crates/stride-store/src/repos/plan.rs:384 writes `pace_low_s_km`/`pace_high_s_km`. \u00a76.5 criterion 14 ('One answer for a run's zone time \u2014 the ledger's') rests on a disagreement that no longer exists."
+      },
+      {
+        "quote": "| **Progress** | the window: the load, the weeks, where the time went, the pace, the records | `/progress` \u00b7 `progressWall.tsx` \u00b7 `/insights/progress`, `/insights/load`, `/insights/rolling`, `/insights/paces`, `/insights/pacing-curve`, `/insights/stimulus` |",
+        "issue": "The shipped inventory omits routes that exist today, so 'what exists today that I can build on' is wrong: `/insights/compression`, `/activities/{id}/classification`, `/activities/{id}/judgement`, `/athlete/races`, `/athlete/threshold`, `/athlete/heart-rates`, `/plan/bases`, `/plan/adopt`, `/plan/block`, `/checkpoint`, `/checkpoint/amendment` and `/measures/{measure}` are all in the frozen route table (docs/contract/api-paths.md:39\u201369) and are in neither \u00a74.1 nor \u00a75.1."
+      }
+    ],
+    "nonBlocking": [
+      {
+        "quote": "own",
+        "issue": "77 occurrences of 'own' (check_prose term_hits). Rule 14 says drop 'own' unless ownership is the point; most of these are decorative ('the athlete's own history', 'the plan's own pacing'). Bulk edit, not a rewrite."
+      },
+      {
+        "quote": "the athlete",
+        "issue": "60 occurrences. Writing.md's audience table allows internal vocabulary in a product brief because the reader is an engineer or an agent with the repo, so this is not a blocking failure \u2014 but do not convert it wholesale to 'you' either, since the brief's quoted app strings say 'your zone model'. Keep one voice, and keep the ban-list quotations as they are."
+      },
+      {
+        "quote": "# Part 3 \u2014 The objects  \u2026  # Part 5 \u2014 The full inventory  \u2026  # How the sources were reconciled",
+        "issue": "Nothing is labelled as reference. Parts 3, 5 and the reconciliation appendix are background and decisions, but they read as main text, so a builder cannot tell the build spec from the archaeology. Label them as reference sections one step away from the Beta sections."
+      },
+      {
+        "quote": "**What is still open after the reconciliation** is in \u00a77.3 \u2014 the method lens's form, the ladder's zone lane, Riegel or Daniels below 15 km, how old is 'old' for the race, whether the anchor moves when a newer race is entered, the ledger's density on a narrow screen, the comparison's overlap, and whether the Beta reads through the API or directly.",
+        "issue": "The eight-item reconciliation appendix restates \u00a77.1 and \u00a77.3 in full ('Written into \u00a76.2, Screen 3 and \u00a73.2'). Keep the evidence, but fold it into one reference section instead of repeating decisions already stated in the tables."
+      },
+      {
+        "quote": "*Sources read: `exploration/the-wedge.md` \u00b7 `exploration/decisions.md` \u00b7 `exploration/methods-and-products.md` \u00b7 `exploration/surface-inventory.md` \u00b7 `exploration/stimulus-ledger.md` \u00b7 `exploration/pace-engine.md` \u00b7 `exploration/pfitzinger-spine.md` \u00b7 `exploration/garmin-temperature-and-activity-fields.md` \u00b7 `exploration/cleanup-plan.md` \u00b7 `exploration/method-lens.md` \u00b7 `docs/contract/voice.md` \u00b7 `docs/contract/core-contract.md` \u00b7 `docs/contract/api-paths.md` \u00b7 `PLAN.md` \u00b7 `README.md`, and the four prototypes.*",
+        "issue": "Fifteen sources listed before any answer reaches the reader. Move the list to a reference section at the end; the first screen should carry the answer, not the provenance."
+      },
+      {
+        "quote": "**No banned word.** `should` `must` `take the day` `rest day` `rest up` `rest today` `go easy` `missed` `bad` `poor` `fail` `behind` `good` `keep it easy` `ready to` `recommended` `better to` `need to` `red` `readiness score` `not recovered` `you are ready` `you are not ready` | `crates/stride-core/src/strings.rs` (`BANNED_PHRASES`, 23 entries), word-boundary matched |",
+        "issue": "The list is verified correct (crates/stride-core/src/strings.rs:49 has 23 entries) and is a frozen statement, so it must survive verbatim \u2014 but the same list is repeated in spirit by \u00a76.5 criterion 4. State it once and point at the file."
+      },
+      {
+        "quote": "*24 November 2026. Written for two readers: someone deciding what to build, and an agent that has never seen the conversation that produced this.*",
+        "issue": "The header dates the brief, but the body says 'Shipped today' and 'does not exist yet' without saying as of when. Add an explicit 'state as of' line so a stale claim reads as a dated claim rather than a wrong one."
+      },
+      {
+        "quote": "### Screen 1 \u2014 **This week**: what did the athlete adopt, and what does the week hold?",
+        "issue": "Screen headings still say 'the athlete' where the screen itself is user-facing ('what did the athlete adopt'); the app's own words are 'you'. Worth aligning the headings with the reader of the brief, who is a builder, and the eventual user of the screen."
+      }
+    ],
+    "factIssues": [
+      "\u00a76.1 says 'Two routes the Beta needed, and both have landed', but \u00a76.4 says `crates/stride-core/src/stimulus.rs` 'does not exist, and neither does the route `/insights/stimulus`' and that for the ladder '**no route exists** \u2014 `/insights/paces` is planned nowhere (\u00a76.1)'. Both routes are in the router today (crates/stride-api/src/router.rs:548, :574) and in the frozen table (docs/contract/api-paths.md:39, :187, :191).",
+      "\u00a75.1 lists 'the ledger' and 'the ladder' as 'shipped' while \u00a75.2 lists both as 'In flight' with thread ids (thr_efgucevebk, thr_crvvnnhwtz).",
+      "\u00a73.2 and \u00a76.4 place the pace engine at `crates/stride-core/src/pace_engine.rs` ('does not exist'); \u00a75.1 places the shipped ladder at `crates/stride-core/src/training_paces.rs`. One path is wrong.",
+      "\u00a73.1 says race_observations and activity_observations 'do not exist yet'; both tables exist in the schema now (crates/stride-store/src/schema.rs:295 and :356).",
+      "\u00a76.4 says '**D3 stage 1** is not landed: the run detail still measures with the *current* model'; the core names 'the zone model in force on the run's day' (crates/stride-core/src/judgement.rs:396) and docs/contract/api-paths.md:25 says the same. \u00a76.5 criterion 14 and \u00a77.2 (Z) inherit the premise.",
+      "\u00a76.4 says of the plan pacing columns 'nothing fills them'; crates/stride-store/src/repos/plan.rs:384 writes `pace_low_s_km`/`pace_high_s_km`. The core's `PlanSession` indeed has no pace field, so half the clause survives.",
+      "\u00a74.1 and \u00a75.1 omit shipped routes: `/insights/compression`, `/activities/{id}/classification`, `/activities/{id}/judgement`, `/athlete/races`, `/athlete/threshold`, `/athlete/heart-rates`, `/plan/bases`, `/plan/adopt`, `/plan/block`, `/checkpoint`, `/checkpoint/amendment`, `/measures/{measure}`.",
+      "Verified correct and must survive: workspace 'exactly eight members' (Cargo.toml members list); the 23-entry ban list (crates/stride-core/src/strings.rs:49); the privacy anchor (\u221235.0, \u2212140.0) in scripts/privacy-rules.sh:44\u201345; the route-change rule 'must travel with a PLAN.md edit in the same pull request' (docs/contract/api-paths.md:4); the rig having only `Response::html` and `Response::json` (desktop/src/http.rs:117,129), so the proposed `Response::css` is still needed; `desktop/pages/` still holding only connect.html and tools.html, so `desktop/pages/beta.html` is still to be built."
+    ],
+    "lostContent": [
+      "None by comparison: the file reviewed (docs/product-brief.md) is the original \u2014 it is unmodified in the working tree and the loop staged no draft for it \u2014 so no fact, route, command, number, link or frozen statement is lost relative to it. The issues above are the original's own: internal contradictions, statements stale against the repository as it stands, sentences over the 30-word limit, and content repeated across sections."
+    ]
+  }
+}

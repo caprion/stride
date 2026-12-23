@@ -1,0 +1,115 @@
+{
+  "doc": "docs/contract/voice.md",
+  "review": {
+    "blocking": [
+      {
+        "issue": "Sentence of 45 words (check_prose.py strips the backticked type names and counts 45; the limit is 30). It also carries three rules at once \u2014 the four registers, what statement/status/instruction are, and that instruction is the run update's prompt \u2014 where three bullets would each be one idea.",
+        "quote": "All seven are typed in the catalogue; the four registers are the content, `statement` carries the sentences that state a fact about a comparison, `status` covers connect / sync / staleness / empty states, and `instruction` is the product's own instruction to a model \u2014 the run update's prompt, and nothing else."
+      },
+      {
+        "issue": "Sentence of 45 words (over the 30-word limit). It also carries three ideas: the title is the runner's wording, \"Easy Run\" is a word the ban list rejects, and the title is therefore withheld from the payload.",
+        "quote": "**The payload carries no title.** The run's title is the athlete's own words, and a title like \"Easy Run\" is a word the ban list does not want in the model's prose \u2014 so the title is not in the payload, and a model cannot quote what it was never given."
+      },
+      {
+        "issue": "Sentence of 39 words (over the 30-word limit). The first half is the rule (the model arranges the app's facts and does nothing else); the second half is a rationale that belongs one step away.",
+        "quote": "The run update is the one place where a **model** writes the words, so it has its own rules, and they are the app's rules: the model arranges the facts the app computed and may not do anything else."
+      },
+      {
+        "issue": "Sentence of 37 words (check_prose.py counts it as \"is on the list because the plan lists it as a verdict ...\"). Four separate rationales are welded into one sentence; each wants its own line.",
+        "quote": "`good` is on the list because the plan lists it as a verdict (\"no good/bad\"); `red` because nothing may be coloured as a problem; `readiness score` because there is no score; `not recovered` / `you are ready` because they are conclusions the app does not draw."
+      },
+      {
+        "issue": "Sentence of 34 words (over the 30-word limit). Two rules live here \u2014 the lap is named as \"lap 4\", never a bare number \u2014 and a payload fact (fragments under 300 m are dropped), with the reason last.",
+        "quote": "The payload says \"lap 4\", never a bare \"4\", and a fragment (a lap under three hundred metres) is left out of the payload altogether, because a model that is shown one narrates it."
+      },
+      {
+        "issue": "Sentence of 33 words (over the 30-word limit) in \"The closed direction set\". The same example string is repeated verbatim in \"The ban list\" (line 69) and again in the \"What this replaces\" table (line 144), so the fact is duplicated across three sections.",
+        "quote": "The \"Rest\" summary line on Today is a count + direction (\"Rest \u2014 could be better \u00b7 2 of 3 signals below your usual\") \u2014 a pure function of the three vitals' counts, never an editorial judgement."
+      },
+      {
+        "issue": "Sentence of 31 words (over the 30-word limit) inside the statement bullet: three rules (ban list applies, no directive, no hole) in one sentence, and the third is the one the reader came for.",
+        "quote": "The ban list applies to it like to every other kind; it must not be a directive; and **a rendered statement may not carry a hole** \u2014 the values it compares are already in the sentence."
+      },
+      {
+        "issue": "The same content is duplicated across two sections. The Rest label and its explanation appear in \"The closed direction set\", here in \"The ban list\", and a third time in \"What this replaces\". One statement of the exemption, with a pointer from the other two places, would carry the same fact.",
+        "quote": "The **`Rest`** summary label on Today (\"Rest \u2014 could be better \u00b7 2 of 3 signals below your usual\") is the name of the row, not an instruction, and is exempt."
+      },
+      {
+        "issue": "The first screen does not answer the reader's question about changing a rule or a string. It says the contract is in force and where the rest of the voice model lives, but it never says what a contributor must do to change a rule or a string, and no change procedure appears anywhere in the file. docs/writing.md holds the answer (\"A change travels with PLAN.md and docs/plan.html\"), so one line in the opening paragraph would close the question.",
+        "quote": "FROZEN. Part of the contract freeze (Slice 0). This is the machine-checkable half of the voice model in `PLAN.md` \u00a70 and `docs/plan.html` \u00a75.9."
+      }
+    ],
+    "factIssues": [
+      "The contract's aerobic-decoupling row does not match the catalogue's frozen payload note. The contract says 'aerobic decoupling | the heart rate's rise against the pace's \u2014 a rise is a decoupling'; crates/stride-core/src/strings.rs `update.payload.note.aerobic_decoupling` says 'Aerobic decoupling is the first third's efficiency minus the last third's. A positive decoupling means the efficiency fell as the run went on, and a negative one means it rose.' The contract is declared authoritative, so one of the two must change.",
+      "The cadence row does not match `update.payload.note.cadence_drift` ('the last third's average cadence minus the first third's, as a percentage. A positive drift means the cadence rose.'); the contract says 'the change in the mean cadence, in percent' \u2014 a different measure (mean change against thirds) \u2014 and omits the sign.",
+      "The section promises 'The signs are the app's, and they are fixed', but only the pace drift row carries a sign convention ('negative is a faster second half'). The sign is missing for heart rate drift, cadence drift and aerobic decoupling, even though the catalogue's payload notes state all three ('A positive drift means the heart rate rose', 'A positive drift means the cadence rose', 'a negative one means it rose').",
+      "The contract's 'What this replaces' table has four rows; PLAN.md \u00a70's equivalent table has five. The missing row is '\"0.62 km over your target.\" \u2192 \"10.6 km \u2014 0.6 km more than the 10 km target\" (and only when the gap is over 10%)'. The 10% gap rule appears nowhere in the contract."
+    ],
+    "lostContent": [
+      "Nothing is lost: `git diff HEAD -- docs/contract/voice.md` is empty and there is no voice.md draft under /tmp/stride-writing-loop/, so the text reviewed is byte-identical to the tracked file and no fact, route, command, number, link or frozen statement is lost, changed or invented by a rewrite. The findings below are the document's own defects, audited as written.",
+      "Present in the repository but absent from the contract: the old line '\"0.62 km over your target.\"' and its replacement '\"10.6 km \u2014 0.6 km more than the 10 km target\" (and only when the gap is over 10%)' \u2014 PLAN.md \u00a70 carries this row and the 10% gap rule; the contract's 'What this replaces' table does not.",
+      "Present in the repository but absent from the contract: the payload's sign conventions for heart rate drift ('A positive drift means the heart rate rose'), cadence drift ('A positive drift means the cadence rose') and aerobic decoupling ('A positive decoupling means the efficiency fell as the run went on, and a negative one means it rose'), which the catalogue's frozen payload notes fix and the contract's sign table does not repeat."
+    ],
+    "nonBlocking": [
+      {
+        "issue": "Internal vocabulary. The reader of a frozen contract is an engineer or agent with the repo, for whom docs/writing.md permits internal terms, so this is not blocking; but `check_prose.py --strict --audience user` fails on it, and a contributor skimming for the rule will meet 'the athlete' where the app's own string says 'you'.",
+        "quote": "The app never tells the athlete what to do, never scores them, and never links an option to a vital."
+      },
+      {
+        "issue": "Same internal-term point as above, plus 'own' (rule 14): check_prose.py --strict fails with \"'own' used 9 times\" against a limit of 2 for this length. Most are the writer's own phrase ('the plan's own options', 'the product's own instruction', 'the app's own words'), but 'the athlete's own plan' and 'the plan's own vocabulary' could drop 'own' without losing the fact.",
+        "quote": "| `option` | a session or alternative from the athlete's own plan, listed unranked, never conditioned on the vitals | Today |"
+      },
+      {
+        "issue": "Detail in the wrong place for the reader's second question. The column header answers 'where does this type live in the app', not 'where is it typed and linted', so a contributor hunting for the catalogue location has to guess from the first paragraph. Naming the column for what it holds (screens) and giving the catalogue key per type would answer the question where it is asked.",
+        "quote": "| type | what it is | where it lives |"
+      },
+      {
+        "issue": "The lint's own file is never named, so the contributor cannot find the rules that enforce the contract. The catalogue and the strings file are named; the linter is not.",
+        "quote": "CI lints both."
+      },
+      {
+        "issue": "Detail in the wrong place: this section's job is the register's rules, but the payload mechanics (lap numbering, the 300 m fragment rule, the withheld title) sit in the main text, while the reader who asks what the model may say has to read past them. One labelled step away would serve both.",
+        "quote": "**A lap is not a kilometre.** The payload's laps are numbered from one, and the number counts the laps the watch recorded \u2014 it is not a distance marker."
+      },
+      {
+        "issue": "The old product lines and the fate of 'easy' are at the very end of the file, after the run update's internals. A reader who opens the contract to answer 'what changes for me compared with the old app' must read the whole document; this table is the natural first or second screen.",
+        "quote": "\"easy\" and \"very easy\" survive **as the plan's own vocabulary** (session types), never as commands and never linked to the vitals."
+      },
+      {
+        "issue": "Duplication of one fact across a table row and the paragraph directly beneath it \u2014 same section, so it reads as a gloss rather than a repeat.",
+        "quote": "The `instruction` strings are the one kind the app never shows: they are sent to a model, and they are the product's own words."
+      },
+      {
+        "issue": "Possible factual discrepancy for a human to settle: the contract's sign table drops the sign convention the catalogue's payload notes fix, and its aerobic-decoupling row describes a different quantity. The contract is the declared authority, so the catalogue's note is the deviation if the contract stands. Listed in factIssues.",
+        "quote": "| aerobic decoupling | the heart rate's rise against the pace's \u2014 a rise is a decoupling |"
+      }
+    ],
+    "readerAnswers": [
+      {
+        "answer": "Half answered. The first line says 'FROZEN. Part of the contract freeze (Slice 0)' and points at PLAN.md \u00a70 and docs/plan.html \u00a75.9 as the other half of the voice model, so the contract is in force. What the file never says, anywhere, is what to do to change a rule or a string: there is no change procedure and no pointer to one. docs/writing.md holds the answer (a change to a frozen contract travels with PLAN.md and docs/plan.html), but the contract does not point at it.",
+        "question": "Is this contract still in force, and what do I have to do if I need to change a rule or a string?"
+      },
+      {
+        "answer": "The seven types are named and defined in one table: the four registers \u2014 vital, direction, option, pattern \u2014 and the three supporting types \u2014 statement, status, instruction. Typed: every user-facing string is typed in the core or the frontend catalogue, and the two files are given (crates/stride-core/strings.json, frontend/src/i18n/catalogue.ts). Linted: 'CI lints both' is the whole answer \u2014 the lint's own file is never named, and no per-type catalogue key is given except update.direction.* for the run update. The table's third column ('where it lives') is screen placement (Today, Body), not the catalogue location, so it answers a different question than the one asked.",
+        "question": "What are the seven string types, and where is each one typed and linted?"
+      },
+      {
+        "answer": "Answered. The lint fails the build on any of the 23 words in the fenced block (should, must, take the day, rest day, rest up, rest today, go easy, missed, bad, poor, fail, behind, good, keep it easy, ready to, recommended, better to, need to, red, readiness score, not recovered, you are ready, you are not ready) \u2014 the list matches BANNED_PHRASES in crates/stride-core/src/strings.rs and PLAN.md \u00a70. The exemption is explicit: 'rest' is banned as a command and never as the noun, and the 'Rest' summary label on Today is exempt because it names the row.",
+        "question": "Which words and constructions fail the build, and is there any exemption?"
+      },
+      {
+        "answer": "All four are in 'Per-type rules the lint enforces'. direction: must carry one of the three closed words and nothing else in its place, with only arithmetic ('14 below your usual') and travel ('3rd night down', 'steady') as descriptive tails. pattern: must carry its sample size n ('the 5 other times \u2026') and never emitted from fewer than three comparable days (two is 'twice so far'). statement: the ban list applies, it must not be a directive, and a rendered statement may not carry a hole; unlike an option it may name a vital. option: must never reference a vital ('because your sleep was low' is the banned link) and is unranked \u2014 no 'recommended' chip, no highlighted choice.",
+        "question": "What does the lint enforce for each type \u2014 the direction set, the sample size, the statement hole, the option that must never name a vital?"
+      },
+      {
+        "answer": "Answered, in a section of its own. The model may use a different direction set \u2014 faster, slower, higher, lower, held, the app's own update.direction.* catalogue keys \u2014 instead of the closed vital set; the app computes the drifts and the model may only repeat them, with a sign table for pace drift, heart rate drift, cadence drift and aerobic decoupling; laps are numbered from one and are never distances; a fragment (a lap under 300 m) is left out of the payload; and the run's title is not in the payload, so a model cannot quote 'Easy Run'. Two rows of the sign table carry no sign convention for heart rate, cadence and decoupling, and the aerobic-decoupling row states a different quantity from the catalogue's own payload note.",
+        "question": "What extra rules apply to the run update, the one place where a model writes the words?"
+      },
+      {
+        "answer": "Partly. The 'What this replaces' table gives four old lines and their v2 replacements \u2014 'Take the day, or make it very easy.', 'Keep it easy today.', 'You missed Tuesday's 10 km.' and 'Readiness 63/100' \u2014 but never names the product they came from (the column is headed 'old product' and holds strings), and PLAN.md \u00a70's equivalent table carries a fifth row the contract does not. 'easy' and 'very easy' are answered exactly: they survive as the plan's own vocabulary (session types), never as commands and never linked to the vitals.",
+        "question": "Which old product lines does this replace, and what happens to words like 'easy'?"
+      }
+    ],
+    "verdict": "revise"
+  }
+}

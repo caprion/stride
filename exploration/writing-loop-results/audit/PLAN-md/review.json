@@ -1,0 +1,107 @@
+{
+  "doc": "PLAN.md",
+  "review": {
+    "verdict": "revise",
+    "readerAnswers": [
+      {
+        "question": "What is this file, and which parts of it are in force right now \u2014 approved amendments and notes, or proposals that were never approved?",
+        "answer": "The file is an append-only plan of record: a dated amendment log (71 `###` sections) followed by the standing design in \u00a70\u2013\u00a79 and \u00a711. In force are the sections headed 'Approved product-reset amendments (2026-11-04)', 'Runner-first interaction refinement (2026-11-05)', the 'Note \u2014 \u2026' sections (2026-11-24 to 2026-12-19), 'Note \u2014 corrections to the plan of record (2026-11-25)', and the 'Amendment \u2014 \u2026' sections (2026-12-16 to 2026-12-21), which together carry the zone model, the declared heart-rate bands, the ledger, the plan adoption, the rig page, the classifier and measure routes, the judgement, the compression reading, the checkpoint and the training block. Not in force are the 34 sections headed 'Proposed amendment \u2014 \u2026', each carrying the banner '**Proposal, not approved.**'. None of this is stated in the file: there is no index, no note that says which headings mean what, and the closing section says the opposite ('everything above stays **proposal, not approved** until the user says so'), while the banner at the top says 'The approved amendments below govern current behavior.'"
+      },
+      {
+        "question": "What is the current state of the product: what version ships, what is implemented, and what acceptance is still open?",
+        "answer": "As written the file answers with a status block dated 2026-11-05: '**v1.0.0** promotes the signed **v0.12.0-rc.3** application to stable'. That is stale \u2014 the repository ships v2.0.0 (git tags v1.1.0 and v2.0.0; docs/release-notes-v2.0.0.md, 'Install 2.0.0 over 1.1.0'), and the schema is at version 11 (crates/stride-store/src/schema.rs: SCHEMA_VERSION = 11), which the plan itself reaches only across three separate dated amendments (8\u21929 on 2026-12-16, 9\u219210 on 2026-12-19, 10\u219211 on 2026-12-21). Implemented per the file: both hosts, Garmin sync, the five destinations, the rig page at /rig and /rig/tools, plan adoption and the plan in force, /plan/block, /checkpoint and /checkpoint/amendment, the judgement, the classification and measure routes, the compression reading, the training block on a session. Open per the file: physical-phone acceptance and complete provider history (both stated on 2026-11-05), the ledger's repeated-work row (a no value with a reason), the 80/20 base as a second base (a spec, not a base), the plan's week phase (null for every plan file the rig reads today), and the plan's fourth 'source word'."
+      },
+      {
+        "question": "If I change a frozen contract file (docs/contract/*), what does this plan require me to do in the same change?",
+        "answer": "Every dated note carries the rule as boilerplate: 'This note travels with a change to `docs/contract/api-paths.md`, which the contract freeze says is a plan change: a frozen file changes only with a plan note in the same change.' So: a frozen file changes only with a dated note in PLAN.md in the same change. Two gaps: the boilerplate never names the four frozen files (schema.sql, api-paths.md, core-contract.md, voice.md \u2014 voice.md is sourced from PLAN.md \u00a70, so editing \u00a70 is a contract change), and it never states the second requirement that docs/contract/README.md imposes: the change 'travels with an edit to `PLAN.md` (and the matching `docs/plan.html` section) in the **same pull request**'. A reader who works only from PLAN.md would not touch docs/plan.html."
+      },
+      {
+        "question": "Which rules constrain the change I am about to make \u2014 the voice, the dated facts, one plan and one threshold in force, what is typed and never synced, absence never a zero?",
+        "answer": "\u00a70 holds the voice (vital \u00b7 direction \u00b7 option \u00b7 pattern plus statement \u00b7 status \u00b7 instruction, seven typed string types; the closed direction set; the contract's 23 banned words, word for word with crates/stride-core/src/strings.rs BANNED_PHRASES). The dated-fact rules live in the notes and amendments: one zone model in force on the day of the run, and where a heart-rate declaration exists the declared bands apply to every run; one plan in force at a time (D13/D14) and one threshold in force at a time; the athlete's races, threshold and heart rates are typed and never synced; the candidates are computed and never stored; a missing value is a no value with a reason and never a zero ('absence drawn, never a zero'); the decode cache holds decodes only; the measure engine stores nothing; the rig never converts pace to heart rate and has no lactate; the rig's own page states facts and never verdicts. These are all findable, but only by reading the dated sections \u2014 \u00a79's 'Defaults applied' carries some of them in one line, the rest are scattered."
+      },
+      {
+        "question": "Where do I find the current route table, the schema version and the screen list \u2014 and what has been retired or superseded?",
+        "answer": "The route table is docs/contract/api-paths.md (PLAN.md names it only inside notes; the front matter points at docs/media/README.md and docs/plan.html instead). The schema version is 11, but only inferable from the dated amendments and the code; PLAN.md never says 'the current schema version is 11' in the main text. The screen list: \u00a75 lists 'Today \u00b7 Runs \u00b7 Activity \u00b7 Run film \u00b7 Progress \u00b7 Body \u00b7 Plan week \u00b7 Compare \u00b7 Connect \u00b7 Settings' \u2014 ten screens that predate the rig's own screens (ladder, cost curve, ledger, threshold, programmes) and the December screens (the whole plan on one page, the year, the heatmap); \u00a75 itself defers to 'docs/plan.html', which is historical, and to media, whose captures are rc.3-era. Retired or superseded: /insights/pace retired on 2026-11-25 with the app's /pace redirecting to /progress/pace; the ledger's 64-run read superseded by a window-bounded read; the per-run zone model superseded by the declared bands; 'four destinations' corrected to five; the seven string types and the 23 banned words corrected in \u00a70. Each retirement is marked in place, but there is no single list of them \u2014 the closing section carries one line naming five of them."
+      },
+      {
+        "question": "What am I explicitly not permitted to do on the strength of this document (publish, install, migrate, sync production data)?",
+        "answer": "The prohibition is stated repeatedly and clearly: 'This approval is not permission to publish, install, migrate or sync production data' (approved reset section); '**Proposal, not approved.** The approvals below are the user's to give. This section records the change and the rule it serves; it is not permission to ship, publish, migrate or sync production data' (in each of the 34 proposals); 'it is not permission to ship, publish, migrate or sync production data' (the approval section); 'No publish, install or production-data pull is part of verification' (runner-first refinement). This is the one reader question the file answers well, on every section."
+      }
+    ],
+    "blocking": [
+      {
+        "quote": "> The approved amendments below govern current behavior.\n> [Current screenshots and demo](docs/media/README.md) show the implemented UI.\n> [`docs/plan.html`](docs/plan.html) preserves the original, historical wireframes.\n\nStride has one Rust core, a responsive React/TypeScript UI, an Android Kotlin/Capacitor host and a local desktop HTTP host. One information architecture adapts to phone and desktop widths.",
+        "issue": "The first screen does not answer the reader's first question. It describes the product's architecture, never the file: it does not say that this is the plan of record, that it is a dated amendment log, which sections are in force, what a change must carry, or what is forbidden. It also points only at media and the historical plan.html \u2014 not at docs/contract/api-paths.md (the route table), docs/contract/schema.sql (the schema and its version) or docs/contract/voice.md (the voice). writing.md rule 2: answer first, in the first 50 words."
+      },
+      {
+        "quote": "**The retirements are marked, not deleted** \u2014 the pace page's heading and its route, the zone model's date on the run detail, and the parts retired in the fingerprint, the rolling view and the year \u2014 and everything above stays **proposal, not approved** until the user says so.",
+        "issue": "Contradicts the file's own banner ('The approved amendments below govern current behavior.') and its own body: the file carries roughly 37 non-proposal sections (the two approved blocks, ~20 'Note \u2014' sections, ~11 'Amendment \u2014' sections and the 2026-11-25 corrections note), and the same section says 'Approving this set approves **sixteen amendments** and **three corrections**' while omitting every Note, every 2026-12 Amendment (classifier route, measure engine, compression, judgement, Norwegian books, checkpoint, plan block, training block, session shape) and the fourth correction bullet in the corrections note. A reader cannot tell what is in force from a frozen statement that contradicts the file's own header."
+      },
+      {
+        "quote": "**Status (2026-11-05):** **v1.0.0** promotes the signed **v0.12.0-rc.3** application to stable without feature changes.",
+        "issue": "Wrong version. The repository's tags run v0.9.0 \u2026 v1.1.0, v2.0.0, and docs/release-notes-v2.0.0.md opens 'Install 2.0.0 over 1.1.0' and states 'The schema moves to version 11'. The plan's own latest amendment also carries 'the **schema version moves from 10 to 11**'. A reader asking 'what version ships' gets v1.0.0 / rc.3, which no longer describes what ships; the same stale status is what docs/media/README.md still shows (rc.3 captures)."
+      },
+      {
+        "quote": "* **The four parts.** The **index** \u2014 the screens the rig serves, the new ones included: the ladder, the cost curve, the ledger, the threshold and the programmes \u2014 the **status** (the version being served, the database's schema version, what the log holds, and where the first run stands), the **storage** (the folder, the database and its size, and the files the keys live in), and the **connection** (whether a Garmin key is kept, and when the log was last filled from the source).",
+        "issue": "The same six bullets appear near-verbatim in two sections: '### Note \u2014 the desktop rig's own page, and the three decisions it offers (2026-11-25)' and '### Proposed amendment \u2014 the rig's own surface: the host's face, and the three first-run decisions (2026-11-25)' (four parts, facts never verdicts, the three decisions, where each choice is made, the tools moved, no route changed). Same content duplicated across two sections. The same fault repeats between '### Note \u2014 the day's four parts, and the labels that say when (2026-11-24)' and '### Note \u2014 the hours are the machine's own, and the athlete may state theirs (2026-11-24)', whose bullet 'The day's four parts are the athlete's own hours' restates the 04:00/12:00/17:00/21:00 cut points, the 'Morning (04:00\u201312:00)' and 'Night (21:00\u201304:00)' labels and 'The calendar day does not move' verbatim."
+      },
+      {
+        "quote": "**What this does not settle.** Which chain ships \u2014 the engine's own with the method's rules applied to it is the proposal here, and the book's own table chain and the author's own framing stay on the table; how old a race may be before the card states its age (90 days is the prototype's); which race ...",
+        "issue": "The hard sentence-length rule is broken throughout: scripts/check_prose.py --json PLAN.md reports 481 sentences over 25 words and a maximum of 152 words, and my own scan finds roughly 450 prose sentences over 30 words once dot-separated lists are excluded (writing.md checklist: 'No sentence over 30 words'). Representative offenders: this 121-word sentence at line 1988, the 107-word one at line 2448 and the 98-word one at line 2216, each a 'What this does not settle.' list written as one sentence."
+      },
+      {
+        "quote": "This note travels with a change to `docs/contract/api-paths.md`, which the contract freeze says is a plan change: a frozen file changes only with a plan note in the same change.",
+        "issue": "The rule a change must carry is stated only as boilerplate repeated in 15+ notes, and the boilerplate is incomplete: docs/contract/README.md requires the change to travel with 'an edit to `PLAN.md` (and the matching `docs/plan.html` section) in the **same pull request**', and PLAN.md never says the docs/plan.html section must move with it. PLAN.md also never names the four frozen files, and never says that docs/contract/voice.md is sourced from \u00a70 \u2014 so an edit to \u00a70 is itself a contract change. The reader's third question is answered only by reading every note in turn."
+      },
+      {
+        "quote": "The original specifications remain in `docs/plan.html`; the approved amendments and [current media](docs/media/README.md) supersede their layout and old status claims.",
+        "issue": "With 71 dated `###` sections, 34 '**Proposal, not approved.**' banners and no table of contents anywhere in the file, the reader's fifth question is not answerable: the route table's home (docs/contract/api-paths.md), the current schema version (11) and the current screen list are never pointed at from the main text, and \u00a75's ten-screen list predates the rig's own screens and the December screens. The retirements are named in one line at the very end and in banners inside individual sections. writing.md rule 11 (detail one labelled step away) and the brief's requirement of an indexed, recoverable amendment record are not met."
+      }
+    ],
+    "nonBlocking": [
+      {
+        "quote": "## 11. Historical post-v0.9 planning notes",
+        "issue": "The section numbers run 0\u20139 and then 11; there is no \u00a710, so a reader looking for it finds nothing and cannot tell whether it was cut or never existed."
+      },
+      {
+        "quote": "**The screen inventory is complete; what was missing was the states.** All nine screens of \u00a75 exist.",
+        "issue": "\u00a75 lists ten screens ('Today \u00b7 Runs \u00b7 Activity \u00b7 Run film \u00b7 Progress \u00b7 Body \u00b7 Plan week \u00b7 Compare \u00b7 Settings'), not nine."
+      },
+      {
+        "quote": "| 2 | The plan engine in the core: the baseline, the week, the adherence, the results, the 10% rule | the baseline infers a week from a synthetic history and says how many weeks it used; a thin history yields nothing |",
+        "issue": "\u00a711's slice table still reads as an open backlog (slices 2\u20136 undone) and \u00a78's table likewise; both are marked historical, but the plan never says which slices actually shipped, so 'what is implemented' cannot be answered from the plan."
+      },
+      {
+        "quote": "* **Five destinations, not four** (D8).",
+        "issue": "The D-numbers (D8, D13, D14, D15, D20, D27) are used in the notes but defined only in exploration/decisions.md, and the file points there once ('the decisions named in `exploration/decisions.md` (D1\u2013D25)') while that file also holds D26\u2013D29. A one-line pointer near the first use would help."
+      },
+      {
+        "quote": "Physical-phone acceptance and complete provider history remain open.",
+        "issue": "Dated 2026-11-05 and unverified since; after the v1.1.0 and v2.0.0 Android releases the open acceptance should be re-stated or dated as historical."
+      },
+      {
+        "quote": "This note travels with a change to `docs/contract/api-paths.md`, which the contract freeze says is a plan change: a frozen file changes only with a plan note in the same change.",
+        "issue": "The same 30-word sentence opens 15+ sections; one stated rule plus a short pointer would carry the same fact and free about 500 words."
+      },
+      {
+        "quote": "Stride is a private, local-first running log for one athlete. It shows you **your own numbers against your own normal**, in plain language \u2014 and leaves the decision with you.",
+        "issue": "\u00a71 addresses the reader as 'you' while the rest of the file says 'the athlete' 218 times (and 'own' 454 times). Internal vocabulary is allowed in PLAN.md, so this is not a hard-rule breach, but the mixed voice inside one document is worth settling."
+      },
+      {
+        "quote": "**Status (2026-11-05):**",
+        "issue": "Suggestions for the rewrite, not required by the original: a dated status block, a one-screen 'what is in force' table, and a pointer block for the route table, the schema version and the screen list would each answer one reader question in a line."
+      }
+    ],
+    "factIssues": [
+      "The status line says '**Status (2026-11-05):** **v1.0.0** promotes the signed **v0.12.0-rc.3** application to stable' \u2014 the repository ships v2.0.0 (tags v1.1.0 and v2.0.0; docs/release-notes-v2.0.0.md 'Install 2.0.0 over 1.1.0'), and the schema is at 11 (crates/stride-store/src/schema.rs SCHEMA_VERSION = 11; the plan's own last amendment moves 10 \u2192 11).",
+      "'Approving this set approves **sixteen amendments** and **three corrections**' omits every 'Note \u2014' section and every 'Amendment \u2014' section dated 2026-11-24 to 2026-12-21, which the file itself writes as decided ('Amendment \u2014 the classifier's route (2026-12-16)', 'Amendment \u2014 the whole block, in one answer (2026-12-20)', 'Amendment \u2014 the training block a day carries (2026-12-21)'), and it omits the fourth bullet of the 2026-11-25 corrections note ('The **ban list** is the contract's twenty-three, word for word').",
+      "'and everything above stays **proposal, not approved** until the user says so' contradicts the file's own banner 'The approved amendments below govern current behavior.' and the 2026-11-04/2026-11-05 approved blocks.",
+      "\u00a711 says 'All nine screens of \u00a75 exist'; \u00a75 lists ten screens.",
+      "\u00a75's screen list (Today \u00b7 Runs \u00b7 Activity \u00b7 Run film \u00b7 Progress \u00b7 Body \u00b7 Plan week \u00b7 Compare \u00b7 Connect \u00b7 Settings) omits screens that exist in frontend/src/pages: HeatmapPage, YearPage, ProfilePage, PlanBlockPage, ladder, curve, ledger, threshold, planBases, norwegian.",
+      "Facts checked and confirmed correct against the repo: the 23 banned phrases match crates/stride-core/src/strings.rs BANNED_PHRASES exactly; the seven string types match docs/contract/voice.md; the decode cache capacity of 64 matches crates/stride-api/src/state.rs decode_cache_capacity: 64; the captured threshold band '4:16\u20134:19' matches frontend/src/fixtures/answers.json; the schema versions 5\u21926\u21927\u21928\u21929\u219210\u219211 in the notes match the code's current 11; every file path named in the amendments' 'The files it touches' lists exists (including crates/stride-core/strings.json, crates/stride-core/src/plan_bases.json, crates/stride-core/src/training.json); the retired route is /insights/pace and the live ladder route is /insights/paces, as the contract has it."
+    ],
+    "lostContent": [
+      "None to report against a rewrite: this run is an audit of the original, and no rewritten draft of PLAN.md exists (no PLAN.md draft under /tmp/stride-writing-loop/, and PLAN.md is unmodified in git), so the document reviewed is the original itself and no fact could be lost, changed or invented relative to it. The findings above are the original's own defects, not losses from a rewrite."
+    ]
+  }
+}

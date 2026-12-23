@@ -1,88 +1,75 @@
-# Judging a run against the method's lenses
+# Run judgement against the plan: the route, the marker and the sentences
 
-> The design behind `/activities/{id}/judgement`: what the rig says when a
-> session happens, how it says it, and what it is not allowed to say.
+> The design behind `GET /activities/{id}/judgement`: what the rig says when
+> a session happens, how it says it, and what it is not allowed to say.
+>
+> Every claim below is a claim about what the code does. The code is in
+> `crates/stride-core/src/judgement.rs` and
+> `crates/stride-api/src/routes/judgement.rs`.
 
-This document is the answer to the questions the thread was opened with. It
-is written for the rig: every claim below is a claim about what the code
-does, and the code is in `crates/stride-core/src/judgement.rs` and
-`crates/stride-api/src/routes/judgement.rs`.
+This document is written for whoever implements, extends or reviews run
+judgement against the plan. Read §1–§3 before you touch anything: they are
+the route contract, the marker rule and the provenance of every sentence.
+§4–§6 say what exists today and what does not, what the answer may never
+say, and what you must hold when you change this route.
 
 ---
 
-## 1. The sample, item by item
+## 1. The route contract
 
-The summary that started this thread is a good starting point and a bad
-template. It is mostly *facts*, and it is written in the athlete's
-language — but three of its moves break the rig's own contract, and two of
-them break it in a way no amount of rewording fixes.
+### The route
 
-| the claim | verdict | why |
+`GET /activities/{id}/judgement` — one run, read at request time.
+
+### The fields
+
+| field | what it is |
+|---|---|
+| `activity_id`, `local_date`, `generated_at` | the run the answer is about |
+| `state` | `judged`, `no_plan` or `no_session` |
+| `session` | the plan's session for the run's day: `date`, `kind`, `target`, `shape` |
+| `marker` | the one check the answer leads with, in the check's own shape |
+| `checks` | every check the lenses produced, in the order they were read |
+| `commentary` | one line per lens: `lens`, `sentence`, `cite` |
+| `missing` | the values that are not there, each with its reason |
+
+### The states
+
+* `judged` — the run has a plan session for its day, and the answer carries
+  the checks.
+* `no_plan` — there is no plan to judge against.
+* `no_session` — the plan says nothing about this run's day.
+
+A value that is not there is named in `missing` with its reason, and is
+never a zero.
+
+### The checks
+
+| check | what | range | when |
 |---|---|---|
-| "I'll pull today's run from Strava" | **bad — the wrong source** | The rig's run is the watch's own file, byte for byte, and the rig's zones are the athlete's own watch model. Strava's zones are a **third model**, and the rig does not have them (`docs/contract/voice.md` §"One model at a time"). |
-| "**Verdict:** this was a well-controlled threshold session" | **bad — a verdict line** | "well-controlled" is a grade. The voice contract bans a verdict, a grade and the "readiness score" family. There is no verdict line anywhere in the rig's answers. |
-| "The weak spot was the last 4 km, which wasn't easy" | **bad — a judgement** | "weak spot" names a part of the run as the weak part. That is the one thing the app is built not to do: the app reports, and the athlete reads the combination. |
-| "What you ran (12.8 km, 1:35 moving, 7:27/km average)" | **good** | Facts, from the run's own totals. The rig says the same, in its own rendering. |
-| The split into warm-up / main set / cool-down, each with its pace and its heart rate | **good in shape, over-reaching in reach** | The phases are the **watch's own workout steps**. The rig reads them when the run's file holds them, and it does not invent them: the guide's own rule is that *a run's average pace is not a repetition* (Norwegian Singles §2.2). Without the steps the rig says why. |
-| "Rep pace was 5:51, 5:57, 5:48, 5:54, 5:51/km, a spread of only 9 s" | **good, except "only"** | A measurement of the evenness of the repetitions, and it is exactly what the rig states when the steps are there. The word "only" is the verdict: the rig states the spread — "9 s/km apart" — and stops. |
-| "The first two are low because HR lags at the start" | **bad — an explanation** | A cause the instrument does not carry. The watch recorded the numbers; it recorded no reason. The rig states numbers and never explains them. |
-| "Reps 3–5 sit at the top of your zone 3 (157–171), below zone 4" | **bad — the wrong model** | Strava's zones, from Strava's 10K. The rig's zones come from the athlete's own watch model (its HR_MAX floors), and the two are never merged. |
-| "Your Strava run zones come from a 55:00 10K, which puts 10K pace at about 5:30/km" | **bad — the wrong model** | The rig's race is the athlete's own typed 10K, and every band in the answer resolves from *that* race. A population default is never used: the population model is not the individual (Magness). |
-| "That's zone 3 pace, close to half-marathon effort, which is the right target for sub-threshold work" | **bad — a verdict, and two models merged** | "the right target" grades the session, and it merges the guide's table with the plan's own anchor into one number. The rig prints the guide's row **beside** what the session asked for, and never averages them. |
-| "You were also about 9 s/km slower than Thursday's 5:39–5:47" | **bad — the wrong question** | A run compared with another run is a different question from a run compared with the plan's target for its day. The rig answers the second one; the first belongs to the run update, whose register has its own words for it. |
-| "With 94 % humidity and only 2 days since the last threshold session, that's a sensible adjustment" | **bad** | The weather is not in the rig, and "sensible" grades a choice the athlete made. |
-| "The final 4 km ran at the same pace as the warm-up but at 159 bpm instead of 141, 18 bpm higher" | **good** | A measurement against the run's own earlier phase. This is the shape of a check: a value, a band, where it sits. |
-| "Humidity and carry-over fatigue probably explain most of it" | **bad** | "probably" is a prediction, and the run update's register bans predictions outright. |
-| "It also means the cool-down was well above your ≤150 easy ceiling" | **good in shape, wrong in model** | The ceiling is the **guide's own rule** — 70 % of the athlete's measured maximum (Norwegian Singles §1.3) — not a number the athlete typed. And "well above" is a verdict; the rig says "above". |
-| "so you added stress without much benefit" | **bad** | The rig never says what is good for the athlete. That is the line between an observation and a judgement, and the rig stays on the first side of it. |
-| "You logged the effort as 2/10, but the HR says it was harder than that" | **bad** | The rig stores no perceived effort, and it never contradicts the athlete's own reading of their own run. |
-| "Next time, cut the cool-down short or slow it until HR settles under about 150, even if that means 8:15/km or slower" | **bad — advice** | The app never tells the athlete what to do. This is the ban list's whole point. |
-| "I'm going on your plan for a long easy run on Saturday and a recovery run on Sunday. Today was a threshold session instead." | **good** | This is the plan's own week, and the rig says exactly this: the kind the run was, against the kind the plan prescribed (`/plan/week`'s kind comparison). |
-| "plus a 109 Relative Effort today" | **bad — the wrong model** | Strava's Relative Effort. The rig has its own load (`/insights/load`, Banister) and its own stimulus (`/insights/stimulus`), and it does not merge them with a third party's. |
-| "I'd keep Sunday short and strictly under 150 bpm, and walk the first few minutes if your legs feel heavy" | **bad — advice** | Again. |
-| "I only looked at today's run. I didn't check the rest of this week's mileage against your 45–50 km target." | **good** | Honesty about the period. The rig's answer names its period too: the session, and the week beside it. |
+| the session's distance | what was run | the plan's target | always |
+| the session's pace | what was run | the plan's band | a session with a pace and no repetitions |
+| the first / the last repetition's pace | the repetition | the guide's band for the plan's repetition length | the watch recorded the steps |
+| the recovery between the repetitions | the gap | the guide's own recovery for that row | the watch recorded the steps |
+| the easy-day cap | the run's average heart rate | 70 % of the athlete's own maximum | an easy day |
+| the week's distance | the week | the plan's week | always |
 
-**The shape of the good sample**, then: the facts are right, the phases are
-right, the evenness is right, the flag on the cool-down is right. What is
-wrong is the *framing*: a verdict line at the top, a third party's models
-in the middle, an explanation of the numbers, and advice at the bottom.
+### The shape of a check
 
-**The rig's own answer** keeps every good fact, drops the verdict, drops
-the third-party models, drops the explanations and the advice, and gains
-the one thing the sample lacked: **a source beside every number**.
+A check is the classifier's own shape: `what`, `range`, `actual`,
+`position`, `note`, `cite`. It is the rig's home for "a measured value
+beside the band it was read against", and it already carries a source.
+
+### The sentences
+
+Every user-facing sentence is in the core's catalogue, typed and linted
+against the voice contract. The api writes none of its own.
 
 ---
 
-## 2. What the marker is
+## 2. The marker rule
 
 **A marker is one named check — a fact with a source — and never a grade.**
-
-The candidates the thread listed were: the named checks, a direction from
-the closed set, or the plain comparison the plan's week already makes. The
-decision is the first one, with a rule for choosing.
-
-### Why not a grade, and why not a score
-
-The rig has no score and no verdict anywhere (voice contract, §0). A
-marker that graded the run would be the first one, and the last one to go.
-
-### Why not the closed direction set
-
-`better than usual · about usual · could be better` is a **vital's**
-vocabulary: it is defined against a vital's own band (median of the last
-30 nights ± 1.5 × MAD). A run is not a vital, and a session against the
-plan's target has no "usual" to be measured against — the usual of a
-*session* is the plan's target, and the word "usual" would smuggle in a
-population average.
-
-The run update's own five words (`faster · slower · higher · lower ·
-held`) are a *drift* vocabulary: they say which way a number moved between
-two halves of a run. They say nothing about a value against a target.
-
-So the marker is neither set. It is the classifier's own **check** shape —
-`what`, `range`, `actual`, `position`, `note`, `cite` — which is already
-the rig's home for "a measured value beside the band it was read against",
-and which already carries a source.
 
 ### Which check leads
 
@@ -114,9 +101,30 @@ It is not a score, not a percentage, not a traffic light, not a
 "readiness" number, and it is not a comparison with the athlete's own
 history. It is a fact with a source, and the source is printed beside it.
 
+### Why not a grade, and why not a score
+
+The rig has no score and no verdict anywhere (voice contract, §0). A
+marker that graded the run would be the first one, and the last one to go.
+
+### Why not the closed direction set
+
+`better than usual · about usual · could be better` is a **vital's**
+vocabulary: it is defined against a vital's own band (median of the last
+30 nights ± 1.5 × MAD). A run is not a vital, and a session against the
+plan's target has no "usual" to be measured against — the usual of a
+*session* is the plan's target, and the word "usual" would smuggle in a
+population average.
+
+The run update's own five words (`faster · slower · higher · lower ·
+held`) are a *drift* vocabulary: they say which way a number moved between
+two halves of a run. They say nothing about a value against a target.
+
+So the marker is neither set. It is the classifier's own **check** shape,
+with a rule for choosing.
+
 ---
 
-## 3. Where the commentary comes from
+## 3. Where every sentence comes from
 
 **From the core, deterministically.** Every line of the commentary is the
 core's own sentence, out of the core's catalogue, with the lens it came
@@ -171,7 +179,7 @@ payload carries no plan.
 
 ---
 
-## 3a · The sources the rig reads
+## 4. The sources a sentence may cite
 
 The rig's sentences come from sources, and every source is named beside
 the line it produced. Three of them matter here:
@@ -193,7 +201,7 @@ is either read from a source we hold or not stated at all.
 The readings themselves are in
 [`exploration/norwegian-method-books.md`](../exploration/norwegian-method-books.md).
 
-### What the books add to the judgement
+### A rule with no number: the lactate threshold heart rate
 
 **Copeland's heart-rate guardrail** (ch. 2, pp. 80–81) is the sharpest
 thing either book gives for the session the sample was about:
@@ -213,6 +221,8 @@ two rules. So the rig states the pattern and **names the missing number**:
 *"no lactate threshold heart rate — the heart-rate guardrail has no number
 to read against"*.
 
+### Two models side by side: the zone split
+
 **Culp's zone split** (ch. 6, p. 61) is the sharpest thing either book
 gives for a *training* rather than a session:
 
@@ -227,7 +237,9 @@ the model's are *lactate* zones. Two models side by side, the gap between
 them a fact about two models, which is the pattern the rig already follows
 with its two pace models.
 
-## 4. What the rig computes today, and what it needs
+---
+
+## 5. What the rig computes today, and what it needs
 
 ### Today
 
@@ -289,61 +301,128 @@ side.**
 
 ---
 
-## 5. The shape of the answer
+## 6. What the answer is forbidden to say
 
-### The route
+The rig keeps the facts, drops the framing, and gains the one thing a
+plain summary lacks: **a source beside every number**.
 
-`GET /activities/{id}/judgement` — one run, read at request time.
+* **No verdict, no grade, no score, no readiness number.** "well-controlled"
+  is a grade; the voice contract bans a verdict, a grade and the
+  "readiness score" family. There is no verdict line anywhere in the rig's
+  answers.
+* **No advice.** The app never tells the athlete what to do.
+* **No explanation.** The watch recorded the numbers; it recorded no
+  reason. The rig states numbers and never explains them.
+* **No judgement of a part of the run.** Naming a section the "weak spot"
+  is the one thing the app is built not to do: the app reports, and the
+  athlete reads the combination.
+* **No prediction.** "probably" is banned outright.
+* **No third-party models.** The rig's run is the watch's own file, byte
+  for byte, and the rig's zones are the athlete's own watch model.
+  Strava's zones are a **third model**, and the rig does not have them
+  (`docs/contract/voice.md` §"One model at a time"). Nor does it merge its
+  own load (`/insights/load`, Banister) or its own stimulus
+  (`/insights/stimulus`) with a third party's.
+* **No merged models.** The rig prints the guide's row **beside** what the
+  session asked for, and never averages them.
+* **No population model.** The rig's race is the athlete's own typed 10K,
+  and every band in the answer resolves from *that* race. The population
+  model is not the individual (Magness).
+* **No contradiction of the athlete's own reading.** The rig stores no
+  perceived effort, so it cannot contradict it.
+* **No run-against-run comparison.** A run compared with another run is a
+  different question from a run compared with the plan's target for its
+  day. The rig answers the second one; the first belongs to the run
+  update, whose register has its own words for it.
+* **No invented phases.** The phases are the watch's own workout steps.
+  The rig reads them when the run's file holds them, and does not invent
+  them: the guide's own rule is that *a run's average pace is not a
+  repetition* (Norwegian Singles §2.2). Without the steps the rig says why.
+* **No invented value.** A value that is not there is named with its
+  reason, and never a zero.
 
-### The fields
+### Worked sample: the summary that opened the design
 
-| field | what it is |
-|---|---|
-| `activity_id`, `local_date`, `generated_at` | the run the answer is about |
-| `state` | `judged`, `no_plan` or `no_session` |
-| `session` | the plan's session for the run's day: `date`, `kind`, `target`, `shape` |
-| `marker` | the one check the answer leads with, in the check's own shape |
-| `checks` | every check the lenses produced, in the order they were read |
-| `commentary` | one line per lens: `lens`, `sentence`, `cite` |
-| `missing` | the values that are not there, each with its reason |
+The summary that started this thread is a good starting point and a bad
+template. It is mostly *facts*, and it is written in the athlete's
+language — but three of its moves break the rig's own contract, and two of
+them break it in a way no amount of rewording fixes.
 
-### The checks
+| the claim | verdict | why |
+|---|---|---|
+| "I'll pull today's run from Strava" | **bad — the wrong source** | The rig's run is the watch's own file, byte for byte, and the rig's zones are the athlete's own watch model. Strava's zones are a **third model**, and the rig does not have them (`docs/contract/voice.md` §"One model at a time"). |
+| "**Verdict:** this was a well-controlled threshold session" | **bad — a verdict line** | "well-controlled" is a grade. The voice contract bans a verdict, a grade and the "readiness score" family. There is no verdict line anywhere in the rig's answers. |
+| "The weak spot was the last 4 km, which wasn't easy" | **bad — a judgement** | "weak spot" names a part of the run as the weak part. That is the one thing the app is built not to do: the app reports, and the athlete reads the combination. |
+| "What you ran (12.8 km, 1:35 moving, 7:27/km average)" | **good** | Facts, from the run's own totals. The rig says the same, in its own rendering. |
+| The split into warm-up / main set / cool-down, each with its pace and its heart rate | **good in shape, over-reaching in reach** | The phases are the **watch's own workout steps**. The rig reads them when the run's file holds them, and it does not invent them: the guide's own rule is that *a run's average pace is not a repetition* (Norwegian Singles §2.2). Without the steps the rig says why. |
+| "Rep pace was 5:51, 5:57, 5:48, 5:54, 5:51/km, a spread of only 9 s" | **good, except "only"** | A measurement of the evenness of the repetitions, and it is exactly what the rig states when the steps are there. The word "only" is the verdict: the rig states the spread — "9 s/km apart" — and stops. |
+| "The first two are low because HR lags at the start" | **bad — an explanation** | A cause the instrument does not carry. The watch recorded the numbers; it recorded no reason. The rig states numbers and never explains them. |
+| "Reps 3–5 sit at the top of your zone 3 (157–171), below zone 4" | **bad — the wrong model** | Strava's zones, from Strava's 10K. The rig's zones come from the athlete's own watch model (its HR_MAX floors), and the two are never merged. |
+| "Your Strava run zones come from a 55:00 10K, which puts 10K pace at about 5:30/km" | **bad — the wrong model** | The rig's race is the athlete's own typed 10K, and every band in the answer resolves from *that* race. A population default is never used: the population model is not the individual (Magness). |
+| "That's zone 3 pace, close to half-marathon effort, which is the right target for sub-threshold work" | **bad — a verdict, and two models merged** | "the right target" grades the session, and it merges the guide's table with the plan's own anchor into one number. The rig prints the guide's row **beside** what the session asked for, and never averages them. |
+| "You were also about 9 s/km slower than Thursday's 5:39–5:47" | **bad — the wrong question** | A run compared with another run is a different question from a run compared with the plan's target for its day. The rig answers the second one; the first belongs to the run update, whose register has its own words for it. |
+| "With 94 % humidity and only 2 days since the last threshold session, that's a sensible adjustment" | **bad** | The weather is not in the rig, and "sensible" grades a choice the athlete made. |
+| "The final 4 km ran at the same pace as the warm-up but at 159 bpm instead of 141, 18 bpm higher" | **good** | A measurement against the run's own earlier phase. This is the shape of a check: a value, a band, where it sits. |
+| "Humidity and carry-over fatigue probably explain most of it" | **bad** | "probably" is a prediction, and the run update's register bans predictions outright. |
+| "It also means the cool-down was well above your ≤150 easy ceiling" | **good in shape, wrong in model** | The ceiling is the **guide's own rule** — 70 % of the athlete's measured maximum (Norwegian Singles §1.3) — not a number the athlete typed. And "well above" is a verdict; the rig says "above". |
+| "so you added stress without much benefit" | **bad** | The rig never says what is good for the athlete. That is the line between an observation and a judgement, and the rig stays on the first side of it. |
+| "You logged the effort as 2/10, but the HR says it was harder than that" | **bad** | The rig stores no perceived effort, and it never contradicts the athlete's own reading of their own run. |
+| "Next time, cut the cool-down short or slow it until HR settles under about 150, even if that means 8:15/km or slower" | **bad — advice** | The app never tells the athlete what to do. This is the ban list's whole point. |
+| "I'm going on your plan for a long easy run on Saturday and a recovery run on Sunday. Today was a threshold session instead." | **good** | This is the plan's own week, and the rig says exactly this: the kind the run was, against the kind the plan prescribed (`/plan/week`'s kind comparison). |
+| "plus a 109 Relative Effort today" | **bad — the wrong model** | Strava's Relative Effort. The rig has its own load (`/insights/load`, Banister) and its own stimulus (`/insights/stimulus`), and it does not merge them with a third party's. |
+| "I'd keep Sunday short and strictly under 150 bpm, and walk the first few minutes if your legs feel heavy" | **bad — advice** | Again. |
+| "I only looked at today's run. I didn't check the rest of this week's mileage against your 45–50 km target." | **good** | Honesty about the period. The rig's answer names its period too: the session, and the week beside it. |
 
-| check | what | range | when |
-|---|---|---|---|
-| the session's distance | what was run | the plan's target | always |
-| the session's pace | what was run | the plan's band | a session with a pace and no repetitions |
-| the first / the last repetition's pace | the repetition | the guide's band for the plan's repetition length | the watch recorded the steps |
-| the recovery between the repetitions | the gap | the guide's own recovery for that row | the watch recorded the steps |
-| the easy-day cap | the run's average heart rate | 70 % of the athlete's own maximum | an easy day |
-| the week's distance | the week | the plan's week | always |
+**The shape of the good sample**, then: the facts are right, the phases
+are right, the evenness is right, the flag on the cool-down is right. What
+is wrong is the *framing*: a verdict line at the top, a third party's
+models in the middle, an explanation of the numbers, and advice at the
+bottom.
 
-### The sentences
+**The rig's own answer** keeps every good fact, drops the verdict, drops
+the third-party models, drops the explanations and the advice, and gains
+the one thing the sample lacked: **a source beside every number**.
 
-Every user-facing sentence is in the core's catalogue, typed and linted
-against the voice contract. The api writes none of its own.
+---
+
+## 7. What you must hold when you touch this route
+
+### The contract
+
+`docs/contract/api-paths.md` names the route and its shape, and the route
+parity test holds the router to it. Change the route, the fields or the
+states, and both are yours to update.
 
 ### The tests
 
-* the core: the marker's order, the cap on an easy day only, the
+* **the core**: the marker's order, the cap on an easy day only, the
   repetitions from the watch's steps, the week never being the marker, and
   a test that reads every word of an answer against the ban list;
-* the api: the shape of the answer, the cap read on an easy day, the
+* **the api**: the shape of the answer, the cap read on an easy day, the
   missing value for the steps, a day the plan says nothing about, a run
   that is not there, the week's distance, and the ban list over the whole
   answer;
-* the contract: `docs/contract/api-paths.md` names the route and its
-  shape, and the route parity test holds the router to it.
+* **the contract**: the route parity test above.
 
-### The PLAN.md note
+### The plan
 
 `PLAN.md` gains an amendment: **the run against the plan's own target** —
 the marker, the checks, the commentary, and the rule that the core owns
 the sentences.
 
-### The PR
+### The pull request
 
 One branch, one gate, one pull request: `feat/run-judgement`.
+
+### What must not move
+
+* The marker order is fixed and tested; the week's check is never the
+  marker.
+* The api writes no sentence of its own; every user-facing sentence comes
+  from the core's catalogue.
+* The lenses never merge, and no third model enters the answer.
+* The judgement is not written by a model; the marker is a core-computed
+  fact even if a model is ever added to this surface.
 
 ---
 

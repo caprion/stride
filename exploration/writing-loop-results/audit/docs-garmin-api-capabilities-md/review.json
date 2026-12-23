@@ -1,0 +1,103 @@
+{
+  "doc": "docs/garmin-api-capabilities.md",
+  "review": {
+    "verdict": "revise",
+    "readerAnswers": [
+      {
+        "question": "What does Stride actually pull from Garmin today, and which file do I open to change it?",
+        "answer": "Answered, but not on the first screen. The page says the normal sync uses activity search and original FIT downloads, plus daily sleep, daily HRV and daily user summaries, and reads the heart-rate zone model; it persists sleep duration/stages, nightly HRV, resting HR and average stress, and keeps the source's own wellness observations. The files appear only in the 'Implementation evidence' list further down: crates/stride-ingest/src/garmin.rs (transport and endpoint methods; constants at lines 21-66, methods at lines 431-575), crates/stride-api/src/routes/app.rs (activity loop, wellness loop, wellness_of / zone_model_of), crates/stride-api/src/wellness.rs, crates/stride-store/src/model.rs, crates/stride-store/src/repos/observations.rs, crates/stride-store/src/repos/zones.rs and crates/stride-api/src/state.rs (lines 208-210, the default sync budget). The reader who wants 'which file do I open' has to get through the intro and the evidence list first."
+      },
+      {
+        "question": "Which Garmin endpoints exist, and how far is each one verified - documented only, live response, ingested, stored or displayed?",
+        "answer": "Mostly answered. The 'Complete upstream inventory' table lists 26 GET paths against the host https://personal.connectapi.garmin.com, with a Verification column (15 rows marked Live 200 / Live 204 / Live 200 with correct range parameters / Live 200, empty result, 11 rows 'Documented only' or 'Documented; not probed') and a third column for Stride's use. The intro names the four support levels (upstream endpoint, client method, stored observation, working screen) and the refresh rules name the five-level vocabulary (documented, live response, ingested, stored, displayed). The table itself never uses those five levels, so the ingestion depth of each endpoint has to be read out of the prose in the third column."
+      },
+      {
+        "question": "What will break or lose data if I extend the sync, and what must I fix first?",
+        "answer": "Answered. The sleep summary helper exists but sends `date` while the documented parameters are `startDate` and `endDate' ('Not ready to wire into sync unchanged'), and the proposals table says to correct that mismatch first. The 'Source-level data-loss risk' paragraph names the exact hazard: the activity listing loop can exit after spending its download budget without setting `stopped`, and the `stopped.is_none()` deletion guard can then treat unseen stored activities as absent upstream - 'Fix and regression-test this completion distinction before expanding backfill.' The page also warns that API failures must not become missing measurements, that a 204 must stay missing rather than become zero, and that the body battery and the stress durations are Garmin's estimates, never combined into one verdict."
+      },
+      {
+        "question": "How far back can I pull, and what do the request caps actually prove about retention?",
+        "answer": "Answered by the 'Request bounds are not retention guarantees' table: official sleep range at most 31 days per request using startDate / endDate; official v2 daily-summary range at most one year per request; Stride transport caps activity search traversal at 300 and date ranges at 365 days; Stride default sync is a 30-day lookback with at most 20 activity downloads and 14 wellness days per sync, overridable by host configuration. The table's right-hand column says what none of that establishes (no years-of-history, no one-year retention policy, no provider-wide lifetime cap of 300), and the text says no long-history, pagination-ceiling or maximum-date experiment was performed. Note the 30-day lookback is true at the page's stated baseline commit only: at the current HEAD the default sync_days is 365 and the wellness window is min(days, 13)."
+      },
+      {
+        "question": "Can Garmin give me next week's scheduled workouts, a training plan or a readiness score?",
+        "answer": "No, and the page says so. 'Plans: completed workouts are not future schedules': the 26-route specification has no scheduled-workout calendar, no future plan, no workout publishing or device push endpoint, and no standalone training-readiness or training-status endpoint; do not borrow routes from an unofficial Connect library. The recorded-activity /workouts response exposes steps for an already recorded activity only, and a reference such as metadataDTO.calendarEventInfo is not a future-calendar API. Stride's /plan/week reads the local plan engine instead (crates/stride-api/src/plan.rs, lines 38-42 and 97-146): imported/prescribed, typed, or an inferred baseline, and a usual week inferred from history must be labelled a baseline, not a prescription."
+      },
+      {
+        "question": "How do I safely re-check an endpoint and update this page?",
+        "answer": "Answered by 'Refresh this inventory rather than rediscovering it': read this page and docs/contract/api-paths.md first and record whether the question is upstream access, ingestion, storage, analytics or presentation; recheck the official specification (its Swagger component embeds an OpenAPI JSON object - do not treat a bundled JavaScript filename as a permanent API URL); use a short-lived read-only process with the Key Vault credential or the documented `cf-garmin env -- <command>` launcher, retain no raw response, keep requests bounded and sequential, stop on authentication, permission or rate-limit failures, and do not automatically widen the set of sensitive endpoints; then update the date, source commit, relevant rows and evidence level here, using documented, live response, ingested, stored and displayed precisely ('A mock screen is not integration evidence'); implementation needs synthetic fixtures, missing-data and failure cases, source/schema versioning and the normal review gates, and a scope or contract change updates PLAN.md and the contract in the same change. The launcher exists on this host (/home/sumit/bin/cf-garmin)."
+      }
+    ],
+    "blocking": [
+      {
+        "quote": "A field the source never sent has no row; a field it sent as null has a row whose value is null; a later read never deletes a row, so a failed read leaves the previous value and its reading time in place.",
+        "issue": "43 words, over the 30-word limit, and it is stated a second time in the 'Important unused value' table (41 words: 'A field the source never sent has no row; a field it sent as null has a row whose value is null; a later read never deletes a row, so a failed read keeps the previous value and its reading time.'). Both copies break the hard sentence-length rule; one copy should survive, cut to pieces."
+      },
+      {
+        "quote": "The wellness projections retain only selected scalars, but the source's own readings are no longer discarded: the original sleep, HRV and daily-summary payloads are not stored verbatim, yet every field they carried is kept as an observation.",
+        "issue": "37 words, over the 30-word limit, and it also carries the 'not X, but Y' shape the checklist bans."
+      },
+      {
+        "quote": "The `wellness_observations` table holds one row per (day, source, field, item): the value, the day the response carried, and the day it was read. A field the source never sent has no row; a field it sent as null has a row whose value is null; a later read never deletes a row, so a failed read leaves the previous value and its reading time in place.",
+        "issue": "The same wellness-observations behaviour is duplicated across two sections: this paragraph in 'What Stride currently pulls' and the '**Done.** The `wellness_observations` table (schema version 4) keeps one row per (day, source, field, item)...' row in 'Important unused value'. The same duplication repeats for the sleep/HRV observation list ('the window, the window's confirmation, the unmeasurable time, the naps and the respiration are kept as observations' vs 'the sleep window, the window's confirmation, the unmeasurable time, the naps and the HRV's weekly and baseline fields are kept')."
+      },
+      {
+        "quote": "Consumed by sync; stored as a dated fact in `hr_zone_models` (the watch's configuration, one row per model change). The per-run time in zone is computed from that stored model, and the answer names the model and the day it was read.",
+        "issue": "The zone-model fact is duplicated across two sections: this inventory row and the 'First: correctness' row of 'Important unused value' ('Stride now reads the configured model and stores it as a dated fact, and computes the per-run time in zone from that model rather than from each run's observed maximum'). Keep it in one place and cross-reference the other."
+      },
+      {
+        "quote": "Verified 2026-11-04 against Garmin's official Personal API specification and bounded live reads. Implementation baseline: `3b568bf9bf68df27dc00e74056d598f133a89fdb`. This is the canonical upstream capability inventory.",
+        "issue": "The first screen does not answer the reader's first question: it never says what Stride pulls from Garmin today and never names the file to open to change it (crates/stride-ingest/src/garmin.rs and crates/stride-api/src/routes/app.rs appear only in the 'Implementation evidence' list). Rule 2 of docs/writing.md asks the first 50 words to say what this is and what the reader must do."
+      },
+      {
+        "quote": "Implementation baseline: `3b568bf9bf68df27dc00e74056d598f133a89fdb`.",
+        "issue": "The stated implementation baseline contradicts the implementation the page describes. At commit 3b568bf the store's schema version is 2 and there is no wellness_observations table, no hr_zone_models table, no crates/stride-api/src/wellness.rs, no crates/stride-store/src/repos/observations.rs and no crates/stride-store/src/repos/zones.rs - those arrive in abe257f (zone model, schema v3) and d6e7af5 (wellness observations, schema v4). A reader who checks out the stated baseline finds none of the files the evidence list points at, and '(schema version 4)' is wrong there. The baseline pointer and the line-number citations need rebasing on the commit that actually carries this code."
+      },
+      {
+        "quote": "the original sleep, HRV and daily-summary payloads are not stored verbatim, yet every field they carried is kept as an observation.",
+        "issue": "The claim overstates what the code does. crates/stride-api/src/wellness.rs maps named field lists per payload (for example [\"lastNightAvg\", \"weeklyAvg\", \"lastNight5MinHigh\"] for HRV), and both that module's own docs and the schema comment say the device's own verdicts - the sleep scores, the HRV status - are judgements and are not kept. 'Every field they carried' tells the reader they can trust full-fidelity capture, which is not what the implementation does; that is a data-assurance fact for reader question 3."
+      }
+    ],
+    "nonBlocking": [
+      {
+        "quote": "Stride's own routes are specified separately in [the API contract](contract/api-paths.md) ... the product's own projection ... **The source's own wellness observations are kept, with their provenance.** ... the source's own readings are no longer discarded ... the source's own range of the day",
+        "issue": "Five uses of 'own' (rule 14, drop 'own' unless ownership is the point; scripts/check_prose.py reports term_hits.own = 5)."
+      },
+      {
+        "quote": "| `/activitylist-service/activities/search/activities` | Live 200 | ... | `/hrv-service/hrv/daily/{fromDate}/{toDate}` | Live 204 in sampled window |",
+        "issue": "The Verification column uses 'Live 200', 'Live 204', 'Documented only'. The page's own refresh rule 4 says to use 'documented', 'live response', 'ingested', 'stored' and 'displayed' precisely; the reader asking for that ladder has to reconstruct it from the third column. Naming the level per row would answer reader question 2 directly."
+      },
+      {
+        "quote": "## Evidence and boundaries ... ## Important unused value",
+        "issue": "Abstract headings where a concrete one would scan better (e.g. 'What Garmin confirms, and what it does not')."
+      },
+      {
+        "quote": "Garmin's estimate, not Stride's recovery verdict \u2014 and never combined into one. | HTTP 200 confirms access to that response, not completeness. | ## Plans: completed workouts are not future schedules",
+        "issue": "'not X' phrasings and a 'not' heading, against the checklist's 'no not X, but Y' and 'no slogan headings'."
+      },
+      {
+        "quote": "[Default sync budget](../crates/stride-api/src/state.rs), lines 208-210.",
+        "issue": "Line-number citations resolve at the stated baseline commit (state.rs 208-210 = sync_days: 30, max_activities_per_sync: 20, max_wellness_days_per_sync: 14; garmin.rs 21-66 and 431-575; app.rs 164-289 and 795-839; plan.rs 38-42 and 97-146) but not at the current HEAD, where those files have moved. Rebase them with the baseline."
+      },
+      {
+        "quote": "The `wellness_observations` table holds one row per (day, source, field, item): the value, the day the response carried, and the day it was read.",
+        "issue": "The row also carries endpoint, unit, observed_at and text_value (crates/stride-store/src/schema.rs), and the unique key is (date, source, field, ordinal). The page's short description is enough for a reader, but the omitted columns are the provenance a reader is told is preserved."
+      },
+      {
+        "quote": "Fifteen relevant data endpoints were read live.",
+        "issue": "Verified correct: the inventory table has exactly 15 rows marked Live and 26 rows in total, matching 'Fifteen relevant data endpoints were read live' and '26 documented data endpoints, all GET'. The sleep-helper parameter mismatch (`date` vs startDate/endDate), the hrvSummary.lastNightAvg projection, MAX_ACTIVITIES 300 and MAX_RANGE_DAYS 365 also check out against the code."
+      },
+      {
+        "quote": "(git status shows docs/garmin-api-capabilities.md unmodified, and no draft is staged in /tmp/stride-writing-loop)",
+        "issue": "This run reviewed the tracked original rather than a rewrite: the file is unmodified in git and the loop staged no draft, so nothing was rewritten and no fact was lost or added by a writer."
+      }
+    ],
+    "factIssues": [
+      "Baseline and schema version disagree: the page's 'Implementation baseline: 3b568bf9bf68df27dc00e74056d598f133a89fdb' is at store schema version 2 (crates/stride-store/src/schema.rs: SCHEMA_VERSION = 2), while '(schema version 4)' belongs to d6e7af5 and the current HEAD is schema version 11.",
+      "'Stride default sync | 30-day lookback, at most 20 activity downloads and 14 wellness days per sync' is true at 3b568bf only. At the current HEAD the default is sync_days: 365 and the wellness window is min(days, 13) (crates/stride-api/src/state.rs:242-244; crates/stride-api/src/routes/app.rs:179,193), so the number is stale for the code the reader is about to change.",
+      "The evidence links crates/stride-api/src/wellness.rs, crates/stride-store/src/repos/observations.rs and crates/stride-store/src/repos/zones.rs do not exist at the stated baseline commit; they arrive in abe257f and d6e7af5.",
+      "'yet every field they carried is kept as an observation' overstates the implementation: crates/stride-api/src/wellness.rs maps a named list of fields per payload and its module docs (and the schema comment) state that the device's own verdicts - sleep scores, HRV status - are not kept."
+    ],
+    "lostContent": []
+  }
+}

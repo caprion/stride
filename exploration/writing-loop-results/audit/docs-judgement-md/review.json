@@ -1,0 +1,100 @@
+{
+  "doc": "docs/judgement.md",
+  "review": {
+    "blocking": [
+      {
+        "issue": "The first screen does not answer reader question 1 or 2. The title, the blockquote and the opening paragraph say only that this is 'the design' and where the code lives; the route, its states, its fields, the checks and the marker rule appear only in section 5, behind a long section 1 (the item-by-item take-apart of the thread's sample). Rule 2 (answer first) and rule 11 (detail one labelled step away) are broken: an engineer opening the file to implement or extend the route cannot learn what it returns, what the states are or what decides the marker without reading roughly two thirds of the document. The contract of the route belongs on the first screen, with the sample take-apart and the books material one labelled step away.",
+        "quote": "# Judging a run against the method's lenses\n\n> The design behind `/activities/{id}/judgement`: what the rig says when a session happens, how it says it, and what it is not allowed to say.\n\nThis document is the answer to the questions the thread was opened with. It is written for the rig: every claim below is a claim about what the code does, and the code is in `crates/stride-core/src/judgement.rs` and `crates/stride-api/src/routes/judgement.rs`.\n\n...\n\n### The route\n\n`GET /activities/{id}/judgement` \u2014 one run, read at request time."
+      },
+      {
+        "issue": "Wrong source for a frozen statement. There is no section 'One model at a time' in docs/contract/voice.md; that heading is in docs/contract/api-paths.md (line 1091). A reader who follows the citation finds nothing, and the one-model rule the row relies on is not in the file named.",
+        "quote": "Strava's zones are a **third model**, and the rig does not have them (`docs/contract/voice.md` \u00a7\"One model at a time\")."
+      },
+      {
+        "issue": "Built-versus-pending is stated the wrong way round: both of these are already in the tree. PLAN.md carries the amendment ('### Amendment \u2014 the run against the plan's own target (2026-12-19)'), and the branch was merged as PR #66 ('The run against the plan's own target, and the judgement that says so (#66)'). A reader who believes this is pending will re-implement what already exists. Reader question 1 asks exactly what is built today and what is not.",
+        "quote": "`PLAN.md` gains an amendment: **the run against the plan's own target** \u2014 the marker, the checks, the commentary, and the rule that the core owns the sentences.\n\n...\n\n### The PR\n\nOne branch, one gate, one pull request: `feat/run-judgement`."
+      },
+      {
+        "issue": "The repetition checks are presented as arriving only with the Garmin push, but the core already computes them today (repetition_check for 'the first repetition's pace' and 'the last repetition's pace', and recovery_check for 'the recovery between the repetitions'), whenever the watch's steps and the plan's shape are present. The document contradicts itself two paragraphs earlier ('the row is the guide's, and it is printed whether or not the run carries the repetitions', and 'The rig already decodes the steps ... so the second half is in place'). The correct split is: the watch's steps and the plan's shape decide whether the repetition checks appear; the push changes only which plan is in force.",
+        "quote": "* the repetition checks appear: the first and the last repetition's pace against the guide's band for the plan's repetition length, and the recovery between the repetitions against the guide's own recovery for that row;"
+      },
+      {
+        "issue": "Invented fact: 'shape' is not one of the run update's mechanical checks. crates/stride-core/src/update.rs documents three \u2014 groundedness, direction and register \u2014 and 'shape' is a payload field, not a check.",
+        "quote": "The run update is the one place a model writes the words, and it has its own register (`faster \u00b7 slower \u00b7 higher \u00b7 lower \u00b7 held`) and its own mechanical checks (groundedness, direction, register, shape)."
+      },
+      {
+        "issue": "Hard rule broken (writing.md rule 4 and the review checklist: no sentence over 30 words). The mechanical check reports max_sentence_words 48, p90 34 and 24 sentences over 25 words. The worst offenders, quoted exactly: 'It is mostly *facts*, and it is written in the athlete's language \u2014 but three of its moves break the rig's own contract, and two of them break it in a way no amount of rewording fixes.' (37) / 'A run is not a vital, and a session against the plan's target has no \"usual\" to be measured against \u2014 the usual of a *session* is the plan's target, and the word \"usual\" would smuggle in a population average.' (40) / 'It is the classifier's own **check** shape \u2014 `what`, `range`, `actual`, `position`, `note`, `cite` \u2014 which is already the rig's home for \"a measured value beside the band it was read against\", and which already carries a source.' (38) / 'When two of them disagree \u2014 and the method's own tables do disagree, which is why the guide anchors ten minutes at the 25\u201330k race pace while the plan anchors the same ten minutes at the half marathon \u2014 the rig prints both and never averages them.' (47) / 'it is a rule about the *lactate threshold heart rate*, and the rig has no LTHR \u2014 the athlete's own threshold choice (the watch's model, a race, a field test or a typed number) is a different rule, and the rig never merges two rules.' (45) / '**Marius Bakken's own book is not on the machine.** *L\u00d8PING!* and *The Norwegian Method Applied* are known only through the publisher's preview, the author's published articles and two coaches' readings, so every number that comes from Bakken in this repo is a **reading of a book we do not hold** \u2014 and it is labelled as one.' (57)",
+        "quote": "**Marius Bakken's own book is not on the machine.** *L\u00d8PING!* and *The Norwegian Method Applied* are known only through the publisher's preview, the author's published articles and two coaches' readings, so every number that comes from Bakken in this repo is a **reading of a book we do not hold** \u2014 and it is labelled as one."
+      },
+      {
+        "issue": "The same content is duplicated across two sections: the section 4 'Today' table and the section 5 'The checks' table state the same four checks with the same ranges and the same conditions, twice \u2014 the session's distance ('the plan's target, or nothing' / 'always'), the session's pace ('only for a session with no repetitions' / 'a session with a pace and no repetitions'), the easy-day cap ('on the days the method calls easy' / 'an easy day') and the week's distance. The reader must reconcile two lists of the same facts, and the two disagree on when the distance check exists.",
+        "quote": "| the session's own pace against the plan's band | the store's plan row's pace band | only for a session with no repetitions |\n\n...\n\n| the session's pace | what was run | the plan's band | a session with a pace and no repetitions |"
+      }
+    ],
+    "factIssues": [
+      "Wrong file for a frozen statement: 'docs/contract/voice.md \u00a7\"One model at a time\"' \u2014 that section is in docs/contract/api-paths.md; voice.md has no such section.",
+      "Invented check: the run update's mechanical checks are 'groundedness, direction, register, shape' \u2014 the core has three (groundedness, direction, register); 'shape' is a payload field, not a check (crates/stride-core/src/update.rs).",
+      "Built-versus-pending inverted: 'PLAN.md gains an amendment' and 'One branch, one gate, one pull request: feat/run-judgement' are already in the tree (PLAN.md amendment dated 2026-12-19; merged PR #66).",
+      "'the repetition checks appear' is attributed to the Garmin push, but the core computes them today whenever the watch's steps and the plan's shape are present (repetition_check, recovery_check in crates/stride-core/src/judgement.rs).",
+      "'(voice contract, \u00a70)' \u2014 docs/contract/voice.md has no numbered sections; the 'no score, no verdict' rule is in its opening paragraph and in PLAN.md \u00a70.",
+      "The example 'below 128 bpm' does not follow from the document's own numbers: 70 % of the maximum used in the core's own tests (197 bpm) is 138 bpm; 128 bpm comes from an unstated maximum (183 bpm), so the reader cannot reproduce the example.",
+      "Section 5 lists the session's distance check as 'always', but the core emits it only when the plan's session carries a target distance ('the plan's target, or nothing' in section 4)."
+    ],
+    "lostContent": [
+      "None. The text reviewed is the tracked original: `git diff HEAD -- docs/judgement.md` is empty and the file's last commit is c7f7deb, so no fact, route, command, number, link or frozen statement has been lost, changed or invented between the original and the reviewed text. The findings above are defects of the original itself."
+    ],
+    "nonBlocking": [
+      {
+        "issue": "The document never gives the reader the ban list itself, nor a link to it: the concrete frozen words live in docs/contract/voice.md \u00a7\"The ban list\", which the reader question 3 ('what is the answer forbidden to say') needs. The document says only that 'the ban list holds' and that the tests read the answer against it.",
+        "quote": "**No verdict, no grade, no score, no advice.** The ban list holds, and the tests read the answer against it."
+      },
+      {
+        "issue": "The reader question 'what must I hold or change when I touch this route' is answered in prose only: the parity test, the core test and the api test are described but not named by path (crates/stride-api/tests/route_parity.rs, crates/stride-api/tests/judgement.rs, the inline tests in crates/stride-core/src/judgement.rs), and the copies of the frozen shape (crates/stride-api/src/dto.rs, crates/stride-api/src/router.rs, frontend/src/lib/types.ts, android/.../PhoneRoutes.kt, listed in PLAN.md) are not mentioned.",
+        "quote": "* the contract: `docs/contract/api-paths.md` names the route and its shape, and the route parity test holds the router to it."
+      },
+      {
+        "issue": "Twenty-five uses of 'the athlete' and eight of 'the core'. Permitted here \u2014 this is an internal design note and the reader is an engineer with the repo (writing.md, 'Terms by audience') \u2014 but the document's own rule 9 ('you, not the athlete') would apply the moment any of this text is quoted in a user-facing surface, and the quoted catalogue sentences do use 'your own maximum heart rate'.",
+        "quote": "the athlete's own watch model (HR_MAX)"
+      },
+      {
+        "issue": "The document is written in the past tense of a thread that is over ('the summary that started this thread', 'the questions the thread was opened with', 'the sample was about'), which dates the text to the design conversation rather than to the code that ships it.",
+        "quote": "This document is the answer to the questions the thread was opened with."
+      },
+      {
+        "issue": "The 'Today' table's third column ('the plan's target, or nothing') is the only place the reader learns a value can be absent; the fields table says 'missing | the values that are not there, each with its reason' without saying which values can be missing (no plan, no session for the day, no steps, no heart rate, no LTHR, no maximum heart rate).",
+        "quote": "| `missing` | the values that are not there, each with its reason |"
+      },
+      {
+        "issue": "The document never names the check's `position` values (inside, above, below, faster, slower) that the route returns, though the contract lists them; the reader implementing the app's copy of the shape has to go to docs/contract/api-paths.md to find them.",
+        "quote": "| `marker` | the one check the answer leads with, in the check's own shape |"
+      }
+    ],
+    "readerAnswers": [
+      {
+        "answer": "The route is `GET /activities/{id}/judgement` \u2014 one run, read at request time (\u00a75 'The route'). The answer carries `activity_id`, `local_date`, `generated_at`, `state`, `session` (`date`, `kind`, `target`, `shape`), `marker`, `checks`, `commentary` (`lens`, `sentence`, `cite`) and `missing`; the three states are `judged`, `no_plan` and `no_session`. The checks are: the session's distance against the plan's target, the session's pace against the plan's band, the first and the last repetition's pace against the guide's row, the recovery between the repetitions against the guide's own recovery, the easy-day cap (70 % of the athlete's own maximum) and the week's distance against the plan's week. The document's built-versus-pending split is unreliable: \u00a74 'Today' lists the facts the core already computes (distance, pace, easy-day cap, week's distance, kind comparison, the guide's row, the repetitions' heart rate, the athlete's own split \u2014 all present in crates/stride-core/src/judgement.rs and crates/stride-api/src/routes/judgement.rs today), while \u00a74 'What changes when the push lands' claims the repetition checks only 'appear' then \u2014 but the core already computes them whenever the watch's steps and the plan's shape are present, so what the push changes is the plan in force. The document also presents PLAN.md's amendment and the pull request as pending, when both are already in the tree.",
+        "question": "What does GET /activities/{id}/judgement return \u2014 which fields, which states, which checks \u2014 and what is computed today versus what only arrives when the Garmin push lands?"
+      },
+      {
+        "answer": "One named check, never a grade: 'A marker is one named check \u2014 a fact with a source \u2014 and never a grade.' The fixed order is (1) the session's own pace, (2) the first repetition's pace, (3) the easy-day cap, (4) the session's distance \u2014 matching `marker_of`'s ORDER in crates/stride-core/src/judgement.rs. The week's check is never the marker ('The week's check is never the marker.'). The marker may never be a score, a percentage, a traffic light, a readiness number, or a comparison with the athlete's own history, and never a direction word from the closed set (`better than usual \u00b7 about usual \u00b7 could be better`), which is a vital's vocabulary.",
+        "question": "What decides the marker: which check leads, in what fixed order, and what can never be the marker?"
+      },
+      {
+        "answer": "Every line comes from the core, deterministically: 'Every user-facing sentence is in the core's catalogue, typed and linted against the voice contract. The api writes none of its own.' The catalogue is crates/stride-core/strings.json (the `statement.*` and `status.*` entries). The answer is forbidden to carry a grade, a verdict line, a 'readiness score' family, a traffic light, advice ('The app never tells the athlete what to do'), an explanation or a prediction ('The rig states numbers and never explains them'), a third party's model (Strava's zones, Strava's Relative Effort), and never a merge of two models ('The lenses never merge ... the rig prints both and never averages them'). If a model were ever added to this surface, the rules are stated: the checks become payload facts, `position` travels as a payload string, the closed direction set is banned, and 'the marker is never the model's to write'.",
+        "question": "Where does every user-facing sentence come from, and what is the answer forbidden to say (grades, advice, explanations, third-party models, merged models)?"
+      },
+      {
+        "answer": "Three sources may be cited: the community guide Norwegian Singles (norwegiansingles.run, read by the rig since 12 December 2026) for the wording of the six rules; James Copeland, 'Norwegian Singles Method' (2025, on the machine since 19 December 2026) for the pace table (Table 1.3, p. 77), the heart-rate guardrail (pp. 80\u201381), the first-repetition rule (p. 80) and the easy-day cap (p. 119); Brad Culp, 'Norwegian Method' (2024) for the zone split (ch. 6, p. 61) and the gray-zone observation (pp. 62\u201363). Marius Bakken's own books are not on the machine, so every Bakken number is labelled a reading of a book we do not hold. When a rule has no number to read against, the rig prints the pattern and names the missing number: 'no lactate threshold heart rate \u2014 the heart-rate guardrail has no number to read against' (status.judgement.no_lthr), beside the pattern itself ('the repetitions ran from 145 bpm to 163 bpm, 18 bpm apart'). The readings themselves sit in exploration/norwegian-method-books.md.",
+        "question": "Which sources may a sentence cite, and what does the rig print when a rule has no number to read against, such as the lactate threshold heart rate?"
+      },
+      {
+        "answer": "The document answers, but thinly and partly out of date. It names the contract file (docs/contract/api-paths.md, which holds the route and its shape) and says 'the route parity test holds the router to it', and it describes the core tests (the marker's order, the cap on an easy day only, the repetitions from the watch's steps, the week never being the marker, the ban-list test) and the api tests (the shape of the answer, the cap on an easy day, the missing value for the steps, a day the plan says nothing about, a run that is not there, the week's distance, the ban list over the whole answer) without giving their paths, and it says 'PLAN.md gains an amendment' and 'One branch, one gate, one pull request: `feat/run-judgement`' \u2014 both of which are already in the tree (PLAN.md amendment dated 2026-12-19; merged PR #66). What it does not name is the rest of the frozen shape's copies (crates/stride-api/src/dto.rs, crates/stride-api/src/router.rs, frontend/src/lib/types.ts, android/.../PhoneRoutes.kt), which PLAN.md lists as files the change touches.",
+        "question": "What must I hold or change when I touch this route: the contract file, the parity test, the core and api tests, PLAN.md, the branch?"
+      },
+      {
+        "answer": "Because a grade would be the rig's first verdict and the rig has none ('The rig has no score and no verdict anywhere (voice contract, \u00a70)'), and because the closed direction set is a vital's vocabulary ('median of the last 30 nights \u00b1 1.5 \u00d7 MAD') that would smuggle in a population average against a session whose only 'usual' is the plan's target \u2014 a run is not a vital. The run update's five words (`faster \u00b7 slower \u00b7 higher \u00b7 lower \u00b7 held`) are a drift vocabulary, saying which way a number moved between two halves of a run, not where a value sits against a target. So the marker is the classifier's own check shape (`what`, `range`, `actual`, `position`, `note`, `cite`), which already carries a source. The order is 'a rule about *which question the session asked*, never about how good the answer looks', so a run whose first repetition was quick and whose last was slow gets the same marker as one whose repetitions held.",
+        "question": "Why is the marker a named check rather than a grade or a direction word \u2014 what did the alternatives get wrong?"
+      }
+    ],
+    "verdict": "revise"
+  }
+}

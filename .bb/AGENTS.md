@@ -10,6 +10,24 @@ an agent working here most often gets wrong.
 it — most of the rules here exist because the obvious alternative was
 tried and cost more than it saved.
 
+## Writing
+
+- Before writing or rewriting a user-facing document, release note,
+  README or durable design note, read `docs/writing.md` (and
+  `CONTRIBUTING.md`). The rule is selection plus recoverability, not
+  brevity: the reader skims for about thirty seconds; detail goes one
+  labelled step away in the reader's words.
+- Long-form docs use the writing loop (`.bb/workflows/writing-loop.js`):
+  one draft from a short reader contract and the reader's questions, then
+  a different-model fact check whose verified warnings are a report, not
+  an automatic rewrite. `docs/writing.md` has the rules; read it before
+  writing or rewriting docs, release notes, READMEs or design notes.
+- User-facing text uses "you" and the app's words. Do not write
+  "the athlete", "the core", "the store", "the surface" or the tic "own".
+  Internal design notes may use the repository's vocabulary; frozen
+  contracts under `docs/contract/` are audited, never rewritten.
+- Do not change a fact, route, command, number or link to improve prose.
+
 ## Building
 
 - **The gate is one command, and it is the same command everywhere.**

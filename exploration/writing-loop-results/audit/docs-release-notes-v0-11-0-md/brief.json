@@ -1,0 +1,94 @@
+{
+  "reader": "A person who has the Stride app installed and has opened the published 0.11.0 release note to decide whether to install this update, and to find out what it does to the runs, plans and wellness data already on their phone. They have not read the review of v0.10.0, the design notes or the source.",
+  "task": "Rewrite docs/release-notes-v0.11.0.md (1,011 prose words today) as a release note this reader can act on: answer first whether to install and what happens to their data, name what visibly changes in the app, and push the table-by-table migration list and the build gates behind clearly labelled sections without losing a single fact, route, number or schema name.",
+  "posture": "release note",
+  "questions": [
+    "Should I install 0.11.0 \u2014 does it go over the app I already have, and does it keep my key and my database file?",
+    "What will I actually see change when I open the app after updating?",
+    "I am still on v0.8.0 \u2014 what happens to the history I already have?",
+    "What is not carried across, and can I start clean instead if I would rather?",
+    "What has this release not been proven against, and what are its limits?",
+    "How do I know these changes were checked before release?"
+  ],
+  "outline": [
+    {
+      "heading": "Install 0.11.0 over the app you have",
+      "purpose": "First screen: the same package, the same certificate, a higher version code, so it installs over the app with no uninstall; your key stays where it was and your database file is kept. State plainly that the install alone does not carry your history \u2014 this version does."
+    },
+    {
+      "heading": "What you will see change",
+      "purpose": "The reader-visible changes, one per bullet, each naming the screen or control: the pull, the heart-rate zones, Compare, the controls that used to do nothing, the chart labels, the 'Last night' card, the version on the About card, the sentence on every run, the route drawn on the map, the distance comparison that now also reports an under-run."
+    },
+    {
+      "heading": "Upgrading from v0.8.0: your history comes with you",
+      "purpose": "The decision paragraph: what is carried, what is not, that nothing is moved or deleted, that the FIT file is fetched by the first pull, and what starting clean would cost (a re-sync restores only the recent runs and wellness days Garmin's Personal API window still holds)."
+    },
+    {
+      "heading": "What this release does not do yet",
+      "purpose": "The known limits stated plainly and unhedged: the rig and phone have not been run against a live Garmin account from this release, the Android floor is 15, and the zone band names are Z1 to Z5 with no stored maximum heart rate or threshold used."
+    },
+    {
+      "heading": "What every change was checked against",
+      "purpose": "One labelled section, one step away, holding the full gate list so the main text stays short. It stands on its own and states its own context."
+    }
+  ],
+  "keepInMain": [
+    "v0.11.0 installs over the app you already have \u2014 same package, same certificate, a higher version code \u2014 with no uninstall, and your key stays where it was",
+    "Your app, its key and its database file are kept by the upgrade",
+    "Your history was not carried across by the install alone; v0.11.0 carries it across",
+    "Nothing is moved and nothing is deleted: the old tables are read, never written, and are still in the file afterwards with their rows",
+    "The FIT file is fetched by the first pull, because the old version kept none",
+    "Uninstalling first gives you an empty history and a fresh pull, and a re-sync restores only the recent runs and recent wellness days Garmin's Personal API window holds, not the years before that",
+    "Not proven: the rig and the phone have not been run against a live Garmin account from this release \u2014 the sync was proven against a fake transport and the key's whole life by sweep and by test, not by a live pull on a device",
+    "The Android floor is 15",
+    "The zones' band names are Z1 to Z5, and a stored maximum heart rate or threshold is not used \u2014 the maximum is derived from the run's samples"
+  ],
+  "moveToDetail": [
+    "The table-by-table list of what is carried and what is not, behind a heading in the reader's words such as 'What is carried across, table by table' \u2014 the decision is in the main text, the columns are one step away",
+    "The full list of build gates, behind a heading such as 'What every change was checked against'",
+    "The independent review of v0.10.0, its verdict of hold, and the phrase 'the bar is 0.8's depth in 0.9's voice' \u2014 context for why this release exists, not a decision for the reader",
+    "The count of six findings raised by the review and the two that needed a decision rather than a patch",
+    "The example sentences the story engine can write, kept together as illustrations of what a run's sentence looks like",
+    "The zones' basis names 'moving' and 'elapsed', and the rule that time with no heart rate is counted separately and never folded into a band",
+    "The reason the Android floor is 15 (the Keystore's setUnlockedDeviceRequired wants it)",
+    "The explanation that the synthetic demo rows are left behind and not carried"
+  ],
+  "lengthBudgetWords": 750,
+  "doNotLose": [
+    "v0.11.0; v0.10.0; v0.8.0; the About card showed 0.1.0 while the release was 0.10.0",
+    "The independent review's verdict was hold, with the phrase 'the bar is 0.8's depth in 0.9's voice'; six findings raised; two needed a decision rather than a patch",
+    "The pull is a delta: it walks Garmin's pages, asks the store before it downloads anything, skips a run it already holds, re-parses a run whose numbers changed, continues from where it stopped, spends its budget on runs it has not pulled yet, resumes after an interruption, marks a run Garmin no longer lists instead of bringing it back, and fetches a run with no file exactly once",
+    "Heart-rate zones: five bands of the run's own maximum heart rate, taken from the samples that carry a heart rate and from nothing else; time with no heart rate counted separately and never folded into a band; the basis is named 'moving' or 'elapsed'; when there is nothing to compute from, the answer says so in words instead of inventing bands",
+    "Compare: the picker opens, the pair you choose is the pair the table renders, the swap turns it round and flips every difference",
+    "Controls: 'Choose a different run' works; 'Share' makes the file and the host delivers it; 'Export FIT' fetches your run's original file; each is offered only where the host can deliver it; there is a test that holds that",
+    "Chart labels: '148 bpm', '5:24 /km', '38.6 km'; the pace axis used to be raw seconds",
+    "The card headed 'Rest' is now headed 'Last night' \u2014 it names the source of the numbers and interprets nothing",
+    "One source of truth for the version, and it is the build",
+    "Every run has a sentence: a story engine in the core describes what a run was, from the same numbers the charts read, in one sentence, and never evaluates; the detail shows the sentence and the why, the feed shows the sentence; every word a sentence can use is a word the app holds; when there is nothing to say it says so plainly",
+    "Example sentences: '10.2 km, 3.2 km more than your usual Wednesday', 'the last 1 km was the slowest of the run', '6.4 km in 41 m, at an average of 162 bpm'",
+    "The route is drawn: a line over the run's own points with a start and an end marker; no tile server, no map library, nothing in the phone's WebView that could phone home; the data never leaves the device, so the map does not either",
+    "The distance comparison is symmetric: the frozen contract said 'symmetric for over and under'; an under-run beyond ten per cent now says so too",
+    "The container survives an upgrade: same package, same certificate, a higher version code",
+    "v0.10.0 opened the old database on a new schema and the old rows sat there unread; v0.11.0 carries them across",
+    "activity \u2014 carried: the source, the Garmin id, the title, the sport, the start, the date, the distance, the moving and elapsed times, the elevation, the average and maximum heart rate; the FIT file is fetched by the first pull",
+    "the run's description \u2014 carried, one note per run that had one; the old version had no notes table",
+    "daily_physiology \u2014 carried: the date, the sleep and its stages, the awake time, the HRV, the resting heart rate, the average stress, the source",
+    "plan_block \u2014 carried: the name, the source, the first and last day, the goal, the status, the notes",
+    "plan_session \u2014 carried: the block, the date, the kind, the title, the details, the target distance, the pace band; a session with no block is left behind; the old recovery kind becomes unclassified",
+    "activity_stream, activity_lap, hr_zone, run_fingerprint, activity_fact \u2014 not carried; derived from the FIT, which is the source of truth, and re-derived by the app",
+    "gear, readiness, daily_metric, athlete, plan_phase, plan_week, plan_result, sync_run \u2014 not carried; no gear ledger, no device score, no stored verdict in this version",
+    "The old run's remaining columns \u2014 calories, cadence, speed, running and walking time, device, gear, perceived exertion, route, raw record, day of week \u2014 not carried; derived from the FIT or the device's opinion of the run",
+    "The synthetic demo rows at your own coordinates are not carried",
+    "Nothing is moved and nothing is deleted; the old tables are read, never written, and are still in the file afterwards with their rows",
+    "Uninstalling first gives an empty history and a fresh pull; Garmin's Personal API window is bounded \u2014 a re-sync restores the recent runs and recent wellness days it holds, and not the years before that",
+    "Gates, off-device: the Rust tests, fmt and clippy with unwrap, expect and panic denied in library code",
+    "Gates: the app's voice lint, the type check, the unit tests and the six-width viewport matrix",
+    "Gates: the corpus's integrity (every FIT file's SHA-256) and the privacy gate (every FIT file's positions, decoded)",
+    "Gates: the contract greps \u2014 no pairing route, no string-built SQL, no unsafe outside the seam",
+    "Gates: the secret and privacy scans, the pull-request scanner, and the history scan \u2014 every commit on every ref, every added line, the same rules",
+    "Gates: the APK checks \u2014 the Rust core is inside it, it points at nothing, and it is signed with the published certificate",
+    "Known limit: the rig and the phone have not been run against a live Garmin account from this release; the sync was proven against a fake transport and the key's whole life by sweep and by test",
+    "Known limit: the Android floor is 15, because the Keystore's setUnlockedDeviceRequired wants it",
+    "Known limit: the zones' band names are Z1 to Z5; a stored maximum heart rate or threshold is not used"
+  ]
+}

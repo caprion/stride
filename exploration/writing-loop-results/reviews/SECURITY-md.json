@@ -1,0 +1,66 @@
+{
+  "doc": "SECURITY.md",
+  "reviews": [
+    {
+      "stage": "review",
+      "result": {
+        "blocking": [],
+        "factIssues": [],
+        "lostContent": [],
+        "nonBlocking": [
+          {
+            "issue": "Added payload detail: the original names Garmin sync only as an external network service and never states what is sent. The added clause is consistent with the app (runs sync to Garmin) but it is a new fact in a trust document \u2014 the safest form is to say only that Garmin sync sends your activity data to Garmin if the core confirms the payload, or drop \"activity data\".",
+            "quote": "Garmin sync sends your activity data to Garmin."
+          },
+          {
+            "issue": "Trailing sentence is a bare assertion and reads as an afterthought to the bullet. The original's force came from \"is a gate\" inside the sentence. Suggest: \"**the viewport matrix** \u2014 the UI checks at six widths, in a real browser. This is a gate too.\" -> \"...in a real browser; this is a gate.\"",
+            "quote": "This is a gate too."
+          },
+          {
+            "issue": "Scope shift (verified accurate, not wrong): the original listed the viewport matrix outside the \"CI runs on every pull request\" list (\"is a gate\"). The draft folds it into that list. ci.yml confirms the viewport matrix runs on pull_request, so the claim holds, but the draft asserts a scope the original left implicit.",
+            "quote": "- **the viewport matrix** \u2014 the UI checks at six widths, in a real browser. This is a gate too."
+          },
+          {
+            "issue": "Dropped orienting sentence. Nothing else states what the document covers, so a reader arriving without context does not know it is a boundary description plus a reporting route. Restorable in one clause at the end of the opening paragraph.",
+            "quote": "This document describes the host boundaries and private reporting."
+          },
+          {
+            "issue": "Internal vocabulary that a user-facing reader may not recognise (rule 9 / terms by audience). Both phrases come from the original, so they are preserved rather than invented, but \"the rig\" is this machine's name for the deployed desktop app; a reader-facing form would be \"the desktop app's own test\". The same applies to \"the Rust core\" in the opening line.",
+            "quote": "The live check against the trust model is the rig's test in `desktop/tests/`; it is not a release step."
+          },
+          {
+            "issue": "Dev-credentials guidance now sits in the last reference section, far from the place a contributor looks first. The rule about not putting credentials in source, shell history or transcripts is a fact a reader acts on; the CONTRIBUTING.md link is intact and the rule is unchanged, so this is placement only.",
+            "quote": "Development credentials never belong in source, shell history or transcripts."
+          }
+        ],
+        "readerAnswers": [
+          {
+            "answer": "Yes \u2014 your data stays on your own device. The opening says: \"Stride is local-first: no Stride account, no hosted Stride data store, and your data stays in a database on your device.\" There is no Stride account and no hosted Stride data store.",
+            "question": "Does Stride hold my data anywhere, and is there an account or a cloud store?"
+          },
+          {
+            "answer": "The table \"Where your keys and your data live\" gives all three: the Android Garmin key is typed into a native screen, wrapped with a non-exportable Keystore key and kept in noBackupFilesDir (never in the WebView, never in the database); the desktop Garmin key lives in the host's private `garmin.key` file at mode 0600 (or is process-scoped if injected from the environment); your data is in a SQLCipher database whose key is Keystore-wrapped on Android and kept as a live `db.key` in the private data directory on desktop. The answer to \"can anything read them back\": \"No endpoint returns a credential or a live database key, and none is logged.\"",
+            "question": "Where do my Garmin key and my database key live, and can anything in the app read them back to me or to a caller?"
+          },
+          {
+            "answer": "\"What leaves your machine\" says two things leave and you turn both on: Garmin sync sends your activity data to Garmin, and the Street map requests tiles from OpenStreetMap \u2014 which discloses the area you are viewing to OpenStreetMap. The local outline requests no tiles.",
+            "question": "What actually leaves my machine, and what do I turn on that makes it leave?"
+          },
+          {
+            "answer": "\"Exports and backups you are responsible for\" names them: the desktop first-run conversion's plaintext copy at `<database>.plaintext-backup` (delete it once the encrypted database opens), desktop export bundles (encrypted database beside its export-only `db.key` plus a manifest \u2014 keep the whole directory private), readable CSV/JSON exports (not encrypted, not recovery backups; routes, names, notes and credentials are excluded), and the recovery passphrase, which Stride does not save.",
+            "question": "Which files on my machine are not protected, and what am I expected to do about them?"
+          },
+          {
+            "answer": "\"Report a vulnerability privately\" says: do not open a public issue; use GitHub's private reporting at https://github.com/caprion/stride/security/advisories/new, including the request or code path, the version or commit, and what an attacker gains. \"Reports are reviewed privately, without a response-time guarantee. We will credit you in an advisory unless you would rather we did not.\" If private reporting is unavailable, open an issue saying only \"security report available on request\", with no details.",
+            "question": "How do I report a vulnerability without telling the world about it, and what happens to my report?"
+          },
+          {
+            "answer": "\"Which versions get security fixes\": the project is pre-1.0 and moving quickly; security fixes land on `master` and in the latest release; there is no long-term support branch \u2014 one product, maintained by one person.",
+            "question": "Which versions get security fixes?"
+          }
+        ],
+        "verdict": "pass"
+      }
+    }
+  ]
+}

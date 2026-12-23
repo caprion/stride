@@ -1,0 +1,229 @@
+{
+  "doc": "docs/release-notes-v2.0.0.md",
+  "reviews": [
+    {
+      "stage": "review",
+      "result": {
+        "verdict": "revise",
+        "readerAnswers": [
+          {
+            "question": "Can I install this over 1.1.0, and will my saved runs, health history, plans and notes still be there?",
+            "answer": "Yes. The build keeps package `app.stride.running` and the signing certificate the earlier releases were signed with, so it installs over 1.1.0. The database moves to schema version 11 and the migration runs by itself the moment the database is opened (each step in its own transaction, safe to run twice). There is no reset: runs, health history, plans, notes and the sync cursor are still there, nothing is re-downloaded because of the upgrade and nothing is deleted to make room for the new columns."
+          },
+          {
+            "question": "What do I have to do before and during the upgrade \u2014 and what must I not do?",
+            "answer": "Back up important history before upgrading. Install over the existing app. Do not uninstall to work around an upgrade error \u2014 uninstalling removes local history. During the upgrade there is nothing to run by hand: the migration runs when the app opens the database. The one thing still to know is that no physical-device acceptance has happened yet, so keep the backup."
+          },
+          {
+            "question": "What will my phone do after the update that it does not do on 1.1.0?",
+            "answer": "A run is judged against the session the plan prescribed for its day, with one named check leading and deterministic commentary written by the app, not by a model. The app reads the watch's workout steps from the run's file, so warm-up, main set and cool-down come from the file rather than from average pace. `/plan/week` sets what kind of run happened beside what the plan prescribed; `/checkpoint` reads the week that ended against the plan and quotes the plan's rule word for word; `/checkpoint/amendment` writes the future sessions of the active block, holding the change to the app's rules and recording your decision in your words. A day can carry its gym and plyometric block. A missing value is drawn as white space or named in the answer; no screen prints `null`. The classifier's four roles (easy, long, quality, race) and its eight rules, the plan reader, the race comparison and the steady-stretch measure are described one step away in the reference section."
+          },
+          {
+            "question": "Does anything leave my phone, and where does my data live?",
+            "answer": "The data stays on the device: the database is the phone's encrypted file, and the Garmin key is unwrapped from the phone's key store only for the length of a pull and dropped again. The app talks to no server. Nothing in this release leaves the phone except what you ask for: the readable exports you choose to save, and the tile requests the optional Street map makes, which come with a disclosure."
+          },
+          {
+            "question": "What does the phone still not do, and what will the app refuse or leave blank?",
+            "answer": "A race is a desktop act \u2014 you type the race on the desktop app's page, and the phone carries no screen for it. Rules that read a structured workout only answer when the run's file carries the steps; a run without them says so rather than approximating them, and an inferred race is never a race (a standard distance at race pace that you never declared falls through to the other rules and says so). An amendment touches the future only: it never changes a day that has passed and never moves a session to another day. A plan with no week roles leaves the recovery-week and taper rules unread \u2014 they read the plan's `week_phase`, and a block with none says so in `unread` rather than guessing. The 80/20 base is a specification, not yet a second programme: the picker holds the four programmes and nothing else, and the app holds one base at a time. The history import is bounded and resumable \u2014 the phone walks back towards the twelve-month target one dated window at a time, which is not proof every requested record has arrived; missing wellness observations stay missing, and the coverage checked so far is shown and can be asked for again. Blank values are drawn as white space or named; no screen prints `null`."
+          },
+          {
+            "question": "Has this been run on a real phone, or only in a browser and as a signed APK?",
+            "answer": "Only in a browser and as a signed APK. Browser checks and a signed APK do not establish physical-phone acceptance: upgrade and startup on a device, background work, locking, map gestures and cross-phone recovery still need device checks. The note does not claim a real-device run."
+          }
+        ],
+        "blocking": [
+          {
+            "quote": "The phone and the desktop run the same application, the same Rust core and the same router.",
+            "issue": "Internal jargon in the first screen of a user-facing note. writing.md's terms list bans \"the core\" in user-facing docs and rule 9 requires reader-facing words; \"Rust core\" and \"router\" mean nothing to a runner deciding to install, and the sentence's meaning (\"phone and desktop are one app\") is lost behind them. Reader-facing wording: \"The phone and the desktop run the same app.\" The fact itself survives, so only the vocabulary needs changing."
+          },
+          {
+            "quote": "The plan reader takes the plan's columns by shape, its kinds by a stated rule, its dates, its notes and its week roles. A plan session carries its shape \u2014 repetitions, length, recovery, anchor and strength slots \u2014 beside its words. [\u2026] Version 9 adds the plan session's shape columns.",
+            "issue": "\"shape\" is on writing.md's explicit banned list for user-facing docs (\"the athlete, the core, the store, the surface, shape and lens do not appear\"). It is an internal model term (SessionShape in the store) and is not a column the reader's plan file shows, so it is neither on screen nor defined for this audience. Replace with the reader's words (\"the parts of the session \u2014 repetitions, length, recovery, anchor and strength slots\"). The listed values (repetitions, length, recovery, anchor, strength slots) must stay."
+          },
+          {
+            "quote": "The Norwegian Singles lens and its rep table sit beside the pace page's two tables and the hard-session bands.",
+            "issue": "\"lens\" is on writing.md's explicit banned list for user-facing docs, and it is internal vocabulary (the lens of the Norwegian Singles guide in the core). \"The Norwegian Singles method and its rep table\" keeps the same fact in words the reader can use."
+          }
+        ],
+        "nonBlocking": [
+          {
+            "quote": "You type the race \u2014 the anchor the race paces are worked out from \u2014 on the desktop rig's page.",
+            "issue": "\"rig\" is an internal name for this machine's desktop instance, undefined for a runner; \"the desktop app's page\" (or \"Stride on your desktop\") says where to act. The word \"desktop\" carries the meaning, so this is a polish item rather than a loss."
+          },
+          {
+            "quote": "How the watch's steps are read. The FIT decoder reads repetitions, intervals, tempo and the rest. [\u2026] Find a steady stretch. The measure engine's first measure \u2014 the continuous easy stretch inside a run \u2014 answers with the series, the comparison and the sample size.",
+            "issue": "\"FIT decoder\" and \"measure engine\" are internal component names. Their bold leads gloss them for the reader, so this is not a rule break, but \"the app reads the watch's workout steps\" and \"the app's steady-stretch measure\" would read better in a note a runner opens."
+          },
+          {
+            "quote": "An amendment touches the future only. It never changes a day that has passed, and never moves a session to another day.",
+            "issue": "The original says a change to a day that has passed \"is refused\"; the rewrite states it as a non-action. The reader asked what the app refuses, so the refusal should be named (\"the app refuses a change to a day that has passed\")."
+          },
+          {
+            "quote": "What happens to your data when you open the app",
+            "issue": "Heading is vaguer than the section's content; \"What the upgrade does to your data\" would say the same thing more concretely, in line with the concrete-heading rule."
+          },
+          {
+            "quote": "## How the app reads your runs and your plan\n\nThe detail behind the changes above, one step away.",
+            "issue": "No main-text pointer into this reference section (a labelled link would satisfy rule 11 more directly). The section is named and placed below, which is allowed, but a reader who wants the classifier's rules has to find it."
+          },
+          {
+            "quote": "What has not been checked on a physical phone",
+            "issue": "This answers the last reader question well, but it sits below the reference section; moving it above the detail section would put the \"not yet tested on a phone\" fact where a skimming reader meets the decision."
+          }
+        ],
+        "factIssues": [
+          "Original: \"A change to a day that has passed is refused, and a session is not moved to another day.\" Cut: \"It never changes a day that has passed, and never moves a session to another day.\" \u2014 the refusal itself is restated as a non-action; the reader's question asks what the app refuses, so the refusal should be named.",
+          "Original: \"the classifier is ported into the core\" \u2014 cut: \"The classifier is ported into the app.\" Faithful in reader language; no action needed.",
+          "All numbers, routes, links and schema fields survive unchanged: package `app.stride.running`, schema versions 9/10/11, `week_phase`, `training_block`, `training.json`, `unread`, `null`, `/plan/week`, `/checkpoint`, `/checkpoint/amendment`, the v1.1.0 notes link, the twelve-month target, four programmes, four roles, eight rules, two pace tables, VO\u2082max and the 80/20 base."
+        ],
+        "lostContent": [
+          "\"what the rig shows on a wide screen and what the phone shows in the hand are two widths of one product, not two products\" \u2014 the original's framing for the phone/desktop paragraph is gone; only the clause about one application remains.",
+          "\"A change to a day that has passed is refused\" \u2014 the word \"refused\" (the app's refusal of a past-day change) is lost even though the behaviour is described.",
+          "Original detail bullet \"**The plan as a file.**\" label and the \"now\" in \"A plan session now carries its shape\" \u2014 trivial wording losses, no behaviour lost."
+        ]
+      }
+    },
+    {
+      "stage": "re-review",
+      "result": {
+        "verdict": "revise",
+        "readerAnswers": [
+          {
+            "question": "Can I install this over 1.1.0, and will my saved runs, health history, plans and notes still be there?",
+            "answer": "Yes. The first screen says the release keeps package `app.stride.running` and the earlier signing certificate, 'so it installs over 1.1.0', and 'Your saved runs, health history, plans and notes stay where they are.' The upgrade section adds: 'There is no reset and no lost history\u2026 Nothing is re-downloaded because of the upgrade. Nothing is deleted to make room for the new columns.' The only instruction is to back up important history first."
+          },
+          {
+            "question": "What do I have to do before and during the upgrade \u2014 and what must I not do?",
+            "answer": "'Back up important history before upgrading. Install over the existing app. Do not uninstall to work around an upgrade error, because uninstalling removes local history.' The draft does not name an APK path or a download link; the original had none either, so nothing is lost \u2014 but the reader must get the file from wherever they got 1.1.0."
+          },
+          {
+            "question": "What will my phone do after the update that it does not do on 1.1.0?",
+            "answer": "The 'What changes on your phone' list gives seven concrete gains: a run judged against the day's planned session with deterministic commentary and no model; the watch's workout steps read from the run's file; `/plan/week`; `/checkpoint`; `/checkpoint/amendment`; a day carrying its gym and plyometric block; and missing values shown as white space rather than `null`. The detail section explains the classifier's four roles and eight rules, the FIT decoder, the plan reader, the method's rules, race comparison, the steady stretch, and the schema versions 9, 10 and 11."
+          },
+          {
+            "question": "Does anything leave my phone, and where does my data live?",
+            "answer": "'The database is the phone's encrypted file. The Garmin key is unwrapped from the phone's key store for the length of a pull and dropped again. The app talks to no server.' Exceptions stated: 'the readable exports you choose to save' and 'the tile requests the optional Street map makes, which come with a disclosure.'"
+          },
+          {
+            "question": "What does the phone still cannot do, and what will the app refuse or leave blank?",
+            "answer": "The limits are listed: a race is typed on the desktop rig's page and the phone has no screen for it; rules that read a structured workout only answer when the file carries the steps; an undeclared race falls through to other rules; an amendment touches the future only; a plan with no `week_phase` leaves the recovery-week and taper rules unread; the 80/20 base is not a second programme; history import is bounded and resumable. Blank values are drawn as white space or named, and 'No screen prints `null`.' What the draft does not say is that an amendment aimed at a day that has passed is refused \u2014 it only says the amendment 'never changes a day that has passed'. That is the blocking gap."
+          },
+          {
+            "question": "Has this been run on a real phone, or only in a browser and as a signed APK?",
+            "answer": "'Browser checks and a signed APK do not establish physical-phone acceptance. Upgrade and startup on a device, background work, locking, map gestures and cross-phone recovery still need device checks.'"
+          }
+        ],
+        "blocking": [
+          {
+            "quote": "**An amendment touches the future only.** It never changes a day that has passed, and never moves a session to another day.",
+            "issue": "The original states a refusal the reader can act on: 'A change to a day that has passed is refused, and a session is not moved to another day.' The draft only says the amendment 'never changes a day that has passed', dropping that the app refuses such an amendment. The reader question for this release is explicitly 'what will the app refuse', and this is the only refusal in the original, so a user-visible behaviour (the refusal and its notice) is lost. Restore the refusal in plain words."
+          }
+        ],
+        "nonBlocking": [
+          {
+            "quote": "**Compare two of your races.** They are read side by side as a compression statement, saying \"the same\" when the two races read the same.",
+            "issue": "'compression statement' is internal vocabulary for a user-facing reader, although the reader-facing meaning ('two races read side by side', 'the same') is intact; a plainer label such as 'a comparison of two races' would read better."
+          },
+          {
+            "quote": "**Find a steady stretch.** The measure engine's first measure \u2014 the continuous easy stretch inside a run \u2014 answers with the series, the comparison and the sample size.",
+            "issue": "'The measure engine' is internal component vocabulary in a user-facing note; the heading already names the thing the reader wants, so the engine name could be dropped without losing the fact."
+          },
+          {
+            "quote": "**How the app decides what kind of run you did.** The classifier is ported into the app with four roles \u2014 easy, long, quality and race \u2014 and eight rules read in order.",
+            "issue": "'The classifier' is internal vocabulary carried over from the original; the role names (easy, long, quality, race) are enough for the reader."
+          },
+          {
+            "quote": "You type the race \u2014 the anchor the race paces are worked out from \u2014 on the desktop rig's page.",
+            "issue": "'the desktop rig' is a name a phone-only reader may not know; 'the desktop app's page' would be clearer without changing the fact."
+          },
+          {
+            "quote": "**Some rules need your watch's steps.** Rules that read a structured workout only answer when the run's file carries the steps.",
+            "issue": "The bold lead restates the sentence immediately after it; rule 4 asks for one idea per sentence, and the restatement can be cut."
+          },
+          {
+            "quote": "**A day can carry its gym and plyometric block.**",
+            "issue": "Main text and the detail section both cover the training block; the main bullet is very thin next to the detailed version. Keep, but tighten so the two sections do not read as the same point twice."
+          }
+        ],
+        "factIssues": [
+          "Original: 'A change to a day that has passed is refused, and a session is not moved to another day.' Draft: 'It never changes a day that has passed, and never moves a session to another day.' The explicit refusal of an amendment to a past day is dropped (blocking).",
+          "Original: 'the same application, the same Rust core and the same router'. Draft: 'the same app'. The router/core detail is dropped, but the reader-facing meaning (one product in two widths) is preserved, so this is acceptable.",
+          "Original: 'The schedule the athlete stated \u2014 plyometrics on the Monday easy day \u2026 is the plan's rule, not the app's.' Draft: 'The schedule is the plan's rule, not the app's.' The attribution of the stated schedule is dropped; the rule-vs-app distinction is preserved.",
+          "Original: 'the plan's kinds by a stated rule' and 'its kinds by a stated rule' \u2014 preserved.",
+          "Original: 'the thresholds band's arithmetic is corrected' / draft 'The threshold band's arithmetic is corrected' \u2014 preserved, number unchanged.",
+          "Original: 'Norwegian Singles lens' / draft 'Norwegian Singles method' \u2014 internal nickname restated in reader language; meaning preserved.",
+          "All numbers survive: schema versions 9, 10 and 11; four roles; eight rules; 80/20; four programmes; two unread rules; twelve-month target.",
+          "The only link, https://github.com/caprion/stride/blob/v2.0.0/docs/release-notes-v1.1.0.md, is unchanged."
+        ],
+        "lostContent": [
+          "Lost: the app's refusal of an amendment to a day that has passed ('A change to a day that has passed is refused').",
+          "Lost (minor, internal): 'the same router' and 'the same Rust core' in the phone-and-desktop sentence.",
+          "Lost (minor): the wording 'The schedule the athlete stated' before the Monday/Tuesday/Thursday placement.",
+          "Everything else from the original's 'What is included', 'Upgrade and privacy' and 'Known limits' is present, either on the main text or in the labelled detail section (classifier roles and eight rules, FIT decoder steps, plan-as-file columns/kinds/dates/notes/week roles, session parts, /plan/week, week pages, day in the address bar, method rules as data, corrected threshold band, Norwegian Singles rep table, pace page's two tables, hard-session bands, race comparison, steady stretch with series/comparison/sample size, judged run with deterministic commentary and no model, checkpoint quoting the plan's rule word for word, amendment and refusal, training.json blocks resolved by id, Block column stored on the session, absence as white space with no `null`, schema migration to 11 with per-step transactions and idempotence, no reset/no lost history, sync cursor retained, encrypted database file, Garmin key unwrapped for the length of a pull, no server, exports and Street map tile requests with disclosure, race as desktop act, structured-workout rules, inferred race, future-only amendment checked week by week, week_phase and `unread`, 80/20 base, one base at a time, bounded resumable import with missing wellness observations and coverage shown, physical-phone acceptance not established)."
+        ]
+      }
+    },
+    {
+      "stage": "re-review2",
+      "result": {
+        "blocking": [],
+        "factIssues": [],
+        "lostContent": [
+          "Internal-only phrasing, meaning preserved: the original's 'the same application, the same Rust core and the same router' is restated as 'The phone and the desktop run the same app' (Rust core and router are internal nicknames).",
+          "Internal-only phrasing, meaning preserved: 'the plan's own rule word for word', 'the plan's own role for the week' and 'the plan's own blocks' become 'the plan's rule', 'the plan's role' and 'the plan's blocks' (rule 14 permits dropping 'own').",
+          "Internal-only phrasing, meaning preserved: 'the plan's own columns by shape' and 'the plan session's shape columns' become 'the plan's columns as the file lays them out' and 'the columns for the parts of a plan session' ('shape' is banned user-facing vocabulary).",
+          "Internal-only phrasing, meaning preserved: 'the compression reading' and 'the steady measure' become 'Compare two of your races' and 'Find a steady stretch'."
+        ],
+        "nonBlocking": [
+          {
+            "issue": "'rig' is never defined in the note; the reader has met only 'the desktop'. A reader who does not know the product's internal name for the desktop deployment has to guess.",
+            "quote": "on the desktop rig's page"
+          },
+          {
+            "issue": "'sets ... beside' is weaker than the original's 'compares', and does not say the two are compared. The original word 'compares' is the accurate one.",
+            "quote": "**`/plan/week` sets what kind of run happened beside what the plan prescribed.**"
+          },
+          {
+            "issue": "The 'must do' instruction lands at roughly the fiftieth word rather than inside the first fifty. Moving the bold backup line into the first paragraph would satisfy rule 2 cleanly.",
+            "quote": "**Back up important history before upgrading.** Install over the existing app."
+          },
+          {
+            "issue": "The heading promises what is new since 1.1.0, but the list is the release's full feature set with nothing marked as new. The original had the same gap and leaned on the v1.1.0 link; making the link carry that job explicitly would serve reader question 3 better.",
+            "quote": "## What changes on your phone"
+          },
+          {
+            "issue": "'the app's rules' for the amendment check is vaguer than the original's 'the core's rules'. The reader can act on it; the original was more precise about what is checked.",
+            "quote": "It holds the change to the app's rules and records your decision in your words."
+          }
+        ],
+        "readerAnswers": [
+          {
+            "answer": "Yes. The note opens by saying it is the Android release of the current build, that it keeps package `app.stride.running` and the same signing certificate as the earlier releases, so it installs over 1.1.0, and that your saved runs, health history, plans and notes stay where they are. The section 'What happens to your data when you open the app' adds that there is no reset and no lost history: runs, health history, plans, notes and the sync cursor are there after the upgrade, nothing is re-downloaded because of the upgrade, and nothing is deleted to make room for the new columns. The schema moves to version 11 and the migration runs the moment the database is opened, each step in its own transaction, and is safe to re-run.",
+            "question": "Can I install this over 1.1.0, and will my saved runs, health history, plans and notes still be there?"
+          },
+          {
+            "answer": "Yes, and the note is explicit about the one forbidden action. Before: 'Back up important history before upgrading.' During: 'Install over the existing app.' Must not: 'Do not uninstall to work around an upgrade error, because uninstalling removes local history.' The link to the v1.1.0 notes tells the reader what the earlier release carried, so they can tell what is new.",
+            "question": "What do I have to do before and during the upgrade \u2014 and what must I not do?"
+          },
+          {
+            "answer": "'What changes on your phone' lists: a run is judged against the day's planned session with one named check leading and commentary written by the app, not by a model; the app reads your watch's workout steps from the run's file (warm-up, main set and cool-down come from the file, not from average pace); `/plan/week` puts what kind of run happened beside what the plan prescribed; `/checkpoint` reads the week that ended against the plan and quotes the plan's rule word for word; `/checkpoint/amendment` writes the future sessions of the active block and records your decision in your words; a day can carry its gym and plyometric block; and a missing value is drawn as white space or named in the answer, with no screen printing `null`. The detail section then explains how the classifier decides the run's kind (four roles \u2014 easy, long, quality and race \u2014 and eight rules read in order), how the FIT decoder reads repetitions, intervals, tempo and the rest, how your plan is read, the method's rules as data with the threshold band's arithmetic corrected, comparing two of your races, finding a steady stretch, and what versions 9, 10 and 11 add.",
+            "question": "What will my phone do after the update that it does not do on 1.1.0?"
+          },
+          {
+            "answer": "'What stays on your phone' answers both halves. The database is the phone's encrypted file, the Garmin key is unwrapped from the phone's key store for the length of a pull and dropped again, and the app talks to no server. Nothing in this release leaves the phone except what you ask for: the readable exports you choose to save, and the tile requests the optional Street map makes, which come with a disclosure.",
+            "question": "Does anything leave my phone, and where does my data live?"
+          },
+          {
+            "answer": "'What the phone still cannot do' covers both halves. Still cannot: a race is a desktop act (the phone carries no screen for it); rules that read a structured workout only answer when the run's file carries the steps; an inferred race is never a race (a standard distance at race pace you never declared falls through to the other rules and says so); an amendment touches the future only and is refused for a day that has passed; a plan with no week roles leaves the recovery-week and taper rules unread and says so in `unread` rather than guessing; the 80/20 base is a specification, not yet a second programme (the picker holds the four programmes, the app holds one base at a time); and the history import is bounded and resumable \u2014 it walks back towards the twelve-month target one dated window at a time, which is not proof every requested record has arrived, missing wellness observations stay missing, and the coverage checked so far is shown and the check can be asked for again. Leaves blank: a missing value is drawn as white space or named in the answer; no screen prints `null`.",
+            "question": "What does the phone still not do, and what will the app refuse or leave blank?"
+          },
+          {
+            "answer": "No physical-phone acceptance yet. 'What has not been checked on a physical phone' states that browser checks and a signed APK do not establish physical-phone acceptance, and that upgrade and startup on a device, background work, locking, map gestures and cross-phone recovery still need device checks.",
+            "question": "Has this been run on a real phone, or only in a browser and as a signed APK?"
+          }
+        ],
+        "verdict": "pass"
+      }
+    }
+  ]
+}

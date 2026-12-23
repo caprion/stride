@@ -1,0 +1,100 @@
+{
+  "reader": "An engineer or agent opening docs/judgement.md to implement, extend or review run judgement against the plan: they have the repository, they will change crates/stride-core/src/judgement.rs or crates/stride-api/src/routes/judgement.rs, and they need to know what the route must return, what decides the marker, what the answer may never say, and what is built today versus pending.",
+  "task": "Rewrite docs/judgement.md so that reader gets the contract of GET /activities/{id}/judgement on the first screen (route, states, fields, marker rule, ban list, built-versus-pending, what they must hold when they change it), and can still recover every source, quotation, page number, example sentence and worked example one labelled step away.",
+  "posture": "design note (internal reader: repository vocabulary is allowed; docs/writing.md rules 1-8, 13 and 16 bind, and rule 11's two levels of detail)",
+  "questions": [
+    "What does GET /activities/{id}/judgement return \u2014 which fields, which states, which checks \u2014 and what is computed today versus what only arrives when the Garmin push lands?",
+    "What decides the marker: which check leads, in what fixed order, and what can never be the marker?",
+    "Where does every user-facing sentence come from, and what is the answer forbidden to say (grades, advice, explanations, third-party models, merged models)?",
+    "Which sources may a sentence cite, and what does the rig print when a rule has no number to read against, such as the lactate threshold heart rate?",
+    "What must I hold or change when I touch this route: the contract file, the parity test, the core and api tests, PLAN.md, the branch?",
+    "Why is the marker a named check rather than a grade or a direction word \u2014 what did the alternatives get wrong?"
+  ],
+  "outline": [
+    {
+      "heading": "What GET /activities/{id}/judgement returns",
+      "purpose": "Answer first: one run read at request time; the state values, every response field, the check table with its ranges and when each fires, and the two files that implement it. The reader should be able to write or review a handler from this card alone."
+    },
+    {
+      "heading": "Which check leads: the marker's fixed order",
+      "purpose": "State the marker rule as a decision: one named check with a source, never a grade or score; the four-step order (session pace, first repetition's pace, easy-day cap, session distance); the week's check is never the marker; and what a marker is not (score, percentage, traffic light, readiness, history comparison)."
+    },
+    {
+      "heading": "Where every sentence comes from",
+      "purpose": "Establish that the core writes each line from its catalogue, one line per lens with the lens and its citation beside it, that the api writes none of its own, and that lenses are printed side by side and never averaged. Include why the model-written run update is a separate route with its own register and checks."
+    },
+    {
+      "heading": "What the answer may never say",
+      "purpose": "The ban list as the reader's constraint: no verdict, grade, score, readiness number, advice, explanation or prediction; no third-party model (Strava zones, Relative Effort); no merging of two models; a value that is not there is named with its reason and never a zero."
+    },
+    {
+      "heading": "What exists today, and what the Garmin push adds",
+      "purpose": "Separate built from pending: the facts computed today and their sources; the two conditions for repetition-level facts (watch recorded a workout, steps attached to laps); that the push changes the plan side and not the run side; the repetition checks that appear; and what will still be missing (lactate, talk test, LTHR, perceived effort, population model)."
+    },
+    {
+      "heading": "What you must hold when you change it",
+      "purpose": "The next action: the core tests, the api tests, the ban-list test over the whole answer, docs/contract/api-paths.md and the route parity test, the PLAN.md amendment, and the single branch and pull request."
+    }
+  ],
+  "keepInMain": [
+    "The route is GET /activities/{id}/judgement: one run, read at request time; the code is crates/stride-core/src/judgement.rs and crates/stride-api/src/routes/judgement.rs.",
+    "The answer is deterministic and core-owned: every user-facing sentence comes from the core's catalogue, typed and linted against the voice contract, and the api writes none of its own. No model writes this route.",
+    "A marker is one named check \u2014 a fact with a source printed beside it \u2014 and never a grade, score, percentage, traffic light, readiness number or history comparison.",
+    "The marker is chosen by a fixed, tested order: the session's own pace, then the first repetition's pace, then the easy-day cap, then the session's distance. The week's check is never the marker.",
+    "The ban list: no verdict, grade, score, advice, explanation or prediction; no third-party model such as Strava's zones or Relative Effort; two models are printed side by side and never merged or averaged.",
+    "A value that is not there is named with its reason and is never a zero.",
+    "Built today versus pending: the session's distance and pace, the easy-day cap, the week's distance, the kind comparison, the guide's row, the repetitions' first-to-last heart rate and the week's own zone split exist; the repetition pace and recovery checks arrive with the Garmin push, which changes the plan side and not the run side.",
+    "The state values judged, no_plan and no_session, and the response fields, so the reader can write the handler.",
+    "docs/contract/api-paths.md names the route and its shape, and the route parity test holds the router to it \u2014 a change here is a contract change."
+  ],
+  "moveToDetail": [
+    "The 24-row item-by-item verdict on the sample summary, moved to one section in the reader's words, such as 'What the rig will not say: a worked example', keeping every claim, verdict and reason.",
+    "Why the marker is not a grade, not a vital's closed direction set and not the run update's five drift words, in a section such as 'Why not a grade or a direction word'.",
+    "The three-source table (the community guide, Copeland, Culp) and the statement that Bakken's books are not held, in a section such as 'Which sources a sentence may cite', with the link to exploration/norwegian-method-books.md.",
+    "Copeland's heart-rate guardrail and Culp's zone split, with their quotations, page numbers and the pattern-versus-guardrail reasoning, in a section such as 'The heart-rate guardrail and the zone split'.",
+    "The catalogue of example lines with their lens and citation, in a section such as 'Example lines and their citations'.",
+    "The rules that already wait for a model if one is ever added to this route, in a section such as 'If a model is ever added to this route'.",
+    "The full list of what the rig will still not have after the push (lactate number, talk test, LTHR and the Friel test, perceived effort, population model), as a closing named section rather than scattered bullets."
+  ],
+  "lengthBudgetWords": 1300,
+  "doNotLose": [
+    "GET /activities/{id}/judgement \u2014 one run, read at request time",
+    "crates/stride-core/src/judgement.rs and crates/stride-api/src/routes/judgement.rs",
+    "Response fields: activity_id, local_date, generated_at, state, session (date, kind, target, shape), marker, checks, commentary (lens, sentence, cite), missing",
+    "State values: judged, no_plan, no_session",
+    "The check shape: what, range, actual, position, note, cite",
+    "The six checks with their ranges and firing conditions: session distance (always), session pace (a session with a pace and no repetitions), first and last repetition pace (guide's band for the plan's repetition length, when the watch recorded the steps), recovery between repetitions (guide's recovery for that row), easy-day cap (70 % of the athlete's maximum, on an easy day), week's distance (always)",
+    "The marker's four-step order and the rule that the week's check is never the marker",
+    "Example lines and citations: '12.8 km against the plan's 12 km target' (the plan's week); 'the guide's table for 3 min: 12-15k race pace \u2014 5:37-5:41 /km' (Norwegian Singles \u00a72.2); 'the 5 repetitions ran 5:48 to 5:57, 9 /km apart' (Norwegian Singles \u00a72.2); 'the repetitions ran from 145 bpm to 163 bpm, 18 bpm apart' (Norwegian Singles Method, ch. 2, pp. 80\u201381); 'The guide's easy-day cap, at 70 % of your own maximum heart rate: below 128 bpm.' (Norwegian Singles \u00a71.3); 'the Norwegian model's own split: roughly 70 % in zone 1, almost 30 % in zone 2, 1-2 % in zone 3' (Norwegian Method, ch. 6, p. 61); '38.4 km against the plan's 42 km' (the plan's week); 'the week's running time: 71.3 % in Z1\u2013Z2 low, 27.7 % in Z3 moderate, 1.0 % in Z4\u2013Z5 high' (the zone model in force on the run's day)",
+    "The disagreement that proves lenses never merge: the guide anchors ten minutes at the 25\u201330k race pace while the plan anchors the same ten minutes at the half marathon; both are printed, never averaged",
+    "docs/contract/voice.md \u00a7'One model at a time' and voice contract \u00a70 (no score, no verdict anywhere)",
+    "docs/contract/api-paths.md names the route and its shape, and the route parity test holds the router to it",
+    "/plan/week's kind comparison; /insights/load (Banister) and /insights/stimulus",
+    "The run update's register: faster \u00b7 slower \u00b7 higher \u00b7 lower \u00b7 held, with its groundedness, direction, register and shape checks",
+    "The vital's closed set: better than usual \u00b7 about usual \u00b7 could be better, defined against a vital's own band (median of the last 30 nights \u00b1 1.5 \u00d7 MAD)",
+    "The rule that a run's average pace is not a repetition (Norwegian Singles \u00a72.2)",
+    "The rule that the population model is not the individual (Magness), and that every band resolves from the athlete's own typed race",
+    "Norwegian Singles, the community guide at norwegiansingles.run, read by the rig on 12 December 2026, giving the wording of the six rules the rig quotes",
+    "James Copeland, Norwegian Singles Method: Subthreshold Running Kept Simple (2025), on the machine since 19 December 2026: the pace table (Table 1.3, p. 77), the heart-rate guardrail (pp. 80\u201381), the first-repetition rule (p. 80), the easy-day cap (p. 119)",
+    "Brad Culp, Norwegian Method (2024): the zone split (ch. 6, p. 61) and the gray-zone observation (pp. 62\u201363)",
+    "Marius Bakken's L\u00d8PING! and The Norwegian Method Applied are not on the machine; every Bakken number in this repo is a reading of a book we do not hold and is labelled as one; a quotation cites the book it came from, and a rule the rig cannot quote is either read from a source we hold or not stated at all",
+    "The link to exploration/norwegian-method-books.md for the readings",
+    "Copeland's two quotations verbatim, both p. 80: 'you should not regularly exceed your LTHR during these workouts' and 'if your HR is approximately 10\u201315 beats per minute below LTHR on the first rep, it's typically a good sign that you'll stay under LTHR by the final rep'",
+    "Culp's quotation verbatim, ch. 6, p. 61: 'A Norwegian model is roughly 70 percent in zone 1, almost 30 percent in zone 2, and only 1\u20132 percent in zone 3.'",
+    "The missing-value sentence the rig prints: 'no lactate threshold heart rate \u2014 the heart-rate guardrail has no number to read against'",
+    "The pattern-versus-guardrail distinction: the first repetition's heart rate, the last one's and the gap are judgeable; the guardrail is a rule about LTHR (the Friel test), which the rig does not have, and two rules are never merged",
+    "The athlete's bands are heart-rate bands measured against the zone model in force on the day; the model's are lactate zones; the two splits print side by side and are never merged",
+    "The two conditions for repetition-level facts: the watch recorded the session as a workout so the file holds the steps, and the steps are attached to the run's laps so consecutive laps carrying the same step group into one repetition, with the gap between two repetitions as the recovery",
+    "The classifier's 'structured workout' rule already decodes the steps",
+    "The Garmin push carries the plan (the workout definition), not the repetitions; the imported plan file already reads the repetitions, their length and the recovery into the session's shape; the push changes the plan side, not the run side",
+    "What changes when the push lands: the repetition checks appear (first and last repetition pace against the guide's band, recovery against the guide's recovery for that row); for a session with repetitions the repetition's pace becomes the marker; the guide's line is joined by what the run did against it",
+    "What will still be missing: the lactate number and the talk test (the guide says the bands are estimates, not proof), the lactate threshold heart rate, the athlete's perceived effort (not stored, so never contradicted), and any population model",
+    "The rules that wait for a model if one is ever added: the checks become payload facts so groundedness covers every number; the position word travels as a payload string so a reversed draft fails the direction check; the update may not use the closed direction set; the marker is never the model's to write",
+    "Core tests: the marker's order, the cap on an easy day only, the repetitions from the watch's steps, the week never being the marker, and a test that reads every word of an answer against the ban list",
+    "Api tests: the shape of the answer, the cap read on an easy day, the missing value for the steps, a day the plan says nothing about, a run that is not there, the week's distance, and the ban list over the whole answer",
+    "The PLAN.md amendment: the run against the plan's own target \u2014 the marker, the checks, the commentary, and the rule that the core owns the sentences",
+    "One branch, one gate, one pull request: feat/run-judgement",
+    "The closing limits: no screen (the api carries the answer, the app draws it when there is a place), no model, no verdict, grade, score or advice, no new or merged model, no invention (a missing value is named with its reason and never a zero)",
+    "The worked example's numbers and claims, if that section is kept: 12.8 km, 1:35 moving, 7:27/km average; reps 5:51, 5:57, 5:48, 5:54, 5:51/km with a 9 s spread; zone 3 as 157\u2013171; a 55:00 10K putting 10K pace at about 5:30/km; 9 s/km slower than Thursday's 5:39\u20135:47; 94 % humidity and 2 days since the last threshold session; 159 bpm against 141 bpm, 18 bpm higher; the \u2264150 easy ceiling; a logged effort of 2/10; 8:15/km or slower; a 109 Relative Effort; a 45\u201350 km weekly target"
+  ]
+}

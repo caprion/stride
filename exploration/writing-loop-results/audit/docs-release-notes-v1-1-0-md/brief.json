@@ -1,0 +1,99 @@
+{
+  "reader": "A Stride user (or someone checking the published record) opening the 1.1.0 release note: they already have 1.0.0 on their phone, they are deciding whether to install this build over it, and they want to know what to do before and after upgrading. They have not read the source, the design notes, or the v1.0.0 notes.",
+  "task": "Rewrite docs/release-notes-v1.1.0.md as a release note that lets this reader decide and act in about thirty seconds: what this release is, whether it installs over 1.0.0, what to do before upgrading, what they will see that is new, what they now have to enter themselves, what the release does not do, and that their data stays on the phone. Every route, number, quoted string, link and behaviour in the current text survives; nothing is imported from other files.",
+  "posture": "release note",
+  "questions": [
+    "What is this release, and does it replace the app I already have?",
+    "What do I have to do before I install it, and what must I not do?",
+    "Will I lose my runs, health history, plans or notes, and does anything leave my phone?",
+    "What will I see that is new when I open the app?",
+    "What do I now have to enter myself, and where do I enter it?",
+    "What does this release not do yet, and what will I find missing?"
+  ],
+  "outline": [
+    {
+      "heading": "Stride 1.1.0 installs over 1.0.0 \u2014 back up first, then install over the existing app",
+      "purpose": "First 50 words: what this is (the Android release of the current build; phone and desktop run the same application, the same Rust core and the same router), that it keeps package app.stride.running and the earlier signing certificate so it installs over 1.0.0 with saved runs, health history, plans and notes intact, and the one action required: back up important history before upgrading, install over the existing app, never uninstall to work around an upgrade error because uninstalling removes local history."
+    },
+    {
+      "heading": "Your data stays on the phone, and the upgrade changes nothing you already have",
+      "purpose": "Data safety on the main text (rule 12): schema moves to version 8 with the migration in place, each step in its own transaction, idempotent so opening twice changes nothing; runs, health history, plans, notes and the sync cursor are there before and after; nothing re-downloaded because of the upgrade and nothing deleted to make room; the database is the phone's encrypted file, the Garmin key is unwrapped from the phone's key store for the length of a pull and dropped again, and the app talks to no server \u2014 only the readable exports you choose to save and the tile requests the optional Street map makes (which carry their own disclosure) leave the phone. Link to the v1.0.0 notes here."
+    },
+    {
+      "heading": "What is new on your screens",
+      "purpose": "The selection, not the inventory: lead with the handful of changes that change what the reader sees or does \u2014 the wall of eleven cards, one chart on the run detail, the training paces and the cost curve, the four threshold candidates you choose between, the four programmes you can adopt, the week read against the plan, and Check older history now on the phone. One line each, one idea per sentence, one screen name per item."
+    },
+    {
+      "heading": "Two things you now enter yourself: your heart rates, and a race on the desktop",
+      "purpose": "The reader's next actions: heart rates in Settings \u203a Training \u203a Your heart rates on phone and desktop, each with where it came from and the day it was measured, with earlier declarations kept in a dated history and never deleted; until they are entered the app's bands are the watch's. A race is typed on the desktop's page \u2014 the phone has no race screen, so race pacing needs the desktop \u2014 and a plan adopted before a race is typed carries no paces until the threshold that paced them is known."
+    },
+    {
+      "heading": "Known limits",
+      "purpose": "Kept on the main text, never a detail (rule 12): the repeated-work row needs a workout the watch recorded (two or more of the run's steps named `interval`; the app adds no threshold of its own); the 80/20 base is a specification, not yet a second programme, so the picker holds the four programmes and nothing else and the app holds one base at a time; the app's bands are your declared heart rates and may differ from the watch's configuration, with both sets of floors drawn and the difference stated boundary by boundary, never saying which is right, and a run before the first stored model is not calibrated; the condition axis is not built; one ledger answer reads at most 500 runs and reads a longer period from the most recent of them; the history import is bounded and resumable towards a twelve-month target and is not proof that every requested record has arrived; the race is a desktop act."
+    },
+    {
+      "heading": "Everything included in this release (reference)",
+      "purpose": "One labelled reference section below the main text that carries the full inventory the main text selected from: the six Progress questions and five profile questions named one by one; the ledger in two bases, never added up, with the overlap stretch and the distance between them; the absence rows where absence is not zero and a block with no value says why and shows no number at all; the day's four parts with their hours and labels; the tables the upgrade from 1.0.0 adds. It states its own context and does not open with 'as described above'."
+    }
+  ],
+  "keepInMain": [
+    "This is the Android release of the current build, and the phone and the desktop run the same application, the same Rust core and the same router.",
+    "It keeps package `app.stride.running` and the signing certificate the earlier releases were signed with, so it installs over 1.0.0 and saved runs, health history, plans and notes stay where they are.",
+    "Back up important history before upgrading; install over the existing app; do not uninstall to work around an upgrade error, because uninstalling removes local history.",
+    "The schema moves to version 8 and the migration is in place: each step in its own transaction, idempotent, so opening it twice changes nothing.",
+    "There is no reset and no lost history: runs, health history, plans, notes and the sync cursor are there after the upgrade, nothing is re-downloaded because of it, and nothing is deleted to make room for the new tables.",
+    "The data stays on the device: the database is the phone's encrypted file, the Garmin key is unwrapped from the phone's key store for the length of a pull and dropped again, and the app talks to no server.",
+    "The only things that leave the phone are the readable exports you choose to save and the tile requests the optional Street map makes, which carry their own disclosure.",
+    "Two things are now yours to enter: heart rates in Settings \u203a Training \u203a Your heart rates (phone and desktop), and a race, which is typed on the desktop's page because the phone has no race screen.",
+    "Until heart rates are entered, the app's bands are the watch's; a plan adopted before a race is typed carries no paces until the threshold that paced them is known.",
+    "The known limits, in the reader's words, on the main text \u2014 including that the race is a desktop act, the 80/20 base is not in the picker, and a run before the first stored zone model is not calibrated."
+  ],
+  "moveToDetail": [
+    "The six Progress questions (this week, the load, the weeks, where the time went, the pace, the bests) and the five profile questions (the shape, the months, the schedule, the habit, the goals), named one by one.",
+    "How the ledger's two bases are drawn side by side and never added up, and the overlap stretch with the distance between them.",
+    "The absence rows: a band that held no time is white space, and a whole block with no value says why and shows no number at all.",
+    "The full list of tables the upgrade from 1.0.0 adds (the watch's zone model, the wellness observations, the run update and its settings, your race, threshold and run observations, the adopted plan and its dated sessions, your declared heart rates).",
+    "The day's four parts in detail: the 04:00, 12:00, 17:00 and 21:00 boundaries, the night wrapping midnight, the exact labels, and the offset in Settings \u203a Training.",
+    "The four threshold candidates enumerated with what each one is (a heart rate, a pace, a heart rate and a pace, the number you brought), and that the choice is a dated fact with its source.",
+    "The four programmes and their tiers, the entry requirement beside your mileage unranked, and that the paces are worked out once at adoption and stored with the plan.",
+    "How the week against the plan compares distance and pace, and that there is no grade, no percentage, and no word 'missed' in the app.",
+    "The pace axis running fast on the left, and the cost curve's markers (your races, the method's sessions, the field test) with the pace equivalents along the bottom.",
+    "How Check older history walks back one dated window at a time in the phone's background and shows the checked range as it grows."
+  ],
+  "lengthBudgetWords": 1000,
+  "doNotLose": [
+    "Package `app.stride.running`, and the signing certificate the earlier releases were signed with; installs over 1.0.0.",
+    "Link to the v1.0.0 notes: https://github.com/caprion/stride/blob/v1.1.0/docs/release-notes-v1.0.0.md",
+    "The instruction to back up important history before upgrading, to install over the existing app, and never to uninstall to work around an upgrade error, because uninstalling removes local history.",
+    "'The phone and the desktop run the same application, the same Rust core and the same router' \u2014 the same product at two widths, not two products.",
+    "Eleven cards: Progress carries six questions (this week, the load, the weeks, where the time went, the pace, the bests) and the profile carries five (the shape, the months, the schedule, the habit, the goals); every card is one question and the panel behind it holds the answer.",
+    "One chart on the run detail over the run's elapsed time; pace and heart rate share the cursor; the table beneath keeps the effort, the splits and the line that says where the numbers came from.",
+    "The ledger in two bases, side by side and never added up: the time in your bands over the time you were running, and the watch's zone minutes over the whole run; under them the overlap \u2014 the stretch where both bases exist \u2014 with the distance between them.",
+    "Absence is not zero: a band that held no time is white space, and a whole block with no value says why and shows no number at all.",
+    "The pace ladder draws the anchors and the rungs, each with its pace, its heart-rate band and the rule it came from, with the pace axis running fast on the left.",
+    "The cost curve: the share of the maximum against the time it is held for, with your races, the method's sessions and the field test's marker on it, and the pace equivalents along the bottom.",
+    "Four threshold candidates: the watch's zone model (a heart rate), a race (a pace), a field test (a heart rate and a pace), and the number you brought. The app computes them and you choose one; the choice is a dated fact with its source, and earlier choices stay in the history.",
+    "Four programmes offered \u2014 the two 10K tiers and the two half-marathon tiers \u2014 and you pick; a programme is an intent, not a baseline, and the app never suggests one.",
+    "The tier's entry requirement and your mileage stand side by side, unranked.",
+    "The paces are worked out once, at the adoption, from the threshold in force that day, and stored with the plan.",
+    "The week is read from the adopted copy; the card carries the distance run against the distance planned and the pace against the plan's pace when both exist; a session with no pace is compared on its distance or on nothing, and never against a pace that is not there.",
+    "Done and not done are facts: no grade, no percentage, and the word 'missed' is not in the app.",
+    "The day's four parts: morning starts at 04:00, afternoon at 12:00, evening at 17:00, night at 21:00; the night wraps around midnight and runs 21:00 to 04:00; the labels 'Morning (04:00\u201312:00)' and 'Night (21:00\u201304:00)'; the hours are read in the machine's zone; you may state your own offset in Settings \u203a Training and the screen says which of the two is in force; the calendar day does not move, so a run at 05:10 still belongs to that day.",
+    "Settings \u203a Training \u203a Your heart rates takes the maximum heart rate, the resting heart rate, or both, each with where it came from and, when known, the day it was measured; the card shows the declaration in force, the bands it produced, the watch's floors beside them, and the difference stated boundary by boundary \u2014 a fact, never a correction; earlier declarations stay in a dated history and are never deleted.",
+    "Data & connection now carries Check older history on the phone as well as on the desktop: the dated, checkpointed walk back through the months the phone has not checked yet; the window is bounded, the job runs in the phone's background, and the range that has been checked is shown as it grows.",
+    "Schema version 8; the migration is in place and brings an existing database up to the current version the moment it is opened; each step in its own transaction; idempotent, so opening it twice changes nothing.",
+    "The upgrade from 1.0.0 adds the new tables: the watch's zone model, the wellness observations, the run update and its settings, your race, threshold and run observations, the adopted plan and its dated sessions, and your declared heart rates.",
+    "No reset and no lost history: the runs, health history, plans, notes and the sync cursor are there after the upgrade; nothing is re-downloaded because of the upgrade; nothing is deleted to make room for the new tables.",
+    "The database is the phone's encrypted file; the Garmin key is unwrapped from the phone's key store for the length of a pull and dropped again; the app talks to no server; only what you ask for leaves the phone \u2014 the readable exports you choose to save, and the tile requests the optional Street map makes, which carry their own disclosure.",
+    "Heart rates are entered in Settings \u203a Training \u203a Your heart rates on the phone and on the desktop; until they are entered the app's bands are the watch's and not yours.",
+    "A race \u2014 the anchor the race paces are worked out from \u2014 is typed on the desktop's page; the phone has no race screen, so a race pacing needs the desktop; a plan may be adopted before a race is typed, and its sessions then carry no paces until the threshold that paced them is known.",
+    "The repeated-work row needs a workout the watch recorded: two or more of the run's steps named `interval`, and the app adds no threshold of its own; a run recorded without workout steps leaves the row empty, and the row says so: 'not recorded \u2014 the runs in this period carry no workout steps'.",
+    "The 80/20 base is a specification, not yet a second programme: its schedule has not been read cell by cell, there is no 80/20 template in the catalogue, the picker holds the four programmes and nothing else, and the app holds one base at a time.",
+    "The app's bands are your declared heart rates and may differ from the watch's configuration; where the watch's zone model has been read, the card draws both sets of floors and states the difference boundary by boundary; it never says which of the two is right; a run before the first stored model is not calibrated, and the watch's zone minutes are the only zone time there is.",
+    "The condition axis is not built: nothing reads a run's effort against the weather or the temperature, and no such measure is implied by any number in the app.",
+    "One ledger answer carries at most 500 runs; a period with more history than that is read from the most recent of them, and the card says when there were more.",
+    "The history import is bounded and resumable: the twelve-month target is walked back towards one dated window at a time, and it is not proof that every requested record has arrived; missing wellness observations stay missing; the coverage the phone has checked is shown, and the check can be asked for again.",
+    "The race is a desktop act, by decision, and the phone's app carries no screen for it.",
+    "The reader is 'you' throughout: the current text says 'the athlete' 16 times and 'own' 26 times, which the mechanical check flags for a user-facing document."
+  ]
+}

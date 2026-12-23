@@ -1,0 +1,54 @@
+{
+  "doc": "desktop/ASSET-BUNDLE.md",
+  "reviews": [
+    {
+      "stage": "review",
+      "result": {
+        "verdict": "pass",
+        "readerAnswers": [
+          {
+            "question": "What is desktop/assets/, and why does it exist in the repository at all?",
+            "answer": "It is the production web bundle rebuilt from `frontend/` for the current tree. `stride-desktop` embeds it, so a stranger can clone the repository and build the rig with Rust alone."
+          },
+          {
+            "question": "Which bundle does the rig use \u2014 the files in desktop/assets/ or my own frontend/dist/?",
+            "answer": "A developer checkout with `frontend/dist/` present uses that bundle, keeping the normal edit-and-reload loop working; a clean checkout uses the files in `desktop/assets/`."
+          },
+          {
+            "question": "Do I have to rebuild the bundle, and when exactly?",
+            "answer": "Yes \u2014 when the frontend changes, run `scripts/sync-desktop-bundle.sh` in the same change, so the released rig and the app stay the same app."
+          },
+          {
+            "question": "What command rebuilds it, and what does that command do to the files?",
+            "answer": "`scripts/sync-desktop-bundle.sh`. It builds the frontend, rewrites the display names and replaces the files in `desktop/assets/`."
+          },
+          {
+            "question": "What happens if I change frontend/ and leave the bundle alone?",
+            "answer": "The draft states the requirement rather than the consequence: the rebuild and the file replacement must happen in the same change as the frontend change, otherwise the released rig and the app would not be the same app. The consequence is implied, not spelled out."
+          },
+          {
+            "question": "Why are the generated React component display labels replaced with the placeholder test?",
+            "answer": "They are developer-tool labels only; replacing them with the placeholder `test` keeps generated library text out of the repository's privacy scanner."
+          }
+        ],
+        "blocking": [],
+        "nonBlocking": [
+          {
+            "quote": "When the frontend changes, run `scripts/sync-desktop-bundle.sh` in the same change, so the released rig and the app stay the same app.",
+            "issue": "The consequence of changing `frontend/` and leaving the bundle alone is only implied. One clause naming the effect (the rig would carry an older app) would settle the reader's question more directly; this is an addition, not a lost fact."
+          },
+          {
+            "quote": "The bundle is generated output.",
+            "issue": "Standalone sentence leads the 'What the script does' section without carrying its own point; it could fold into the first line of that section."
+          },
+          {
+            "quote": "the placeholder `test`",
+            "issue": "The reason the rewrite exists is preserved, but the page never says where the script itself is documented beyond naming it; if a longer reference exists elsewhere, a labelled link would help, though the original offered none."
+          }
+        ],
+        "factIssues": [],
+        "lostContent": []
+      }
+    }
+  ]
+}

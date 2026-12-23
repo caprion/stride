@@ -1,0 +1,84 @@
+{
+  "doc": "docs/contract/README.md",
+  "review": {
+    "blocking": [
+      {
+        "quote": "the seven tables, columns, types, indexes, migration order",
+        "issue": "Wrong number, and it is the direct answer to the reader's first question. `docs/contract/schema.sql` now contains 18 `CREATE TABLE` statements (activities, activity_samples, wellness_daily, plan_blocks, plan_sessions, notes, sync_state, deleted_garmin_activities, hr_zone_models, wellness_observations, run_updates, update_settings, race_observations, threshold_observations, activity_observations, adopted_plans, adopted_sessions, heart_rate_declarations), grown from seven through the recorded amendments \u2014 while this README's own opening says the files \"now include deliberate, recorded amendments\". Say what the schema holds now (or say \"the tables, columns, types, indexes and migration order\" and point at schema.sql's own header), not the count from the Slice 0 freeze."
+      },
+      {
+        "quote": "A change to any of them is a **plan change**, not an implementation detail: it travels with an edit to `PLAN.md` (and the matching `docs/plan.html` section) in the **same pull request**, so the diff shows the plan and the contract moving together.",
+        "issue": "Sentence over 30 words (40, per scripts/check_prose.py), and it is the sentence that answers the reader's most important question (\"can I change one, and what must travel with my change\"). Rule 4 of docs/writing.md caps sentences at 30 words for the hard limit; split it into the rule (a change is a plan change) and the requirement (it travels with PLAN.md and the matching docs/plan.html section in the same pull request)."
+      },
+      {
+        "quote": "The reason this matters is the old repo's single largest loss: it started writing code before the contract was frozen, and the \"schema drift\" and \"stale-golden\" bugs came out of exactly that.",
+        "issue": "Sentence over 30 words (32, per scripts/check_prose.py) \u2014 the same hard limit. The reader's third question (\"why is the contract frozen \u2014 what went wrong when it was not\") is answered, but in a sentence that must be re-read. Split it: the old repo wrote code before the contract was frozen; the \"schema drift\" and \"stale-golden\" bugs came out of that."
+      }
+    ],
+    "factIssues": [
+      "\"the seven tables\" is wrong against the current docs/contract/schema.sql, which defines 18 tables after the recorded amendments; the row contradicts the README's own claim that the files \"now include deliberate, recorded amendments\".",
+      "The api-paths.md source cell says \"original HTML design section 6.2\", but docs/contract/api-paths.md states its own source as \"Source: `PLAN.md` \u00a76.2\" and titles its discrepancies section \"Discrepancies with `docs/plan.html` \u00a76.2\". The pointer should name the plan of record as well as the historical HTML section.",
+      "\"The implemented Rust core and both hosts are measured against them\" is true but not checkable as written: the repository has a specific contract check (scripts/check-contract-greps.sh, run by scripts/gate.sh) and a fixtures/parity check (crates/stride-testkit against fixtures/). A reader asking \"is my change checked?\" gets no named check to look for."
+    ],
+    "lostContent": [
+      "Relative to the Slice 0 original of the same file (commit f1e1a77): \"They are data, not code: the shapes and rules every later slice is measured against.\" \u2014 the \"data, not code\" framing and the \"every later slice\" scope were dropped; the replacement (\"The implemented Rust core and both hosts are measured against them\") names a narrower, present-day scope, so a reader no longer learns that these files are data, not code, nor that later slices are measured against them.",
+      "Relative to the Slice 0 original: \"with the discrepancies it resolved, recorded in the file\" lost its pointer \"(see \\\"Discrepancies\\\")\" \u2014 the reader is no longer told that api-paths.md carries a section titled \"Discrepancies with `docs/plan.html` \u00a76.2 (recorded, not silently chosen)\".",
+      "Relative to the Slice 0 original: \"(`crates/stride-testkit`, wired in a later slice)\" dropped the note that the parity harness arrived later. The present-tense \"implemented parity\" is now true, so this is a stale-facts cleanup rather than a real loss, but it is the only pointer to the parity harness' status.",
+      "Relative to the Slice 0 original: \"They are the **contract freeze** \u2014 the entire point of Slice 0.\" \u2014 the fact that the freeze was the entire point of Slice 0 was dropped. (Minor for a reader who only wants to know what is frozen and how to change it.)",
+      "Not a loss but worth noting: the Slice 0 original's \"the lint that enforces it is built in Slice 3 (the string catalogue does not exist yet, and no product strings are written in Slice 0)\" was replaced by present-tense facts that check out \u2014 crates/stride-core/strings.json, frontend/src/i18n/catalogue.ts and `npm --prefix frontend run lint:voice` in scripts/gate.sh all exist."
+    ],
+    "nonBlocking": [
+      {
+        "quote": "The frozen corpus (`fixtures/`) and the implemented parity differ (`crates/stride-testkit`) only mean something if the contract they encode cannot silently move.",
+        "issue": "Garbled and it carries the reader's fourth question (\"what is measured against these files, so I know whether my change is checked\"). \"differ\" now reads as if the corpus and the parity differ from each other, and the sentence never says what check measures what. Say it plainly: the golden corpus in `fixtures/` and the parity harness in `crates/stride-testkit` are the measurement, and they only mean something if the contract cannot move silently."
+      },
+      {
+        "quote": "Current product scope is in [PLAN.md](../../PLAN.md), including the approved reset and responsive amendments. [The original HTML design](../plan.html) is historical; [the media gallery](../media/README.md) shows the current interface.",
+        "issue": "Answers the sixth question (scope and current interface) correctly and all three links resolve, but it sits after the provenance section with no heading of its own, so a reader skimming headings never sees \"where is the current scope?\". Give it a heading such as \"Where the current scope and interface live\"."
+      },
+      {
+        "quote": "These four files define the shared schema, API and domain/voice rules. They began with the Slice 0 freeze and now include deliberate, recorded amendments. The implemented Rust core and both hosts are measured against them.",
+        "issue": "The first 50 words say what the files are but not what the reader must do; the constraint that decides the reader's next move (a change is a plan change travelling with PLAN.md) arrives only in the second section. Move the one-line rule up, or add a lead sentence such as \"Changing one is a plan change, and it travels with PLAN.md and the matching docs/plan.html section in the same pull request.\""
+      },
+      {
+        "quote": "**api-paths.md** began with the original design's route table, resolving its discrepancies explicitly. It now also records implemented settings, connection and history additions; it is not an unamended copy of the first plan.",
+        "issue": "Does not point at the section where the discrepancies are recorded \u2014 docs/contract/api-paths.md has \"## Discrepancies with `docs/plan.html` \u00a76.2 (recorded, not silently chosen)\". The Slice 0 original had \"(see \\\"Discrepancies\\\")\"."
+      },
+      {
+        "quote": "score columns, a gear ledger, a per-run sync log and a readiness table; v2 drops all of them (FIT is the source of truth, views are computed on read, no score is ever stored).",
+        "issue": "34 words, the third sentence over 25. It is a list, which rule 4 exempts, but the parenthetical could be cut to keep the bullet on two lines of a phone screen."
+      },
+      {
+        "quote": "They are data, not code",
+        "issue": "Not present in the current text \u2014 the Slice 0 original said \"They are data, not code: the shapes and rules every later slice is measured against\". The reader who wants to know why these files are separate from the code loses that framing."
+      }
+    ],
+    "readerAnswers": [
+      {
+        "answer": "Four files, listed in the table under \"# The frozen contract\": `schema.sql` \u2014 the tables, their columns, types, indexes and the migration (creation) order, reshaped to the plan's \u00a76.1 and derived from the old implementation's `backend/app/models.py`, `backend/app/models_phase2.py` and `crates/stride-store/src/schema.rs`; `api-paths.md` \u2014 the frozen route table, cut routes included and deliberate additions recorded; `core-contract.md` \u2014 units, rounding, \"no value\", the direction band and human rendering, adapted from the old repo's `docs/core-contract.md`; `voice.md` \u2014 string types, the closed direction set, the ban list and the per-type rules, from `PLAN.md` \u00a70 and `docs/plan.html` \u00a75.9. Caveat the reader must know: the table row says schema.sql freezes \"the seven tables\", and that is now wrong \u2014 the file defines eighteen tables after the recorded amendments, and the README itself says the files \"now include deliberate, recorded amendments\". The intro also states the implemented Rust core and both hosts are measured against these files.",
+        "question": "Which files are in the frozen contract, and what does each one freeze?"
+      },
+      {
+        "answer": "Yes, but not silently. \"# What 'frozen' means\" says these files do not change silently and that a change to any of them is a plan change, not an implementation detail: it travels with an edit to `PLAN.md` and the matching `docs/plan.html` section in the same pull request, so the diff shows the plan and the contract moving together. The three files carry the same rule in their own headers (schema.sql, api-paths.md, voice.md each open with \"Changing it is a plan change and must travel with a PLAN.md edit in the same pull request\"). The document does not name the automated check that would catch an unaccompanied change, so a contributor should look at scripts/gate.sh (which runs scripts/check-contract-greps.sh) rather than expect the freeze to enforce itself.",
+        "question": "Can I change one of these files, and if so what exactly must travel with my change?"
+      },
+      {
+        "answer": "\"# What 'frozen' means\" answers it: the old repo's single largest loss was that it started writing code before the contract was frozen, and the \"schema drift\" and \"stale-golden\" bugs came out of exactly that. The reason it matters now is that the frozen corpus (`fixtures/`) and the implemented parity (`crates/stride-testkit`) only mean something if the contract they encode cannot silently move. So the freeze is not the files being unchangeable \u2014 it is the requirement that a change is visible as a plan change in the same diff.",
+        "question": "Why is the contract frozen \u2014 what went wrong when it was not?"
+      },
+      {
+        "answer": "The document says the implemented Rust core and both hosts (the phone in-process via FFI, the desktop over loopback) are measured against the four files, and that the frozen corpus (`fixtures/`) and the implemented parity differ (`crates/stride-testkit`). It does not name the concrete check, so the honest answer for a contributor is: the contract files themselves are gated by scripts/gate.sh (scripts/check-contract-greps.sh), the route table by the API parity test and the voice rules by `npm --prefix frontend run lint:voice` against `crates/stride-core/strings.json` and `frontend/src/i18n/catalogue.ts`. The sentence naming the corpus and the parity is garbled and should say this plainly.",
+        "question": "What is measured against these files, so I know whether my change is checked?"
+      },
+      {
+        "answer": "\"# Where each came from\" answers per file: `schema.sql` is not the old schema copied forward \u2014 the old schema had score columns, a gear ledger, a per-run sync log and a readiness table, and v2 drops all of them (FIT is the source of truth, views are computed on read, no score is stored), with the mapping documented in the header of each `CREATE TABLE`; `api-paths.md` began with the original design's route table, resolving its discrepancies explicitly, and now also records implemented settings, connection and history additions, so it is not an unamended copy of the first plan; `core-contract.md` keeps the old contract's units/rounding/no-value and adds the direction band and the human-rendering rules, while the old contract remains the oracle for the byte-level FIT decoder; `voice.md` is the machine-checkable half of the voice model, with the strings and rules exported in `crates/stride-core/strings.json` and enforced by the frontend catalogue and the voice lint. The intro adds that the four files began with the Slice 0 freeze and now include deliberate, recorded amendments.",
+        "question": "Is each file a copy of the old repo's version, or has it moved on since?"
+      },
+      {
+        "answer": "The closing paragraph: current product scope is in `PLAN.md` (including the approved reset and responsive amendments); `docs/plan.html` is historical; the media gallery at `docs/media/README.md` shows the current interface. All three links resolve in this tree. A reader skimming headings will not see this, because it is an unheaded paragraph after \"# Where each came from\".",
+        "question": "Where do I find the current product scope and the current interface?"
+      }
+    ],
+    "verdict": "revise"
+  }
+}
